@@ -4,3 +4,7 @@
 
 - 景點照片來自 Wikimedia Commons，各照片的作者與授權顯示在網站上。
 - 景點營業時間與票價為約略資料，標示「待核對」者請出發前到官網確認。
+
+## 更新資料時
+1. 把新的 `db.json`（與新照片 `photos/`）放進來。
+2. 執行 `python3 tools/build_pages.py`，重新產生每個行程（`trip/`）、城市（`city/`）、景點（`spot/`）的獨立網頁、`explore/` 總覽與 `sitemap.xml`。

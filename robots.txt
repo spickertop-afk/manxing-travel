@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spickertop-afk.github.io/manxing-travel/sitemap.xml
