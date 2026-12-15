@@ -609,6 +609,11 @@ function heroStart(){clearInterval(heroTimer);heroTimer=null;const box=$("#hero-
   heroTimer=setInterval(()=>{if(!document.hidden&&!box.matches(":hover"))heroGo(heroIdx+1)},5000);
   let x0=null;box.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});box.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){heroGo(heroIdx+(dx<0?1:-1));heroStart()}x0=null},{passive:true})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hs],[data-hs-go]");if(!b)return;e.preventDefault();heroGo(b.dataset.hsGo!=null?+b.dataset.hsGo:heroIdx+ +b.dataset.hs);heroStart()});
+/* 照片載入失敗時改顯示插畫，不留破圖 */
+document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!=="IMG"||!/photos\//.test(im.getAttribute("src")||""))return;
+  const box=im.parentElement;if(box&&box.classList.contains("aph")){box.remove();return}
+  const cr=box&&box.querySelector(".credit");if(cr)cr.remove();
+  const w=document.createElement("span");w.innerHTML=art("mountain",["#d9e6ea","#8fb1b9","#456c75"],(im.alt||"").length+3);im.replaceWith(w.firstChild)},true);
 function imgOr(t,seed){const ph=PHOTOS[t.id];return ph?`<img src="${ph.src}" alt="${esc(t.title)}" loading="lazy">`:art(t.art,t.pal,seed)}
 function creditTag(k){const ph=PHOTOS[k];return ph?`<a class="credit" href="${ph.page}" target="_blank" rel="noopener">${T("照片：","Photo: ")}<span data-notr>${esc(ph.artist)}</span>・${esc(ph.license)}</a>`:""}
 function phStrip(ids,cls){const l=[...new Set(ids)].filter(id=>APHOTO[id]&&ATTR[id]);if(!l.length)return "";
