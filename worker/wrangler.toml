@@ -1,0 +1,24 @@
+name = "manxing-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# 允許呼叫的網站（逗號分隔）
+ALLOWED_ORIGINS = "https://spickertop-afk.github.io"
+# 使用的 Claude 模型。想省錢可改成 claude-haiku-5-5
+MODEL = "claude-opus-5-5"
+# 每個 IP 每天可用次數、全站每天上限
+PER_IP_DAILY = "5"
+GLOBAL_DAILY = "100"
+# Cloudflare Turnstile 的 site key（公開的，可放這裡）
+TURNSTILE_SITEKEY = ""
+
+# 次數計算用的 KV。照 SETUP.md 建立後把 id 貼到這裡
+[[kv_namespaces]]
+binding = "RATE"
+id = "REPLACE_WITH_KV_ID"
+
+# 祕密（不要寫在這個檔案）：
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put TURNSTILE_SECRET
