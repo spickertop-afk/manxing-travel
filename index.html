@@ -983,7 +983,8 @@ function rGroup(list,n){
   for(let d=0;d<n&&left.length;d++){const cap=Math.ceil(left.length/(n-d));const g=[left.shift()];
     for(const rad of [25,60])while(g.length<cap&&left.length){let b=-1,bk=1e9;left.forEach((o,i)=>{const km=Math.min(...g.map(x=>rKm(x.a,o.a)+(x.a.destination===o.a.destination?0:30)));if(km<bk){bk=km;b=i}});if(bk>rad)break;g.push(left.splice(b,1)[0])}
     out.push(rTour(g))}
-  if(left.length)out[out.length-1].push(...left);
+  left.forEach(o=>{let b=null,bk=1e9;out.forEach(g=>{if(g.length>=Math.ceil(list.length/n))return;const km=Math.min(...g.map(x=>rKm(x.a,o.a)));if(km<bk){bk=km;b=g}});(b||out.reduce((m,g)=>g.length<m.length?g:m,out[0])).push(o)});
+  out.forEach((g,i)=>out[i]=rTour(g));
   if(out.length<2)return out;
   return rTour(out.map(g=>({a:g[0].a,g}))).map(o=>o.g);
 }
