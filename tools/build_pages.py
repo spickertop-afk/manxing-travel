@@ -6,6 +6,8 @@ import json, os, shutil, html, datetime
 BASE = "https://spickertop-afk.github.io/manxing-travel/"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 db = json.load(open(os.path.join(ROOT, "db.json"), encoding="utf-8"))
+try: GD = json.load(open(os.path.join(ROOT, "guides.json"), encoding="utf-8"))
+except Exception: GD = {"guides": [], "cats": {}}
 E = lambda s: html.escape(str(s or ""), quote=True)
 def pick(o, lang):
     if not isinstance(o, dict): return o or ""
@@ -34,7 +36,7 @@ TX = {
    days="天數", season="最佳季節", budget="預算", excl="不含住宿約 US${}–{}／人", incl="含住宿約 US${}–{}／人", noair="（皆不含機票）",
    open_trip="在漫行圖打開（地圖、複製成我的行程）", daily="每日行程", day_h="第 {} 天・{}", transport="交通：", budget_p="預算：",
    explore_h="探索全部城市與推薦行程", trips_n="推薦行程（{} 條）", cities_n="城市（{} 個）", spots_count="{} 個景點",
-   explore_desc="漫行圖收錄 {} 個城市、{} 個景點與 {} 條自由行推薦行程。", sep="、", semi="；", other="English", dash="…"),
+   guides_n="旅遊情報（{} 篇）", open_guide="在漫行圖打開", src="資料來源：", guide_note="規定和價格可能隨時調整，出發前請再到官方網站確認。", guides_h="旅遊情報", explore_desc="漫行圖收錄 {} 個城市、{} 個景點與 {} 條自由行推薦行程。", sep="、", semi="；", other="English", dash="…"),
  "en": dict(site="Manxing Map · Independent travel", brand="Manxing Map", explore="Explore", all="All", home="Home", allcities="All cities and sights", plan="Plan my trip",
    foot="Opening hours and prices are approximate. For anything marked “not yet verified”, check the official site before you go.", photo="Photo", stay="Time needed", stay_v="About {} min", ticket="Tickets", free="Free", approx=" (approx.)",
    hours="Opening hours", station="Nearest station", walk=", about {} min walk", booking="Booking", booking_v="Book ahead", city="City", official="Official site",
@@ -46,7 +48,7 @@ TX = {
    days="Days", season="Best time", budget="Budget", excl="About US${}–{} per person excluding lodging", incl="about US${}–{} including lodging", noair=" (airfare not included)",
    open_trip="Open in Manxing Map (map, copy to My trips)", daily="Day by day", day_h="Day {} · {}", transport="Getting around: ", budget_p="Budget: ",
    explore_h="Explore all cities and recommended trips", trips_n="Recommended trips ({})", cities_n="Cities ({})", spots_count="{} sights",
-   explore_desc="Manxing Map covers {} cities, {} sights and {} recommended independent-travel itineraries.", sep=", ", semi="; ", other="中文", dash="…"),
+   guides_n="Travel tips ({})", open_guide="Open in Manxing Map", src="Sources: ", guide_note="Rules and prices can change at any time. Check the official sites before you go.", guides_h="Travel tips", explore_desc="Manxing Map covers {} cities, {} sights and {} recommended independent-travel itineraries.", sep=", ", semi="; ", other="中文", dash="…"),
 }
 MONTH_EN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -185,6 +187,20 @@ def build(lang):
         urls.append(page(lang, f"trip/{tr['id']}/", title, f'{title}. {L(tr.get("summary"))}', body, [E(title)], og,
                          {"@context": "https://schema.org", "@type": "TouristTrip", "name": title, "description": L(tr.get("summary")), "inLanguage": lang,
                           "url": BASE + ("en/" if lang == "en" else "") + f"trip/{tr['id']}/"}))
+    gl = sorted(GD.get("guides", []), key=lambda g: g.get("date", ""), reverse=True)
+    for g in gl:
+        cat = L(GD.get("cats", {}).get(g.get("cat"))) or g.get("cat", "")
+        app = "../../" + ("../" if lang == "en" else "")
+        src = (t["src"] + t["sep"].join(f'<a href="{E(x["url"])}" rel="nofollow">{E(x["name"])}</a>' for x in g.get("sources") or [])) if g.get("sources") else ""
+        rel = "".join(f'<li><a href="../../city/{E(x)}/">{E(L(DEST[x]["name"]))}</a></li>' for x in g.get("dests", []) if x in DEST)
+        body = f"""<p class="muted">{E(cat)} · {E(g.get("date","").replace("-","/"))}</p><h1>{E(L(g["title"]))}</h1><p>{E(L(g.get("sum")))}</p>
+{''.join(f'<h2>{E(L(x["h"]))}</h2><p>{E(L(x["p"]))}</p>' for x in g.get("pts", []))}
+<p class="note">{t["guide_note"]}{"<br>"+src if src else ""}</p>
+<p><a class="cta" href="{app}{q}#guide-{E(g['id'])}">{t['open_guide']}</a></p>
+{('<h2>'+t['city']+'</h2><ul class="cards">'+rel+'</ul>') if rel else ''}"""
+        urls.append(page(lang, f"guide/{g['id']}/", L(g["title"]), f'{L(g["title"])}. {L(g.get("sum"))}', body, [E(t["guides_h"]), E(L(g["title"]))], "",
+                         {"@context": "https://schema.org", "@type": "Article", "headline": L(g["title"]), "description": L(g.get("sum")), "datePublished": g.get("date"), "inLanguage": lang,
+                          "url": BASE + ("en/" if lang == "en" else "") + f"guide/{g['id']}/"}))
     by_ctry = {}
     for d in db["destinations"]: by_ctry.setdefault(d["country"], []).append(d)
     sec = []
@@ -192,11 +208,12 @@ def build(lang):
         sec.append(f'<h3>{E(L(CTRY.get(cid,{}).get("name")))}</h3><ul class="cards">' + "".join(f'<li><a href="../city/{E(d["id"])}/">{E(L(d["name"]))}</a><div class="muted">{t["spots_count"].format(len(SPOTS_BY_DEST.get(d["id"], [])))}</div></li>' for d in ds) + "</ul>")
     body = f"""<h1>{t['explore_h']}</h1>
 <h2>{t['trips_n'].format(len(db["itineraries"]))}</h2><ul class="cards">{''.join(f'<li><a href="../trip/{E(x["id"])}/">{E(L(x["title"]))}</a></li>' for x in db["itineraries"])}</ul>
+<h2>{t['guides_n'].format(len(gl))}</h2><ul class="cards">{''.join(f'<li><a href="../guide/{E(g["id"])}/">{E(L(g["title"]))}</a></li>' for g in gl)}</ul>
 <h2>{t['cities_n'].format(len(db["destinations"]))}</h2>{''.join(sec)}"""
     urls.insert(0, page(lang, "explore/", t["explore_h"], t["explore_desc"].format(len(db["destinations"]), len(db["attractions"]), len(db["itineraries"])), body, [t["all"]]))
     return urls
 
-for sub in ("trip", "city", "spot", "explore", "en"):
+for sub in ("trip", "city", "spot", "guide", "explore", "en"):
     shutil.rmtree(os.path.join(ROOT, sub), ignore_errors=True)
 urls = build("zh-Hant") + build("en")
 today = datetime.date.today().isoformat()

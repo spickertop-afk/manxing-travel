@@ -1,0 +1,1227 @@
+{
+ "updated": "2026-12-15",
+ "guides": [
+  {
+   "id": "jp-departure-tax-2026",
+   "cat": "news",
+   "region": "asia",
+   "date": "2026-12-15",
+   "dests": [
+    "tokyo",
+    "osaka",
+    "kyoto"
+   ],
+   "title": {
+    "zh-Hant": "日本出國稅漲到 3,000 日圓，京都住宿稅也調高了",
+    "en": "Japan's departure tax is now ¥3,000, and Kyoto's lodging tax went up"
+   },
+   "sum": {
+    "zh-Hant": "2026 年 7 月起離開日本每人收 3,000 日圓；京都 3 月起依房價分級收住宿稅，高價房漲最多。",
+    "en": "Since July 2026 everyone leaving Japan pays ¥3,000, and since March Kyoto charges a tiered lodging tax that rises steeply for pricier rooms."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "出國稅 3,000 日圓",
+      "en": "¥3,000 departure tax"
+     },
+     "p": {
+      "zh-Hant": "國際觀光旅客稅從 1,000 日圓調到 3,000 日圓，2026 年 7 月 1 日起生效，直接加在機票裡。在調漲前買的機票仍按 1,000 日圓收。",
+      "en": "The International Tourist Tax rose from ¥1,000 to ¥3,000 on July 1, 2026. It is added to your airfare; tickets bought before the change still pay ¥1,000."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "京都住宿稅分五級",
+      "en": "Kyoto's five-tier lodging tax"
+     },
+     "p": {
+      "zh-Hant": "2026 年 3 月 1 日起，每人每晚依房價收 200 至 10,000 日圓：未滿 6,000 日圓收 200、6,000 至 19,999 收 400、20,000 至 49,999 收 1,000、50,000 至 99,999 收 4,000、10 萬以上收 10,000。",
+      "en": "From March 1, 2026, per person per night: ¥200 under ¥6,000; ¥400 for ¥6,000–19,999; ¥1,000 for ¥20,000–49,999; ¥4,000 for ¥50,000–99,999; ¥10,000 from ¥100,000."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "怎麼省",
+      "en": "How to keep costs down"
+     },
+     "p": {
+      "zh-Hant": "京都住宿稅通常在入住時現場付，訂房價不一定含。預算有限可選每人每晚 2 萬日圓以下的住宿，稅只要 400 日圓。",
+      "en": "Kyoto's lodging tax is usually paid at check-in and may not be in your booking price. Rooms under ¥20,000 per person per night keep it to ¥400."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "nippon.com",
+     "url": "https://www.nippon.com/en/news/yjj2026062900565/"
+    },
+    {
+     "name": "Kyoto City Official Travel Guide",
+     "url": "https://kyoto.travel/en/news/tax-change/"
+    }
+   ]
+  },
+  {
+   "id": "jr-pass-2026-price",
+   "cat": "transport",
+   "region": "asia",
+   "date": "2026-12-15",
+   "dests": [
+    "tokyo",
+    "kyoto",
+    "osaka",
+    "hiroshima"
+   ],
+   "title": {
+    "zh-Hant": "JR Pass 10 月起再漲價，還划算嗎？",
+    "en": "The JR Pass went up again in October. Is it still worth it?"
+   },
+   "sum": {
+    "zh-Hant": "全國版 7 日普通車廂漲到 53,000 日圓。只玩東京到大阪來回，多半單買車票比較便宜。",
+    "en": "The 7-day Ordinary pass is now ¥53,000. For a simple Tokyo–Osaka round trip, single tickets usually cost less."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "新價格",
+      "en": "New prices"
+     },
+     "p": {
+      "zh-Hant": "2026 年 10 月 1 日起，成人普通車廂 7 日 53,000、14 日 84,000、21 日 105,000 日圓；綠色車廂 7 日 74,000 日圓。",
+      "en": "From October 1, 2026, adult Ordinary: 7 days ¥53,000, 14 days ¥84,000, 21 days ¥105,000. Green Car 7 days ¥74,000."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "什麼行程划算",
+      "en": "When it pays off"
+     },
+     "p": {
+      "zh-Hant": "7 天內要跑東京、京都、廣島、再北上仙台或金澤這種長距離來回，才比較有機會回本。",
+      "en": "It tends to pay off only if you cover long distances within 7 days, for example Tokyo, Kyoto, Hiroshima and then up to Sendai or Kanazawa."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "替代方案",
+      "en": "Alternatives"
+     },
+     "p": {
+      "zh-Hant": "只在關西或只在北海道玩，改看各 JR 公司的地區周遊券，常常便宜很多。",
+      "en": "If you stay in Kansai or Hokkaido only, regional passes from each JR company are often far cheaper."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "JNTO",
+     "url": "https://www.japan.travel/en/ca/news/price-increases-are-coming-to-the-nationwide-japan-rail-pass-2026/"
+    }
+   ]
+  },
+  {
+   "id": "eu-ees-etias",
+   "cat": "entry",
+   "region": "europe",
+   "date": "2026-12-15",
+   "dests": [
+    "paris",
+    "rome",
+    "barcelona"
+   ],
+   "title": {
+    "zh-Hant": "去歐洲要注意：EES 入境要按指紋，ETIAS 還沒開始",
+    "en": "Going to Europe: EES now takes your fingerprints, and ETIAS hasn't started"
+   },
+   "sum": {
+    "zh-Hant": "申根區已全面改用電子出入境紀錄，第一次入境要拍照和按指紋，排隊可能較久。ETIAS 旅行許可尚未上路，先不用申請。",
+    "en": "The Schengen area now records entries electronically. Your first entry takes a photo and fingerprints, so lines can be longer. ETIAS hasn't launched, so don't apply yet."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "EES 是什麼",
+      "en": "What EES is"
+     },
+     "p": {
+      "zh-Hant": "2026 年 4 月 10 日起全面上路，非歐盟旅客短期停留不再蓋護照章，改為電子紀錄，並登記臉部照片與指紋。",
+      "en": "Fully running since April 10, 2026. Non-EU short-stay visitors no longer get passport stamps; entries and exits are recorded digitally with a face image and fingerprints."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "預留時間",
+      "en": "Allow extra time"
+     },
+     "p": {
+      "zh-Hant": "第一次登記比較花時間，轉機或搭接駁時建議多留時間，旺季更要早到機場。",
+      "en": "First-time registration takes longer. Leave more time for connections, and get to the airport early in peak season."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "ETIAS 先不用辦",
+      "en": "No ETIAS yet"
+     },
+     "p": {
+      "zh-Hant": "官方網站目前表示 ETIAS 尚未運作，正式日期會在上線前幾個月公布。看到要你先付費申請的網站，多半是代辦或詐騙。",
+      "en": "The official site says ETIAS is not yet operating; the date will be announced months ahead. Sites asking you to pay for it now are agents or scams."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "European Commission",
+     "url": "https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en"
+    },
+    {
+     "name": "European Commission (ETIAS)",
+     "url": "https://home-affairs.ec.europa.eu/policies/schengen/smart-borders/european-travel-information-authorisation-system_en"
+    }
+   ]
+  },
+  {
+   "id": "uk-eta",
+   "cat": "entry",
+   "region": "europe",
+   "date": "2026-12-15",
+   "dests": [
+    "london",
+    "edinburgh"
+   ],
+   "title": {
+    "zh-Hant": "去英國先辦 ETA 電子旅行許可",
+    "en": "Get a UK ETA before you fly"
+   },
+   "sum": {
+    "zh-Hant": "免簽旅客入境英國要先申請 ETA，費用 20 英鎊，有效 2 年，多數一天內核准。",
+    "en": "Visa-free visitors need an ETA for the UK. It costs £20, lasts 2 years, and is usually approved within a day."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "費用與效期",
+      "en": "Cost and validity"
+     },
+     "p": {
+      "zh-Hant": "20 英鎊，不退費。有效 2 年或到護照到期為止，期間可多次入境，每次最多停留 6 個月。",
+      "en": "£20, non-refundable. Valid 2 years or until your passport expires, for multiple visits of up to 6 months each."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "怎麼申請",
+      "en": "How to apply"
+     },
+     "p": {
+      "zh-Hant": "用官方 UK ETA App 或 GOV.UK 網站，準備護照、Email 與信用卡，App 會用手機鏡頭掃描護照和臉。",
+      "en": "Use the official UK ETA app or GOV.UK. You need your passport, an email address and a card; the app scans your passport and face."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "提早辦",
+      "en": "Apply early"
+     },
+     "p": {
+      "zh-Hant": "通常一天內會收到結果，但官方說可能要 3 個工作天，訂好機票就先辦。小心收費更高的代辦網站。",
+      "en": "Most decisions arrive within a day, but allow up to 3 working days. Apply once your flight is booked, and avoid pricier lookalike sites."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "GOV.UK",
+     "url": "https://www.gov.uk/eta/apply"
+    }
+   ]
+  },
+  {
+   "id": "kr-keta-earrival",
+   "cat": "entry",
+   "region": "asia",
+   "date": "2026-12-15",
+   "dests": [
+    "seoul",
+    "busan",
+    "jeju"
+   ],
+   "title": {
+    "zh-Hant": "去韓國：K-ETA 免申請延到 2027 年底，但要填電子入境卡",
+    "en": "Korea: K-ETA waiver runs to end-2027, but you need the e-Arrival card"
+   },
+   "sum": {
+    "zh-Hant": "台灣等 22 個國家地區短期旅遊免辦 K-ETA 到 2027 年 12 月 31 日；2026 年起入境卡改成線上填寫。",
+    "en": "Visitors from 22 countries and territories, including Taiwan, are exempt from K-ETA until December 31, 2027. Since 2026 the arrival card is filed online."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "K-ETA 免辦",
+      "en": "K-ETA waiver"
+     },
+     "p": {
+      "zh-Hant": "韓國把 K-ETA 暫時免申請延長到 2027 年 12 月 31 日，台灣在名單內。其他國家請查韓國官方公告。",
+      "en": "Korea extended the temporary K-ETA waiver to December 31, 2027. Taiwan is on the list; check Korea's official notice for other countries."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "電子入境卡",
+      "en": "e-Arrival card"
+     },
+     "p": {
+      "zh-Hant": "2026 年 1 月 1 日起，沒有 K-ETA 的旅客要在抵達前 3 天內線上填寫入境卡，請使用韓國官方網站。",
+      "en": "From January 1, 2026, travelers without a K-ETA file the arrival card online within 3 days before arrival. Use Korea's official website."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "The Nation",
+     "url": "https://www.nationthailand.com/news/tourism/40074064"
+    },
+    {
+     "name": "EY",
+     "url": "https://www.ey.com/en_gl/technical/tax-alerts/e-arrival-card-to-become-mandatory-for-all-foreign-nationals-effective-1-january-2026"
+    }
+   ]
+  },
+  {
+   "id": "th-tdac",
+   "cat": "entry",
+   "region": "asia",
+   "date": "2026-12-15",
+   "dests": [
+    "bangkok",
+    "chiang-mai",
+    "phuket"
+   ],
+   "title": {
+    "zh-Hant": "去泰國前 3 天，記得填數位入境卡 TDAC",
+    "en": "Fill in Thailand's TDAC within 3 days before you arrive"
+   },
+   "sum": {
+    "zh-Hant": "所有外國旅客入境泰國都要線上填 TDAC，免費，在官方網站填就好。",
+    "en": "All foreign visitors must file the TDAC online. It's free on the official site."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "誰要填",
+      "en": "Who needs it"
+     },
+     "p": {
+      "zh-Hant": "搭飛機、陸路、海路入境的外國人都要填；沒出海關的轉機旅客不用。TDAC 不是簽證。",
+      "en": "All foreign nationals arriving by air, land or sea, except transit passengers who don't pass immigration. It is not a visa."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "什麼時候填",
+      "en": "When to file"
+     },
+     "p": {
+      "zh-Hant": "抵達前 3 天內，在泰國移民局網站 tdac.immigration.go.th 填寫，存下確認畫面。",
+      "en": "Within 3 days before arrival, at tdac.immigration.go.th, the Immigration Bureau's site. Keep the confirmation."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "小心收費網站",
+      "en": "Beware paid lookalikes"
+     },
+     "p": {
+      "zh-Hant": "官方填寫不收費。搜尋時常出現收費代辦網站，看清網址再填。",
+      "en": "The official form is free. Paid agent sites often show up in search, so check the address."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "Royal Thai Embassy",
+     "url": "https://colombo.thaiembassy.org/en/publicservice/thailand-digital-arrival-card-tdac"
+    }
+   ]
+  },
+  {
+   "id": "us-esta",
+   "cat": "entry",
+   "region": "americas",
+   "date": "2026-12-15",
+   "dests": [
+    "new-york",
+    "los-angeles",
+    "san-francisco",
+    "honolulu"
+   ],
+   "title": {
+    "zh-Hant": "美國 ESTA 費用約 40 美元，出發前至少 72 小時申請",
+    "en": "US ESTA costs about $40. Apply at least 72 hours ahead"
+   },
+   "sum": {
+    "zh-Hant": "免簽入境美國要先辦 ESTA，2026 年 10 月 16 日起費用 40.62 美元，有效 2 年。",
+    "en": "Visa Waiver travelers need an ESTA. From October 16, 2026 it costs $40.62 and lasts 2 years."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "費用與效期",
+      "en": "Cost and validity"
+     },
+     "p": {
+      "zh-Hant": "40.62 美元。核准後通常有效 2 年或到護照到期，已核准的不受調價影響。",
+      "en": "$40.62. Usually valid 2 years or until your passport expires; existing approvals aren't affected by price changes."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "提早申請",
+      "en": "Apply early"
+     },
+     "p": {
+      "zh-Hant": "美國官方建議至少出發前 72 小時申請，只用官方 ESTA 網站或 App。",
+      "en": "US authorities advise applying at least 72 hours before travel, using only the official ESTA website or app."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "VisasNews",
+     "url": "https://visasnews.com/en/us-esta-fee-increases-starting-october-16-2026/"
+    }
+   ]
+  },
+  {
+   "id": "venice-fee-2027",
+   "cat": "news",
+   "region": "europe",
+   "date": "2026-12-15",
+   "dests": [
+    "venice"
+   ],
+   "title": {
+    "zh-Hant": "2027 威尼斯一日遊入城費：72 天收費，提早 10 天訂只要 5 歐元",
+    "en": "Venice 2027 day-tripper fee: 72 charged days, €5 if you book 10 days ahead"
+   },
+   "sum": {
+    "zh-Hant": "2027 年 3 月 26 日到 8 月 15 日之間的 72 天，08:30 到 16:30 入城要付費，住宿過夜者免付但要登記。",
+    "en": "On 72 days between March 26 and August 15, 2027, day visitors pay to enter from 08:30 to 16:30. Overnight guests are exempt but must register."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "費用",
+      "en": "Price"
+     },
+     "p": {
+      "zh-Hant": "到訪前第 10 天午夜前付款 5 歐元，之後 10 歐元，金額與 2026 年相同。",
+      "en": "€5 if paid by midnight on the tenth day before your visit, €10 after that. Prices are the same as 2026."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "誰免付",
+      "en": "Who's exempt"
+     },
+     "p": {
+      "zh-Hant": "在威尼斯過夜的旅客（已付住宿稅）、居民、維內托大區居民等，但過夜旅客仍要上網登記取得 QR Code。",
+      "en": "Overnight guests (who pay the lodging tax), residents and Veneto residents, among others. Overnight guests still register online for a QR code."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "沒付會怎樣",
+      "en": "If you don't pay"
+     },
+     "p": {
+      "zh-Hant": "抽查沒有 QR Code 可罰 50 至 300 歐元。收費日期以官方平台 cda.ve.it 公布為準。",
+      "en": "Spot checks can fine you €50–300. Confirm charged dates on the official cda.ve.it platform."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "Travelers Today",
+     "url": "https://www.travelerstoday.com/articles/61374/20261123/venice-approves-day-tripper-fee-rules-2027-adding-charged-days-rewarding-visitors-who-book-early.htm"
+    }
+   ]
+  },
+  {
+   "id": "sapporo-snow-2027",
+   "cat": "season",
+   "region": "asia",
+   "date": "2026-12-15",
+   "dests": [
+    "hokkaido-sapporo"
+   ],
+   "title": {
+    "zh-Hant": "2027 札幌雪祭 2 月 4 日到 11 日，現在就要訂房",
+    "en": "Sapporo Snow Festival runs Feb 4–11, 2027. Book your room now"
+   },
+   "sum": {
+    "zh-Hant": "大通公園、薄野、TSUDOME 三個會場，雪祭期間札幌住宿常常一房難求。",
+    "en": "Three venues: Odori Park, Susukino and Tsudome. Sapporo rooms sell out fast during the festival."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "三個會場",
+      "en": "Three venues"
+     },
+     "p": {
+      "zh-Hant": "大通公園看大型雪雕，薄野看夜間冰雕，TSUDOME 有適合親子的雪滑梯。",
+      "en": "Odori Park for giant snow sculptures, Susukino for ice sculptures at night, and Tsudome for snow slides that kids love."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "保暖",
+      "en": "Stay warm"
+     },
+     "p": {
+      "zh-Hant": "2 月札幌白天常在零度以下，鞋子要防滑防水，暖暖包、毛帽、手套都要帶。",
+      "en": "February days in Sapporo are often below freezing. Bring non-slip waterproof shoes, heat packs, a hat and gloves."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "順遊",
+      "en": "Add-ons"
+     },
+     "p": {
+      "zh-Hant": "小樽運河的雪燈之路通常也在 2 月，可以排一天順遊。",
+      "en": "Otaru's Snow Light Path is usually in February too, an easy day trip."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "Sapporo Travel",
+     "url": "https://www.sapporo.travel/en/event/event-list/?cssn%5B%5D=m-02"
+    }
+   ]
+  },
+  {
+   "id": "lunar-new-year-2027",
+   "cat": "season",
+   "region": "asia",
+   "date": "2026-12-15",
+   "dests": [
+    "hong-kong",
+    "singapore",
+    "taipei",
+    "seoul"
+   ],
+   "title": {
+    "zh-Hant": "2027 農曆新年在 2 月 6 日，亞洲旅遊要避開還是去湊熱鬧？",
+    "en": "Lunar New Year 2027 falls on Feb 6. Avoid Asia or join the fun?"
+   },
+   "sum": {
+    "zh-Hant": "春節前後機票住宿最貴，不少店家休息；但香港煙火、新加坡牛車水燈飾很值得看。",
+    "en": "Flights and rooms peak around the holiday and many shops close, but Hong Kong's fireworks and Singapore's Chinatown lights are worth seeing."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "價格與人潮",
+      "en": "Prices and crowds"
+     },
+     "p": {
+      "zh-Hant": "農曆初一前後一週是返鄉和出遊高峰，機票提早 2 到 3 個月訂。",
+      "en": "The week around New Year's Day is peak travel. Book flights 2–3 months ahead."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "店家休息",
+      "en": "Closures"
+     },
+     "p": {
+      "zh-Hant": "台灣、韓國、中國大陸初一到初三很多小店與市場休息，餐廳要先確認。",
+      "en": "In Taiwan, Korea and mainland China many small shops and markets close for the first days. Check restaurants in advance."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "值得去的活動",
+      "en": "Worth going for"
+     },
+     "p": {
+      "zh-Hant": "香港維港煙火、花車巡遊，新加坡牛車水燈飾都是春節限定。",
+      "en": "Hong Kong's harbour fireworks and night parade and Singapore's Chinatown light-up happen only around the festival."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "Office Holidays",
+     "url": "https://www.officeholidays.com/amp/holidays/chinese-new-year"
+    }
+   ]
+  },
+  {
+   "id": "europe-christmas-markets",
+   "cat": "season",
+   "region": "europe",
+   "date": "2026-12-15",
+   "dests": [
+    "vienna",
+    "prague",
+    "munich",
+    "budapest"
+   ],
+   "title": {
+    "zh-Hant": "歐洲聖誕市集最後衝刺：多數 12 月 23、24 日就收",
+    "en": "Europe's Christmas markets: most close by Dec 23–24"
+   },
+   "sum": {
+    "zh-Hant": "維也納、布拉格、慕尼黑、布達佩斯市集正熱鬧，但多數在聖誕夜前後結束，也有少數開到 1 月初。",
+    "en": "Vienna, Prague, Munich and Budapest are in full swing, but most markets end around Christmas Eve and a few run into early January."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "先查結束日",
+      "en": "Check closing dates"
+     },
+     "p": {
+      "zh-Hant": "每個市集日期不同，12 月 24 日多半提早收攤，25、26 日很多地方休息，出發前看各城市觀光局公告。",
+      "en": "Each market has its own dates. Many close early on Dec 24 and shut on Dec 25–26, so check each city's tourism office."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "熱紅酒杯",
+      "en": "The mug deposit"
+     },
+     "p": {
+      "zh-Hant": "熱紅酒多採押杯制，喝完退杯拿回押金，想收藏就直接帶走。",
+      "en": "Mulled wine comes in a mug with a deposit. Return it for your money back, or keep it as a souvenir."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "保暖與扒手",
+      "en": "Warmth and pickpockets"
+     },
+     "p": {
+      "zh-Hant": "晚上常在零度上下，穿防風外套；人潮多時包包背前面。",
+      "en": "Evenings hover around freezing, so wear a windproof coat, and carry your bag in front in crowds."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "Austria Info",
+     "url": "https://www.austria.info/en/highlights/christmas-markets-in-vienna/"
+    }
+   ]
+  },
+  {
+   "id": "northern-lights",
+   "cat": "season",
+   "region": "europe",
+   "date": "2026-12-15",
+   "dests": [
+    "reykjavik",
+    "south-iceland",
+    "lapland"
+   ],
+   "title": {
+    "zh-Hant": "想看極光：冰島與芬蘭拉普蘭的季節與技巧",
+    "en": "Seeing the northern lights in Iceland and Finnish Lapland"
+   },
+   "sum": {
+    "zh-Hant": "9 月到 3 月夜晚夠暗就有機會，關鍵是晴天、遠離光害、多待幾晚。",
+    "en": "From September to March any dark night can work. What matters is clear skies, no light pollution and staying several nights."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "多住幾晚",
+      "en": "Stay longer"
+     },
+     "p": {
+      "zh-Hant": "極光要看天氣與太陽活動，至少安排 3 到 4 晚，成功率會高很多。",
+      "en": "It depends on weather and solar activity. Three or four nights greatly improve your chances."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "看預報",
+      "en": "Use forecasts"
+     },
+     "p": {
+      "zh-Hant": "冰島氣象局有雲量與極光預報，雲少的地方比極光指數更重要。",
+      "en": "Iceland's Met Office publishes cloud and aurora forecasts. Low cloud matters more than the aurora index."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "拍照",
+      "en": "Photos"
+     },
+     "p": {
+      "zh-Hant": "手機用夜景模式並放在腳架上；相機用廣角、ISO 1600 左右、曝光數秒。",
+      "en": "Use night mode on a tripod with a phone; with a camera, go wide, around ISO 1600, for a few seconds."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "esim-guide",
+   "cat": "tips",
+   "region": "",
+   "date": "2026-12-15",
+   "dests": [],
+   "title": {
+    "zh-Hant": "出國上網：eSIM、實體 SIM、漫遊怎麼選",
+    "en": "Staying online abroad: eSIM, SIM card or roaming?"
+   },
+   "sum": {
+    "zh-Hant": "手機支援 eSIM 的話，出發前買好最方便；多國旅行選區域方案。",
+    "en": "If your phone supports eSIM, buying one before you leave is easiest. For multi-country trips pick a regional plan."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "先確認手機",
+      "en": "Check your phone"
+     },
+     "p": {
+      "zh-Hant": "手機要支援 eSIM，而且沒有鎖電信商。iPhone 在設定的行動服務裡可以看到。",
+      "en": "Your phone must support eSIM and be carrier-unlocked. On iPhone, check under Settings > Cellular."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "安裝時機",
+      "en": "When to install"
+     },
+     "p": {
+      "zh-Hant": "出發前在有 Wi-Fi 時先安裝，落地後再開啟數據漫遊，避免一落地就找不到網路。",
+      "en": "Install it on Wi-Fi before you leave and switch on data roaming after landing."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "保留原門號",
+      "en": "Keep your number"
+     },
+     "p": {
+      "zh-Hant": "原本的 SIM 可以保留收簡訊驗證碼，只把行動數據切到 eSIM，避免被收漫遊費。",
+      "en": "Keep your home SIM for SMS codes but route data through the eSIM to avoid roaming charges."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "travel-insurance",
+   "cat": "tips",
+   "region": "",
+   "date": "2026-12-15",
+   "dests": [],
+   "title": {
+    "zh-Hant": "旅平險和旅遊不便險差在哪？",
+    "en": "Travel accident vs. travel inconvenience insurance"
+   },
+   "sum": {
+    "zh-Hant": "一個保人、一個保行程。醫療費貴的國家要特別注意海外醫療額度。",
+    "en": "One covers you, the other covers your trip. Watch the overseas medical limit for countries with costly care."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "旅平險",
+      "en": "Accident cover"
+     },
+     "p": {
+      "zh-Hant": "保意外身故、受傷醫療，可加保海外突發疾病。去美國、加拿大、瑞士醫療很貴，額度別買太低。",
+      "en": "Covers accidental death and injury, often with an add-on for sudden illness. Care is costly in the US, Canada and Switzerland, so don't skimp."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "旅遊不便險",
+      "en": "Inconvenience cover"
+     },
+     "p": {
+      "zh-Hant": "保班機延誤、行李延誤或遺失、行程取消。用信用卡刷機票常有附贈，先看條款。",
+      "en": "Covers delays, lost or late baggage and cancellations. Many credit cards include it when you pay the fare with them; read the terms."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "留證明",
+      "en": "Keep proof"
+     },
+     "p": {
+      "zh-Hant": "延誤要跟航空公司拿證明，看醫生留收據與診斷書，回國才能理賠。",
+      "en": "Get a delay letter from the airline and keep medical receipts and reports so you can claim later."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "jp-sakura-2027",
+   "cat": "season",
+   "region": "asia",
+   "date": "2026-12-15",
+   "dests": [
+    "tokyo",
+    "kyoto",
+    "osaka"
+   ],
+   "title": {
+    "zh-Hant": "2027 日本賞櫻怎麼排？先抓 3 月底到 4 月初",
+    "en": "Planning cherry blossoms in Japan for 2027"
+   },
+   "sum": {
+    "zh-Hant": "東京、京都、大阪滿開多在 3 月下旬到 4 月上旬，正式預測通常年初公布，住宿現在就要訂。",
+    "en": "Tokyo, Kyoto and Osaka usually peak from late March to early April. Official forecasts come out early in the year; book rooms now."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "留彈性",
+      "en": "Stay flexible"
+     },
+     "p": {
+      "zh-Hant": "每年開花早晚會差一週以上，行程排 5 天以上比較能碰到滿開。",
+      "en": "Bloom dates can shift by more than a week. Five days or more improves your odds of peak bloom."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "錯開人潮",
+      "en": "Beat the crowds"
+     },
+     "p": {
+      "zh-Hant": "熱門的哲學之道、目黑川，早上 7 點前到最舒服；夜櫻也是好選擇。",
+      "en": "At hotspots like the Philosopher's Path or Meguro River, go before 7 a.m., or try night viewing."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "往北追櫻",
+      "en": "Chase it north"
+     },
+     "p": {
+      "zh-Hant": "錯過關西關東，4 月中下旬東北，5 月初北海道還有機會。",
+      "en": "Missed it? Tohoku blooms in mid-to-late April and Hokkaido in early May."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "dcc-card-tips",
+   "cat": "budget",
+   "region": "",
+   "date": "2026-12-15",
+   "dests": [],
+   "title": {
+    "zh-Hant": "國外刷卡選當地貨幣，別被「動態貨幣轉換」多收錢",
+    "en": "Pay in local currency to avoid dynamic currency conversion"
+   },
+   "sum": {
+    "zh-Hant": "刷卡機問你要用台幣還是當地貨幣時，選當地貨幣通常比較划算。",
+    "en": "When a card machine asks whether to pay in your home currency or the local one, choose local."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "為什麼",
+      "en": "Why"
+     },
+     "p": {
+      "zh-Hant": "選台幣是由商家或收單銀行換匯，匯率常比發卡銀行差，還可能另收手續費。",
+      "en": "Choosing your home currency lets the merchant's bank set the rate, which is usually worse, sometimes with extra fees."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "提款也一樣",
+      "en": "Same at ATMs"
+     },
+     "p": {
+      "zh-Hant": "國外 ATM 問要不要「保證匯率」時選不要，讓自己的銀行換匯。",
+      "en": "If a foreign ATM offers a 'guaranteed rate', decline it and let your own bank convert."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "winter-asia",
+   "cat": "season",
+   "region": "asia",
+   "date": "2026-12-01",
+   "dests": [
+    "chiang-mai",
+    "kyoto",
+    "seoul"
+   ],
+   "title": {
+    "zh-Hant": "12 月到 2 月，亞洲哪裡最好玩？",
+    "en": "Where to go in Asia from December to February"
+   },
+   "sum": {
+    "zh-Hant": "清邁涼季、京都初雪寺院、首爾滑雪場，整理冬季三種玩法與注意事項。",
+    "en": "Chiang Mai's cool season, Kyoto's temples in snow and ski days near Seoul: three winter options and what to know."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "清邁涼季",
+      "en": "Chiang Mai's cool season"
+     },
+     "p": {
+      "zh-Hant": "11–2 月最舒適，早晚約 15°C，帶件薄外套；週日步行街夜市人最多。",
+      "en": "November to February is the most comfortable, about 15°C mornings and evenings. Bring a light jacket; the Sunday Walking Street market is the busiest."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "京都冬季",
+      "en": "Kyoto in winter"
+     },
+     "p": {
+      "zh-Hant": "遊客比秋楓季少，住宿較便宜；下雪時金閣寺最熱門，要早到。",
+      "en": "Fewer visitors than autumn and cheaper rooms. Kinkaku-ji in snow is the top sight, so go early."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "首爾滑雪",
+      "en": "Skiing near Seoul"
+     },
+     "p": {
+      "zh-Hant": "近郊雪場一日遊多有接駁巴士，裝備可現場租借。",
+      "en": "Nearby resorts run shuttle buses for day trips, and you can rent gear on site."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "jp-entry",
+   "cat": "entry",
+   "region": "asia",
+   "date": "2026-11-28",
+   "dests": [
+    "tokyo",
+    "kyoto"
+   ],
+   "title": {
+    "zh-Hant": "日本入境前要準備什麼？",
+    "en": "Before you enter Japan"
+   },
+   "sum": {
+    "zh-Hant": "線上入境申報、免稅購物、交通卡設定，行前一次確認。",
+    "en": "Online arrival forms, tax-free shopping and transit cards: one checklist before you go."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "線上入境申報",
+      "en": "Online arrival form"
+     },
+     "p": {
+      "zh-Hant": "出發前在官方入境網站填好資料，取得 QR Code，入境時掃描即可。",
+      "en": "Fill in the official online form before you fly and show the QR code at immigration and customs."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "免稅購物",
+      "en": "Tax-free shopping"
+     },
+     "p": {
+      "zh-Hant": "單店消費達門檻可免稅，結帳出示護照；規則常有調整，出發前查最新規定。",
+      "en": "Spend over the threshold in one store and show your passport. Rules change often, so check before you go."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "交通卡",
+      "en": "Transit cards"
+     },
+     "p": {
+      "zh-Hant": "iPhone 可把 Suica、ICOCA 加入錢包，免排隊買實體卡。",
+      "en": "On iPhone you can add Suica or ICOCA to Wallet and skip the ticket machine line."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "swiss-pass",
+   "cat": "transport",
+   "region": "europe",
+   "date": "2026-11-20",
+   "dests": [
+    "lucerne",
+    "interlaken",
+    "zermatt"
+   ],
+   "title": {
+    "zh-Hant": "瑞士通行證怎麼選才划算？",
+    "en": "Which Swiss rail pass is worth it?"
+   },
+   "sum": {
+    "zh-Hant": "Swiss Travel Pass、半價卡、點對點票的比較方式。",
+    "en": "How to compare the Swiss Travel Pass, the Half Fare Card and point-to-point tickets."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "先算總車資",
+      "en": "Add up your fares first"
+     },
+     "p": {
+      "zh-Hant": "把行程中每段火車、遊船、登山纜車列出來，比較通行證價格。",
+      "en": "List every train, boat and mountain railway on your route and compare the total with pass prices."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "半價卡",
+      "en": "Half Fare Card"
+     },
+     "p": {
+      "zh-Hant": "停留較久、山區纜車多的行程，半價卡常更划算。",
+      "en": "For longer stays with many mountain lifts, the Half Fare Card often wins."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "少女峰段",
+      "en": "The Jungfrau line"
+     },
+     "p": {
+      "zh-Hant": "通行證只涵蓋部分路段，上山另外購買折扣票。",
+      "en": "Passes cover only part of the route; buy a discounted ticket for the rest."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "iceland-drive",
+   "cat": "transport",
+   "region": "europe",
+   "date": "2026-11-15",
+   "dests": [
+    "south-iceland",
+    "reykjavik"
+   ],
+   "title": {
+    "zh-Hant": "冰島自駕新手必看",
+    "en": "Driving in Iceland for the first time"
+   },
+   "sum": {
+    "zh-Hant": "租車保險、路況查詢、加油方式和冬季駕駛提醒。",
+    "en": "Rental insurance, road conditions, fuel and winter driving tips."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "保險",
+      "en": "Insurance"
+     },
+     "p": {
+      "zh-Hant": "強風會吹壞車門，建議加買砂石與強風險。",
+      "en": "Strong winds can wreck car doors. Consider gravel and wind cover."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "路況",
+      "en": "Road conditions"
+     },
+     "p": {
+      "zh-Hant": "每天出發前查官方路況網站與氣象局風速。",
+      "en": "Check the official road site and the Met Office wind forecast every morning."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "加油",
+      "en": "Fuel"
+     },
+     "p": {
+      "zh-Hant": "多數無人加油站需信用卡加 PIN 碼，出發前向銀行確認。",
+      "en": "Most unmanned stations need a card with a PIN. Check with your bank before you go."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "peru-altitude",
+   "cat": "prep",
+   "region": "americas",
+   "date": "2026-11-10",
+   "dests": [
+    "cusco",
+    "sacred-valley",
+    "machu-picchu"
+   ],
+   "title": {
+    "zh-Hant": "去庫斯科如何避免高山症？",
+    "en": "Avoiding altitude sickness in Cusco"
+   },
+   "sum": {
+    "zh-Hant": "先低後高的排法、第一天該做什麼、哪些症狀要就醫。",
+    "en": "Go low before high, take day one easy, and know when to see a doctor."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "先低後高",
+      "en": "Low before high"
+     },
+     "p": {
+      "zh-Hant": "抵達後先到海拔較低的聖谷住 1–2 晚，再回庫斯科。",
+      "en": "Spend 1–2 nights in the lower Sacred Valley before Cusco."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "第一天",
+      "en": "Day one"
+     },
+     "p": {
+      "zh-Hant": "放慢腳步、多喝水、避免喝酒，古柯茶可以緩解不適。",
+      "en": "Go slowly, drink plenty of water and skip alcohol. Coca tea can help."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "就醫",
+      "en": "When to get help"
+     },
+     "p": {
+      "zh-Hant": "頭痛持續加劇、呼吸困難時，立即下降高度並就醫。",
+      "en": "If headaches worsen or breathing gets hard, descend and see a doctor."
+     }
+    }
+   ],
+   "sources": []
+  },
+  {
+   "id": "budget-tips",
+   "cat": "budget",
+   "region": "",
+   "date": "2026-11-05",
+   "dests": [],
+   "title": {
+    "zh-Hant": "自由行省錢的 6 個小習慣",
+    "en": "Six habits that save money on independent trips"
+   },
+   "sum": {
+    "zh-Hant": "機票、住宿、交通、餐飲各有可以省的地方。",
+    "en": "Flights, rooms, transport and food all have easy savings."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "機票",
+      "en": "Flights"
+     },
+     "p": {
+      "zh-Hant": "設定價格提醒，避開週五、週日出發。",
+      "en": "Set fare alerts and avoid Friday and Sunday departures."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "住宿",
+      "en": "Where to stay"
+     },
+     "p": {
+      "zh-Hant": "選交通方便的區域，可省下更多交通時間與車資。",
+      "en": "Stay somewhere well connected to save time and fares."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "交通",
+      "en": "Transport"
+     },
+     "p": {
+      "zh-Hant": "先算過再買通行證，不一定比單程票便宜。",
+      "en": "Do the math before buying a pass; it isn't always cheaper."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "餐飲",
+      "en": "Food"
+     },
+     "p": {
+      "zh-Hant": "午間套餐常比晚餐便宜三到五成。",
+      "en": "Lunch sets are often 30–50% cheaper than dinner."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "付款",
+      "en": "Paying"
+     },
+     "p": {
+      "zh-Hant": "選擇以當地貨幣結帳，避免動態貨幣轉換手續費。",
+      "en": "Pay in local currency to avoid conversion fees."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "網路",
+      "en": "Data"
+     },
+     "p": {
+      "zh-Hant": "多國旅行可選區域型 eSIM。",
+      "en": "For multi-country trips, use a regional eSIM."
+     }
+    }
+   ],
+   "sources": []
+  }
+ ],
+ "cats": {
+  "news": {
+   "zh-Hant": "旅遊新聞",
+   "en": "Travel news"
+  },
+  "entry": {
+   "zh-Hant": "入境須知",
+   "en": "Entry rules"
+  },
+  "transport": {
+   "zh-Hant": "交通攻略",
+   "en": "Getting around"
+  },
+  "season": {
+   "zh-Hant": "季節限定",
+   "en": "Seasonal"
+  },
+  "tips": {
+   "zh-Hant": "實用技巧",
+   "en": "Tips"
+  },
+  "budget": {
+   "zh-Hant": "省錢攻略",
+   "en": "Saving money"
+  },
+  "prep": {
+   "zh-Hant": "行前準備",
+   "en": "Before you go"
+  }
+ }
+}
