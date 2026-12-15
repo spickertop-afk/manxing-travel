@@ -556,7 +556,7 @@ function myListSection(){const ids=planA().filter(id=>ATTR[id]);if(!ids.length)r
 
 /* ---------- AI catalog: attractions the AI may pick from ---------- */
 function matchDests(q){q=(q||"").toLowerCase().replace(/（.*?）|\(.*?\)/g,"").trim();if(!q)return [];
-  return DB.destinations.filter(d=>{const n=[d.name["zh-Hant"],d.name.en,d.id].filter(Boolean).map(s=>s.toLowerCase());return n.some(s=>q.includes(s)||s.includes(q))||q.includes(L(CTRY[d.country].name))})}
+  return DB.destinations.filter(d=>{const n=[d.name["zh-Hant"],d.name.en,d.id].filter(Boolean).map(s=>s.toLowerCase());return n.some(s=>q.includes(s)||s.includes(q))||(CTRY[d.country]?[CTRY[d.country].name["zh-Hant"],CTRY[d.country].name.en]:[]).filter(Boolean).some(c=>q.includes(c.toLowerCase()))})}
 function catalogText(q){const ds=matchDests(q).map(d=>d.id);if(!ds.length)return "";const l=DB.attractions.filter(a=>ds.includes(a.destination)).slice(0,90);
   return `\n【可用景點清單：優先從這裡挑選，格式為 id｜名稱｜類別｜建議停留分鐘｜休館日｜票價】\n`+l.map(a=>[a.id,L(a.name),CAT[a.category]||a.category,a.duration_min||"",(a.opening.closed_days||[]).map(x=>DAYN[x]).join("/")||"",priceText(a.price)].join("｜")).join("\n")+"\n"}
 
