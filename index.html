@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="漫行圖：全球自由行推薦行程、城市攻略、景點介紹，免帳號一鍵排出你的行程。">
+<meta property="og:title" content="漫行圖 自由行">
+<meta property="og:description" content="全球自由行推薦行程、城市攻略與行程規劃。">
+<meta property="og:type" content="website">
+<title>漫行圖 自由行</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a traveler's route map. Narrow sticky top bar, generous content column, itineraries drawn as postcards and day-by-day as a dotted route. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --ink:#14262b; --muted:#56696d; --line:#d3dedd;
+  --accent:#0f6e74; --accent-ink:#ffffff; --sun:#e9a92b; --soft:#e3eeec;
+  --f-display:"Noto Serif TC","Songti TC",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1719; --surface:#142225; --ink:#e4eeec; --muted:#9cb0b2; --line:#26393c;
+  --accent:#4fb9bd; --accent-ink:#06191b; --sun:#f0b84a; --soft:#1a2d30; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1719; --surface:#142225; --ink:#e4eeec; --muted:#9cb0b2; --line:#26393c;
+  --accent:#4fb9bd; --accent-ink:#06191b; --sun:#f0b84a; --soft:#1a2d30; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.3;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--f-display);font-weight:900;font-size:1.25rem}
+.brand svg{width:26px;height:26px}
+nav.main{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav.main a{text-decoration:none;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:.95rem}
+nav.main a:hover,nav.main a[aria-current="page"]{color:var(--ink);background:var(--soft)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;text-decoration:none;font:inherit;font-weight:700;font-size:.95rem;padding:9px 16px;border-radius:999px;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.07)}
+
+/* hero */
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);font-weight:900}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{color:var(--muted);max-width:34em;font-size:1.05rem}
+.finder{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.finder label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+select,input[type=text],input[type=number]{width:100%;font:inherit;font-size:.95rem;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hero-art{position:relative;aspect-ratio:4/3;max-width:100%;border-radius:14px;overflow:hidden}
+.hero-art .stamp{position:absolute;right:14px;top:14px;background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:.8rem;box-shadow:0 4px 16px rgb(0 0 0/.15)}
+
+section.block{padding-block:36px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.sec-head h2{font-size:1.6rem}
+.sec-head a{color:var(--accent);font-weight:700;text-decoration:none}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .art{aspect-ratio:16/10;position:relative}
+.card .art .days{position:absolute;left:12px;bottom:10px;background:var(--surface);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:.8rem}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:1.15rem}
+.card .where{font-size:.85rem;color:var(--muted)}
+.card .meta{margin-top:auto;display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);padding-top:8px;border-top:1px dashed var(--line)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.art svg,.hero-art svg,.d-hero svg,.mini svg{display:block;width:100%;height:100%}
+.hero-art svg{position:absolute;inset:0}
+
+.regions{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.region{text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:4px}
+.region:hover{border-color:var(--accent)}
+.region.ph{position:relative;overflow:hidden;min-height:120px;justify-content:flex-end;color:#fff;border:0;padding:14px}
+.region.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform .4s}
+.region.ph:hover img{transform:scale(1.05)}
+.region.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.65));z-index:1}
+.region.ph strong,.region.ph span{position:relative;z-index:2;color:#fff}
+.d-layout>*{min-width:0}
+.sp-en{margin:-4px 0 0;color:var(--muted);font-size:1rem}
+.sp-hero{height:380px}@media (max-width:720px){.sp-hero{height:240px}.sp-hero .coord{display:none}}
+.nmap{width:100%;height:auto;background:var(--soft);border-radius:12px;margin:8px 0 12px}
+.nmap a text{text-decoration:underline}
+.agrid.near{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ncard{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px}
+.ncard:hover{border-color:var(--accent)}
+.nno{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:.8rem;font-family:var(--f-mono)}
+.ncard img,.ncard .noimg{width:72px;height:56px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.ncard .noimg{display:grid;place-items:center;background:var(--soft);font-size:.72rem;color:var(--muted)}
+.ncard strong{display:block;font-size:.92rem}.ncard small{color:var(--muted);font-size:.78rem}
+.rank a.rk{display:contents;color:inherit;text-decoration:none}
+.rank li:has(a.rk):hover{border-color:var(--accent)}
+.alink{color:inherit;text-decoration:none}.alink:hover{color:var(--accent);text-decoration:underline}
+.pstrip a{color:inherit;text-decoration:none}
+.pstrip{max-width:100%;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px 0 4px;padding-bottom:6px}
+.pstrip figure{flex:0 0 168px;margin:0;scroll-snap-align:start}
+.pstrip img{width:168px;height:116px;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.pstrip figcaption{font-size:.78rem;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstrip.sm figure{flex-basis:120px}.pstrip.sm img{width:120px;height:84px}
+.mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:150px;gap:10px}
+.mosaic a{position:relative;border-radius:12px;overflow:hidden;text-decoration:none}
+.mosaic a:first-child{grid-column:span 2;grid-row:span 2}
+.mosaic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.mosaic a:hover img{transform:scale(1.05)}
+.mosaic span{position:absolute;left:10px;bottom:8px;color:#fff;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.7);font-size:.95rem}
+.thumb-s{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.aiitems .thumb-s{width:100%;max-width:260px;height:140px;margin-top:8px;display:block}
+@media (max-width:720px){.mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:120px}}
+.region strong{font-family:var(--f-display);font-size:1.15rem}
+.region span{font-size:.85rem;color:var(--muted)}
+
+.ai-band{background:var(--ink);color:var(--bg);border-radius:14px;padding:32px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.ai-band h2{font-size:1.7rem}
+.ai-band p{color:color-mix(in srgb,var(--bg) 75%,var(--ink))}
+.ai-band .btn{background:var(--sun);color:#1b1404}
+.ai-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ai-steps li{display:flex;gap:10px;align-items:baseline;font-size:.95rem}
+.ai-steps b{font-family:var(--f-mono);color:var(--sun)}
+
+/* region page */
+.page-head{padding-block:36px 8px}
+.page-head h1{font-size:clamp(1.8rem,4vw,2.6rem)}
+.page-head p{color:var(--muted);max-width:40em}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.chip{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+
+/* detail */
+.d-hero{height:280px;border-radius:14px;overflow:hidden;margin-top:24px;position:relative}
+.d-hero .coord{position:absolute;left:16px;bottom:12px;background:var(--surface);color:var(--ink);padding:4px 10px;border-radius:6px;font-size:.8rem}
+.crumb{font-size:.85rem;color:var(--muted);margin-top:20px}
+.crumb a{color:var(--accent);text-decoration:none}
+.d-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;padding-block:28px 48px}
+.d-layout h1{font-size:clamp(1.8rem,4vw,2.5rem)}
+.d-layout h2{font-size:1.3rem;margin:32px 0 12px}
+.intro{font-size:1.05rem;max-width:40em}
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route>li{position:relative;padding:0 0 24px 44px}
+.route>li::before{content:"";position:absolute;left:15px;top:30px;bottom:0;border-left:2px dashed var(--line)}
+.route>li:last-child::before{display:none}
+.route .dn{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-mono);font-size:.85rem}
+.route h3{font-family:var(--f-body);font-size:1.05rem;font-weight:700}
+.route ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:16px;align-self:start}
+.facts{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.facts dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:.92rem}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0}
+.tips{padding-left:18px;margin:0}
+.tips li{margin-bottom:6px}
+
+/* planner */
+.planner{align-items:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding-block:24px 48px}
+.form{align-content:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:16px}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label.l{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.notice{background:var(--soft);border-radius:var(--r);padding:14px 16px;font-size:.9rem}
+.notice b{color:var(--accent)}
+.match{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;text-decoration:none}
+.match .mini{width:84px;flex:none;aspect-ratio:1;border-radius:8px;overflow:hidden}
+.match .score{margin-left:auto;font-size:.85rem;color:var(--accent);white-space:nowrap}
+.results{display:grid;gap:12px}
+
+footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:.85rem}
+
+/* ---- v2 additions ---- */
+.svc{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.svc div{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:2px}
+.svc strong{font-size:.95rem}
+.svc span{font-size:.78rem;color:var(--muted)}
+.month{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.month>.card{flex:0 0 260px;scroll-snap-align:start}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.rank .no{font-family:var(--f-mono);font-size:1.1rem;color:var(--accent);font-weight:500}
+.rank .nm strong{display:block}
+.rank .nm span{font-size:.82rem;color:var(--muted)}
+.rank .st{text-align:right;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.rank .st b{color:var(--ink);font-family:var(--f-mono)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.glist{display:grid;gap:10px}
+.gitem{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.gitem:hover{border-color:var(--accent)}
+.gitem .k{font-size:.78rem;color:var(--muted)}
+.gitem strong{display:block;margin:2px 0;font-size:1.02rem}
+.gitem p{margin:0;font-size:.88rem;color:var(--muted)}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.story{display:flex;flex-direction:column;gap:8px;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.story .who{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.story .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:700}
+.story .ft{margin-top:auto;font-size:.8rem;color:var(--muted);display:flex;justify-content:space-between}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.panel h3{font-family:var(--f-body);font-size:1.05rem;margin-bottom:10px}
+.panel .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.panel label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:3px}
+.bk{width:100%;border-collapse:collapse;font-size:.9rem}
+.bk td{padding:5px 0;border-bottom:1px dashed var(--line)}
+.bk td:last-child{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.bk tr.tot td{border-bottom:0;font-weight:700;padding-top:8px}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.check label{display:flex;gap:8px;align-items:flex-start;font-size:.92rem;cursor:pointer}
+.check input{margin-top:5px;accent-color:var(--accent)}
+.check input:checked+span{text-decoration:line-through;color:var(--muted)}
+.prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:6px 0 10px}
+.prog i{display:block;height:100%;background:var(--accent)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1;justify-content:center}
+.btn[aria-pressed="true"]{background:var(--sun);color:#1b1404}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:20}
+.tools{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding-bottom:48px}
+.big{font-family:var(--f-mono);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.sos{width:100%;border-collapse:collapse;font-size:.9rem}
+.sos th,.sos td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.sos td.n{font-family:var(--f-mono)}
+.article{max-width:720px;padding-block:8px 48px}
+.article h2{font-size:1.25rem;margin:24px 0 8px}
+.article ul{padding-left:20px}
+.vb{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.vb.ok{border-color:var(--accent);color:var(--accent)}
+.vnote{font-size:.8rem;color:var(--muted);margin:8px 0 0}.vnote.warn{color:#a8551b}.vnote a{color:var(--accent)}
+.sample{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);vertical-align:middle;font-family:var(--f-body);font-weight:400}
+textarea{width:100%;font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px;min-height:140px}
+@media (max-width:860px){.svc{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+@media (max-width:520px){.svc{grid-template-columns:repeat(2,1fr)}.panel .row2{grid-template-columns:1fr}}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:4px}
+.seg button{font:inherit;font-size:.85rem;border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 2px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.form .l,.form span.l{display:block;font-size:.85rem;color:var(--muted)}
+.status{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:color-mix(in srgb,#d0693a 15%,var(--surface));color:var(--ink);border-radius:8px;padding:10px 14px;font-size:.92rem}
+.busy{opacity:.5;pointer-events:none}
+.ai-hero{display:flex;flex-direction:column;gap:8px}
+.ai-hero h2{font-size:1.6rem}
+.ai-hero p{margin:0}
+.badge{display:inline-block;width:max-content;font-size:.75rem;font-weight:700;letter-spacing:.06em;color:var(--accent);background:var(--soft);border-radius:4px;padding:2px 8px}
+.stats{display:flex;flex-wrap:wrap;gap:24px;padding:10px 0;border-block:1px solid var(--line)}
+.stat b{display:block;font-size:1.25rem}
+.stat span{font-size:.8rem;color:var(--muted)}
+details.panel summary{cursor:pointer;font-weight:700}
+.aiday{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.aihead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.aihead .no{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);letter-spacing:.06em}
+.aihead h3{font-family:var(--f-body);font-size:1.08rem}
+.aihead .area{font-size:.85rem;color:var(--muted)}
+.aihead .right{display:flex;gap:10px;align-items:center;font-size:.88rem;color:var(--muted)}
+.aihead .btn{padding:6px 12px;font-size:.85rem}
+.aiitems{list-style:none;margin:0;padding:4px 0}
+.aiitems li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:10px 16px}
+.aiitems li+li{border-top:1px dashed var(--line)}
+.aiitems .t{font-size:.9rem;padding-top:2px}
+.aiitems .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.aiitems .sub{font-size:.8rem;color:var(--muted);font-family:var(--f-mono)}
+.aiitems .desc{margin:4px 0 0;font-size:.92rem}
+.aiitems .why{margin:6px 0 0;font-size:.88rem;color:var(--muted);border-left:2px solid var(--accent);padding-left:10px}
+.aiitems .why b{color:var(--ink);font-weight:500}
+.tag.food{background:color-mix(in srgb,var(--sun) 25%,var(--surface))}
+.aiday .tr{padding:10px 16px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted);background:var(--bg)}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+.art img,.hero-art img,.d-hero img,.mini img,.rank .th img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-art img{position:absolute;inset:0}
+.credit{position:absolute;right:10px;bottom:8px;font-size:.7rem;color:#fff;background:rgb(0 0 0/.45);padding:2px 8px;border-radius:4px;text-decoration:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank li.has-th{grid-template-columns:44px 64px minmax(0,1fr) auto}
+.rank .th{width:64px;height:48px;border-radius:6px;overflow:hidden;background:var(--soft)}
+@media (max-width:520px){.rank li.has-th{grid-template-columns:30px 52px minmax(0,1fr)}.rank li.has-th .st{grid-column:2/-1;text-align:left}.rank .th{width:52px;height:40px}}
+
+.acard{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0}
+.acard .aph{aspect-ratio:16/9;background:var(--soft)}
+.acard .aph img{width:100%;height:100%;object-fit:cover;display:block}
+.abody{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ahead{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ahead strong{font-size:1.02rem;margin-right:2px}
+.tag.warn{background:color-mix(in srgb,var(--sun) 30%,var(--surface))}
+.ameta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:.85rem}
+.ameta dt{color:var(--muted)}.ameta dd{margin:0}
+.atip{margin:0;font-size:.85rem;color:var(--muted)}
+.abtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.mini-btn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;text-decoration:none}
+.mini-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mini-btn:disabled{opacity:.4;cursor:default}
+.gm{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:999px;padding:4px 10px;text-decoration:none;font-weight:500;width:max-content}
+.gm:hover{border-color:var(--accent)}
+details.gs{font-size:.8rem}
+details.gs summary{cursor:pointer;color:var(--accent);width:max-content}
+.gsl,.gsrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gsl a,.gsrow a{font-size:.78rem;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none}
+.gsl a:hover,.gsrow a:hover{background:var(--accent);color:var(--accent-ink)}
+.gsrow{align-items:center;margin:10px 0}.gsrow span{font-size:.8rem;color:var(--muted)}
+.titlein{font:inherit;font-size:inherit;color:inherit;background:transparent;border:0;border-bottom:2px dashed var(--line);width:100%;padding:0}
+.titlein:focus{outline:none;border-bottom-color:var(--accent)}
+.ed-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.ed-main,.ed-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel h3{margin:0 0 10px}
+.row3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.row3 label,.fl label,.lb,.sctl label,.edhead .st{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}
+.row3 .wide{grid-column:1/-1}
+.row3 input,.row3 select,.fl input,.lb input,.addstop input,.quote input{width:100%;font:inherit;font-size:.9rem;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.eday{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.edhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:8px}
+.edhead .no{font-family:var(--f-mono);font-size:.8rem;color:var(--accent)}.edhead h3{font-family:var(--f-body);margin:0}
+.edhead input{font:inherit;font-size:.9rem;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.flightnote{font-size:.85rem;background:var(--soft);border-radius:8px;padding:6px 10px;margin:6px 0}
+.stops{list-style:none;margin:0;padding:0}
+.stop{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.stops li:first-child{border-top:0}
+.stop .tm{font-size:.9rem;display:flex;flex-direction:column}.stop .tm small{color:var(--muted);font-size:.75rem}
+.sn{display:flex;flex-direction:column;gap:2px;min-width:0}.sn small{color:var(--muted);font-size:.78rem}
+.sctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sctl input,.sctl select{font:inherit;font-size:.8rem;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.stop .ops{display:flex;gap:4px;align-items:start}
+.stops .leg{font-size:.78rem;color:var(--muted);padding:2px 0 2px 74px}
+.addstop,.quote{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.addstop input{flex:1 1 200px}.quote input{flex:1 1 120px}
+.fl{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;display:grid;gap:6px}.fl legend{font-size:.85rem;font-weight:700;padding:0 4px}
+.gsl1{font-size:.8rem;color:var(--accent)}
+.qt tr.best td{color:var(--accent);font-weight:700}
+.btn.danger{background:#b3412b;color:#fff;border-color:#b3412b}
+@media (max-width:860px){.ed-grid{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}}
+.acred{font-size:.7rem;color:var(--muted);text-decoration:none}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+details.dayattr{margin-top:8px}
+details.dayattr summary{cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:500}
+details.dayattr .agrid{margin-top:10px}
+.routebox{margin:28px 0 8px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.routebox .btn.ghost{font-size:.85rem;padding:7px 12px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.rmap{width:100%;height:auto;border-radius:8px;display:block}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:10px;align-items:flex-start;padding:4px 0}
+.tl li .n{width:24px;height:24px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:.75rem}
+.tl li div{display:flex;flex-direction:column}.tl li div span{font-size:.8rem;color:var(--muted)}
+.tl li.leg{padding-left:34px;font-size:.8rem;color:var(--muted);border-left:2px dashed var(--line);margin-left:11px}
+.note{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+.aientry{display:grid;grid-template-columns:minmax(0,1.6fr) auto auto auto;gap:10px;align-items:end;background:var(--ink);color:var(--bg);border-radius:var(--r);padding:16px;margin:16px 0}
+.aientry strong{display:block;font-family:var(--f-display);font-size:1.1rem}
+.aientry span{font-size:.85rem;opacity:.8}
+.aientry label{font-size:.78rem;display:flex;flex-direction:column;gap:3px;opacity:.95}
+.aientry input,.aientry select{width:auto;min-width:84px;background:var(--surface);color:var(--ink)}
+.aientry .btn{background:var(--sun);color:#1b1404}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.toc a{font-size:.85rem;padding:4px 10px;border-radius:999px;background:var(--soft);text-decoration:none}
+details.faq{margin-bottom:8px}details.faq p{margin:8px 0 0}
+.mylist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mylist li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.mylist .nm{display:flex;flex-direction:column}.mylist small{color:var(--muted)}
+.mylist .ops{display:flex;gap:4px}
+.langbtn{font:inherit;font-size:.8rem;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:4px 8px;cursor:pointer;margin-left:4px}
+@media (max-width:860px){.rgrid{grid-template-columns:1fr}.aientry{grid-template-columns:1fr 1fr}.aientry>div{grid-column:1/-1}}
+@media (max-width:860px){
+  .hero,.ai-band,.d-layout,.planner{grid-template-columns:1fr}
+  .hero-art{aspect-ratio:16/9}
+  .hero{padding-block:28px 24px;gap:24px}
+  .regions{grid-template-columns:repeat(2,1fr)}
+  .side{position:static}
+  nav.main{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -4px}
+  nav.main a{white-space:nowrap}
+  .brand{flex:1}
+}
+@media (max-width:520px){
+  .finder{grid-template-columns:1fr}
+  .form .row{grid-template-columns:1fr}
+  .ai-band{padding:22px}
+  .d-hero{height:200px}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="漫行圖 首頁">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--accent)"/><path d="M6 17c3-6 6 2 9-4s4-3 5-4" stroke="var(--sun)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="2 3"/></svg>
+      漫行圖
+    </a>
+    <nav class="main" id="nav"></nav>
+    <a class="btn" href="#ai-planner">AI 客製行程</a>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer><div class="wrap">漫行圖・示範網站。行程內容、預算與季節為參考範例，出發前請再次確認當地最新資訊。<a href="#photo-credits" style="color:var(--accent)">照片來源</a></div></footer>
+
+<script>
+/* ---------- data: loaded from travel-db (db.json published beside this page) ---------- */
+let DB=null,REGIONS=[],TAGS=[],TRIPS=[],ATTR={},DEST={},CTRY={},INTEREST={},APHOTO={};
+let LANG="zh-Hant";try{LANG=localStorage.getItem("mx-lang")||"zh-Hant"}catch(e){}
+const EN=()=>LANG==="en",T=(z,e)=>LANG==="en"?e:z,JN=()=>LANG==="en"?", ":"、";
+const PACE_ZH={1:"輕鬆",2:"適中",3:"緊湊"},PACE_EN={1:"Relaxed",2:"Moderate",3:"Packed"};let PACE=PACE_ZH;
+const L=o=>o==null?"":typeof o==="string"?o:(o[LANG]||o["zh-Hant"]||o.en||"");
+const CAT_ZH={"temple-shrine":"寺廟神社","palace-castle":"宮殿城堡","museum":"博物館","park-garden":"公園庭園","viewpoint":"觀景點","market":"市場夜市","street-area":"街區散步","landmark":"地標","nature":"自然景觀","activity":"體驗活動","food":"美食","show":"表演","transport-experience":"特色交通"};
+const CAT_EN={"temple-shrine":"Temple / shrine","palace-castle":"Palace / castle","museum":"Museum","park-garden":"Park / garden","viewpoint":"Viewpoint","market":"Market","street-area":"Neighbourhood walk","landmark":"Landmark","nature":"Nature","activity":"Activity","food":"Food","show":"Show","transport-experience":"Scenic ride"};let CAT=CAT_ZH;
+const DAYN_ZH={mon:"週一",tue:"週二",wed:"週三",thu:"週四",fri:"週五",sat:"週六",sun:"週日"},DAYN_EN={mon:"Mon",tue:"Tue",wed:"Wed",thu:"Thu",fri:"Fri",sat:"Sat",sun:"Sun"};let DAYN=DAYN_ZH;
+const ART={"kyoto-nara":["temple",["#f2c6b4","#c9506b","#3a2b3f"]],"chiang-mai":["mountain",["#f6d9a0","#4f8a5b","#22412d"]],"seoul":["city",["#cfe0f2","#4a6fa5","#1e2b45"]],"seoul-4d":["temple",["#cfe0f2","#4a6fa5","#1e2b45"]],"portugal-coast":["coast",["#fde2b8","#e0773f","#1f4e6b"]],"swiss-alps":["mountain",["#dff1fb","#5aa0c8","#2d4d63"]],"iceland-south":["glacier",["#d9ecef","#6aa7a7","#1f3b44"]],"new-york":["city",["#f6e3c9","#c7703c","#2a2a35"]],"new-york-4d":["city",["#e8e0f0","#7a5aa5","#2a2a35"]],"peru-inca":["mountain",["#f4dcb0","#8a6a3b","#2f3a2a"]],"nz-south":["lake",["#d6ecf0","#3e8f9a","#23394a"]],"morocco":["desert",["#f7d29a","#d0693a","#5b2a22"]],"tokyo-5d":["city",["#f3d1d8","#c94f6d","#2b2233"]],"bangkok-4d":["temple",["#fbe3a8","#d39b2a","#4a2f17"]],"paris-4d":["city",["#e6e0f2","#6c6aa8","#2b2a40"]]};
+const ART_REGION={asia:["temple",["#f2c6b4","#c9506b","#3a2b3f"]],europe:["city",["#e6e0f2","#6c6aa8","#2b2a40"]],americas:["mountain",["#f4dcb0","#8a6a3b","#2f3a2a"]],oceania:["lake",["#d6ecf0","#3e8f9a","#23394a"]],"africa-me":["desert",["#f7d29a","#d0693a","#5b2a22"]]};
+function tzLabel(z){try{const v=new Intl.DateTimeFormat("en-US",{timeZone:z,timeZoneName:"shortOffset"}).formatToParts(new Date()).find(p=>p.type==="timeZoneName").value;return v==="GMT"?"UTC+0":v.replace("GMT","UTC").replace("-","−")}catch(e){return ""}}
+const fmtCoord=({lat,lng})=>`${Math.abs(lat).toFixed(2)}°${lat>=0?"N":"S"} ${Math.abs(lng).toFixed(2)}°${lng>=0?"E":"W"}`;
+async function loadDB(){const r=await fetch("db.json");if(!r.ok)throw new Error("db "+r.status);DB=await r.json();buildFromDB()}
+function buildFromDB(){
+  PACE=EN()?PACE_EN:PACE_ZH;CAT=EN()?CAT_EN:CAT_ZH;DAYN=EN()?DAYN_EN:DAYN_ZH;
+  CTRY=Object.fromEntries(DB.countries.map(c=>[c.id,c]));DEST=Object.fromEntries(DB.destinations.map(d=>[d.id,d]));ATTR=Object.fromEntries(DB.attractions.map(a=>[a.id,a]));
+  INTEREST=Object.fromEntries(DB.taxonomy.interests.map(i=>[i.id,L(i.name)]));
+  REGIONS=DB.taxonomy.regions.map(r=>({id:r.id,name:L(r.name),en:(r.name&&r.name.en)||"",blurb:L(r.blurb)}));
+  PHOTOS={};APHOTO={};
+  for(const p of DB.photos||[]){const o={src:(p.thumb_url&&!/^https?:/.test(p.thumb_url))?p.thumb_url:p.url,page:p.page_url,artist:p.author,license:p.license,license_url:p.license_url,alt:L(p.alt)};
+    if(p.subject_type==="itinerary")PHOTOS[p.subject_id]=o;else if(p.subject_type==="attraction")(APHOTO[p.subject_id]||(APHOTO[p.subject_id]=o));else if(p.subject_type==="destination")DPHOTO[p.subject_id]=o}
+  {const PH={};for(const p of DB.photos||[])PH[p.id]={src:(p.thumb_url&&!/^https?:/.test(p.thumb_url))?p.thumb_url:p.url,page:p.page_url,artist:p.author,license:p.license,license_url:p.license_url,alt:L(p.alt)};
+   for(const d of DB.destinations)if(d.cover_photo&&PH[d.cover_photo]&&!DPHOTO[d.id])DPHOTO[d.id]=PH[d.cover_photo];
+   for(const a of DB.attractions)if((a.photos||[]).length&&PH[a.photos[0]])APHOTO[a.id]=PH[a.photos[0]];}
+  TRIPS=DB.itineraries.map(i=>{const d0=DEST[i.destinations[0]]||{};const a=ART[i.id]||ART_REGION[i.region]||ART_REGION.asia;const b=i.budget||{};
+    const t={id:i.id,region:i.region,title:L(i.title),country:i.countries.map(c=>L(CTRY[c]&&CTRY[c].name)).join(JN()),countryIds:i.countries,city:i.destinations.map(d=>L(DEST[d]&&DEST[d].name)).join(JN()),dests:i.destinations,
+      days:i.days,pace:i.pace||2,bIncl:b.incl_lodging||{},bExcl:b.excl_lodging||{},lodging:b.lodging||null,budget:(b.incl_lodging&&(b.incl_lodging.max||b.incl_lodging.min))||(b.excl_lodging&&b.excl_lodging.max)||0,
+      season:L(i.season_text),tagNames:i.interests.map(x=>INTEREST[x]||x),coord:d0.location?fmtCoord(d0.location):"",tz:d0.timezone?tzLabel(d0.timezone):"",zone:d0.timezone||"UTC",
+      art:a[0],pal:a[1],intro:L(i.summary),dayPlans:i.day_plans,plan:i.day_plans.map(d=>[L(d.title),d.items.map(x=>L(x.text))]),transport:L(i.transport),tips:(i.tips||[]).map(L),packing:(i.packing||[]).map(L),months:i.best_months||[],status:i.status};
+    t.tags=t.tagNames.slice(0,3);
+    if(!PHOTOS[t.id]){for(const d of i.day_plans)for(const x of d.items)for(const id of x.attraction_ids||[])if(!PHOTOS[t.id]&&APHOTO[id])PHOTOS[t.id]=APHOTO[id]}
+    return t});
+  const freq={};TRIPS.forEach(t=>t.tagNames.forEach(n=>freq[n]=(freq[n]||0)+1));TAGS=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]).slice(0,8);
+  MONTHS=Object.fromEntries(TRIPS.map(t=>[t.id,t.months]));ZONE=Object.fromEntries(TRIPS.map(t=>[t.id,t.zone]));PACK_EXTRA=Object.fromEntries(TRIPS.map(t=>[t.id,t.packing]));
+  SOS=Object.fromEntries(DB.countries.map(c=>[L(c.name),L(c.emergency)]));RATES=DB.fx.rates||{USD:1};
+  SPOTS=(DB.stats.attractions||[]).map(s=>{const a=ATTR[s.attraction];if(!a)return null;const d=DEST[a.destination]||{};return {id:a.id,name:L(a.name),city:L(d.name),country:L(CTRY[a.country]&&CTRY[a.country].name),region:d.region||(CTRY[a.country]||{}).region,rating:s.rating||0,saves:s.saves||0,tip:L(a.tip)}}).filter(Boolean);
+}
+let DPHOTO={};
+const range=(o,pre="US$")=>!o||(!o.min&&!o.max)?"—":o.min&&o.max&&o.min!==o.max?`${pre}${o.min.toLocaleString("en-US")}–${o.max.toLocaleString("en-US")}`:`${pre}${(o.max||o.min).toLocaleString("en-US")}`;
+
+/* ---------- attractions: cards, my list, map ---------- */
+const favA=()=>sget("mx-fav-attr",[]);const planA=()=>sget("mx-plan",[]);
+function toggleList(key,id){const s=sget(key,[]);const i=s.indexOf(id);i<0?s.push(id):s.splice(i,1);sset(key,s);return i<0}
+function priceText(p){if(!p||p.type==="unknown")return T("票價待確認","Price TBC");if(p.type==="free")return T("免費","Free");return `${p.currency||""} ${range(p,"")}`.trim()}
+function openText(o){if(!o)return T("營業時間待確認","Hours TBC");const parts=[];if(o.hours)parts.push(L(o.hours));if(o.closed_days&&o.closed_days.length)parts.push(T("","Closed ")+o.closed_days.map(d=>DAYN[d]||d).join(JN())+T("休",""));if(o.note)parts.push(L(o.note));return parts.join(T("・"," · "))||T("營業時間待確認","Hours TBC")}
+const ll=a=>L(a.name)+" "+L((DEST[a.destination]||{}).name);
+const mapURL=a=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(L(a.name)+" "+L((DEST[a.destination]||{}).name))}`;
+const qURL=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+function dirURL(stops){const p=stops.filter(a=>a&&a.location);if(!p.length)return "";if(p.length===1)return mapURL(p[0]);
+  const u=new URL("https://www.google.com/maps/dir/");u.searchParams.set("api","1");u.searchParams.set("origin",ll(p[0]));u.searchParams.set("destination",ll(p[p.length-1]));
+  if(p.length>2)u.searchParams.set("waypoints",p.slice(1,-1).slice(0,8).map(ll).join("|"));return u.toString()}
+const gsURL=q=>`https://www.google.com/search?q=${encodeURIComponent(q.replace(/\s+/g," ").trim())}`;
+const monthQ=()=>/\d/.test(pf.month||"")?pf.month.replace(" ",""):"";
+const whoQ=()=>({"帶小孩":"親子","帶長輩":"長輩 無障礙","情侶／夫妻":"情侶","獨旅":"一個人"})[pf.who]||"";
+/* custom Google searches built from the place plus the traveller's own preferences */
+function gsQueries(name,city,kind){const m=monthQ(),diet=(pf.diet||"").trim(),w=whoQ();const q=[];
+  if(kind==="美食"){q.push(["評價與菜單",`${name} ${city} 評價 菜單`]);if(diet)q.push([`${diet}選擇`,`${name} ${city} ${diet}`]);q.push(["需要訂位嗎",`${name} 訂位 排隊`])}
+  else{q.push(["最新營業時間",`${name} 營業時間 ${new Date().getFullYear()}`]);q.push(["門票與預約",`${name} 門票 預約`]);if(m)q.push([`${m}去的心得`,`${name} ${m} 心得`]);
+    q.push([diet?`附近${diet}餐廳`:"附近美食",`${name} 附近 ${diet?diet+" 餐廳":"美食"}`]);if(w)q.push([`${w}適合嗎`,`${name} ${w}`])}
+  q.push(["怎麼去",`${name} 交通 怎麼去`]);return q}
+function gsBlock(name,city,kind){return `<details class="gs"><summary>Google 搜尋</summary><div class="gsl">${gsQueries(name,city,kind).map(([l,q])=>`<a href="${gsURL(q)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div></details>`}
+function gsTrip(city,extra){const m=monthQ()||"";const diet=(pf.diet||"").trim();const q=[[`${m||"當季"}天氣`,`${city} ${m} 天氣 穿搭`],[`${m||"近期"}活動節慶`,`${city} ${m} 活動 祭典`],["交通票券",`${city} 交通 票券 推薦`],["住哪一區",`${city} 住宿 推薦 區域 ${whoQ()}`]];
+  if(diet)q.push([`${diet}餐廳`,`${city} ${diet} 餐廳 推薦`]);(extra||[]).forEach(x=>q.push(x));
+  return `<div class="gsrow"><span>用 Google 搜尋最新資訊：</span>${q.map(([l,x])=>`<a href="${gsURL(x)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}</div>`}
+const gmBtn=(href,label)=>href?`<a class="gm" href="${href}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>${label}</a>`:"";
+function attrBtns(id){const a=ATTR[id];return `<div class="abtn"><button type="button" class="mini-btn" data-fav-attr="${id}" aria-pressed="${favA().includes(id)}">${favA().includes(id)?"♥ 已收藏":"♡ 收藏"}</button>
+  <button type="button" class="mini-btn" data-add-attr="${id}" aria-pressed="${planA().includes(id)}">${planA().includes(id)?"✓ 已加入行程":"＋ 加入我的行程"}</button>
+  ${a?gmBtn(mapURL(a),"Google 地圖"):""}</div>`}
+function attrCard(id){const a=ATTR[id];if(!a)return "";const ph=APHOTO[id];const st=a.access&&a.access.nearest_station;
+  return `<div class="acard">${ph?`<div class="aph"><img src="${ph.src}" alt="${esc(L(a.name))}" loading="lazy"></div>`:""}
+  <div class="abody"><div class="ahead"><strong><a class="alink" href="#spot-${id}">${esc(L(a.name))}</a></strong><span class="tag">${CAT[a.category]||a.category}</span>${a.booking_required?`<span class="tag warn">需預約</span>`:""}${vBadge(a)}</div>
+  <dl class="ameta"><dt>建議停留</dt><dd>${a.duration_min?Math.round(a.duration_min/15)*15+" 分鐘":"—"}</dd><dt>票價</dt><dd>${esc(priceText(a.price))}</dd>
+  <dt>營業</dt><dd>${esc(openText(a.opening))}</dd>${st?`<dt>最近車站</dt><dd>${esc(L(st))}${a.access.walk_min?`・步行 ${a.access.walk_min} 分`:""}</dd>`:""}</dl>
+  ${a.tip?`<p class="atip">${esc(L(a.tip))}</p>`:""}${attrBtns(id)}${gsBlock(L(a.name),L((DEST[a.destination]||{}).name),a.category==="food"?"美食":"")}
+  ${ph?`<a class="acred" href="${ph.page}" target="_blank" rel="noopener">${T("照片：","Photo: ")}<span data-notr>${esc(ph.artist)}</span>・${esc(ph.license)}</a>`:""}</div></div>`}
+function hav(a,b){const R=6371,r=x=>x*Math.PI/180;const dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function legText(km){if(EN()){if(km<.15)return "a short walk";if(km<=1.5)return `about ${Math.max(3,Math.round(km/4.5*60/5)*5)} min on foot (${km.toFixed(1)} km)`;if(km<=60)return `about ${Math.round((km/22*60+10)/5)*5} min by transit (${km.toFixed(1)} km)`;return `about ${Math.round(km/70*10)/10} h long-distance (${Math.round(km)} km)`}
+  if(km<.15)return "步行即可到";if(km<=1.5)return `步行約 ${Math.max(3,Math.round(km/4.5*60/5)*5)} 分（${km.toFixed(1)} km）`;if(km<=60)return `搭車約 ${Math.round((km/22*60+10)/5)*5} 分（${km.toFixed(1)} km）`;return `長程移動約 ${Math.round(km/70*10)/10} 小時（${Math.round(km)} km）`}
+function dayStops(dp){const seen=new Set(),out=[];for(const x of dp.items)for(const id of x.attraction_ids||[]){const a=ATTR[id];if(a&&a.location&&!seen.has(id)){seen.add(id);out.push(a)}}return out}
+function routeSVG(stops){if(!stops.length)return `<div class="empty" style="padding:24px">這一天沒有可標在地圖上的景點。</div>`;
+  const W=320,H=200,P=28;const lat0=stops.reduce((s,a)=>s+a.location.lat,0)/stops.length;const k=Math.cos(lat0*Math.PI/180);
+  const xs=stops.map(a=>a.location.lng*k),ys=stops.map(a=>-a.location.lat);const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const sc=Math.min((W-2*P)/Math.max(maxx-minx,1e-4),(H-2*P)/Math.max(maxy-miny,1e-4));const ox=(W-(maxx-minx)*sc)/2,oy=(H-(maxy-miny)*sc)/2;
+  const pts=stops.map((a,i)=>[ox+(xs[i]-minx)*sc,oy+(ys[i]-miny)*sc]);
+    return `<svg viewBox="0 0 ${W} ${H}" class="rmap" role="img" aria-label="當日景點位置示意圖"><rect width="${W}" height="${H}" fill="var(--soft)"/>
+  ${Array.from({length:7},(_,i)=>`<line x1="${i*W/6}" y1="0" x2="${i*W/6}" y2="${H}" stroke="var(--line)" stroke-width=".5"/>`).join("")}${Array.from({length:5},(_,i)=>`<line x1="0" y1="${i*H/4}" x2="${W}" y2="${i*H/4}" stroke="var(--line)" stroke-width=".5"/>`).join("")}
+  <polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
+  ${pts.map((p,i)=>`<g><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" fill="var(--accent)"/><text x="${p[0].toFixed(1)}" y="${(p[1]+4).toFixed(1)}" text-anchor="middle" font-size="11" font-family="IBM Plex Mono,monospace" fill="var(--accent-ink)">${i+1}</text></g>`).join("")}
+  <text x="${W-8}" y="${H-8}" text-anchor="end" font-size="9" fill="var(--muted)">位置示意，非實際比例路線</text></svg>`}
+function routeSection(t){
+  const days=t.dayPlans.map(d=>({d,stops:dayStops(d)}));const first=Math.max(0,days.findIndex(x=>x.stops.length>1));
+  return `<section class="routebox" id="routebox" data-trip="${t.id}"><div class="sec-head" style="margin:0 0 10px"><h2 style="margin:0">路線地圖與時間軸</h2>
+  <a class="btn ghost" href="#ai-planner" data-base="${t.id}">用 AI 依我的興趣改寫這條路線</a></div>
+  <div class="filters" style="margin:0 0 12px">${days.map((x,i)=>`<button type="button" class="chip" data-rday="${i}" aria-pressed="${i===first}">D${i+1}</button>`).join("")}</div>
+  <div id="rview">${routeDay(t,first)}</div></section>`}
+function routeDay(t,i){const d=t.dayPlans[i];const stops=dayStops(d);
+  return `<div class="rgrid"><div>${routeSVG(stops)}</div><ol class="tl">${stops.map((a,j)=>`<li><span class="n mono">${j+1}</span><div><strong>${esc(L(a.name))}</strong><span>${a.duration_min?`停留約 ${Math.round(a.duration_min/15)*15} 分`:""}${a.access&&a.access.nearest_station?`・${esc(L(a.access.nearest_station))}`:""}</span></div></li>${j<stops.length-1?`<li class="leg">${legText(hav(a.location,stops[j+1].location))}</li>`:""}`).join("")||`<li>${esc(L(d.title))}</li>`}</ol></div>
+  <div class="acts" style="margin-top:10px">${gmBtn(dirURL(stops),stops.length>1?`在 Google 地圖開啟第 ${i+1} 天路線`:"在 Google 地圖查看")}</div>
+  <p class="note">移動時間依直線距離估算，點上方按鈕可在 Google 地圖查看實際交通方式與時間。</p>`}
+
+/* ---------- destinations (city guides) ---------- */
+function destCard(d){const n=DB.attractions.filter(a=>a.destination===d.id).length;const ph=DPHOTO[d.id]||APHOTO[(DB.attractions.find(a=>a.destination===d.id&&APHOTO[a.id])||{}).id];
+  return `<a class="card" href="#dest-${d.id}"><div class="art">${ph?`<img src="${ph.src}" alt="${esc(L(d.name))}" loading="lazy">`:art(ART_REGION[d.region][0],ART_REGION[d.region][1],n+5)}<span class="days mono">${n} 個景點</span></div>
+  <div class="body"><span class="where">${esc(L(CTRY[d.country].name))}</span><h3>${esc(L(d.name))}攻略</h3><p style="margin:0;font-size:.88rem;color:var(--muted)">${esc(L(d.summary))}</p></div></a>`}
+function cities(){const ds=DB.destinations.filter(d=>DB.attractions.some(a=>a.destination===d.id)).sort((a,b)=>DB.attractions.filter(x=>x.destination===b.id).length-DB.attractions.filter(x=>x.destination===a.id).length);
+  return `<div class="wrap" style="padding-bottom:48px"><div class="page-head"><p class="eyebrow">City guides</p><h1>城市攻略</h1><p>每座城市的景點都附上營業時間、票價、最近車站和地圖，可以直接收藏或加入你的行程。</p></div>
+  ${REGIONS.map(r=>{const l=ds.filter(d=>d.region===r.id);return l.length?`<section class="block" style="padding-top:8px"><div class="sec-head"><h2>${r.name}</h2></div><div class="grid">${l.map(destCard).join("")}</div></section>`:""}).join("")}</div>`}
+function aiEntry(destName,interestIds){const ints=(interestIds||[]).map(i=>INTEREST[i]).filter(Boolean).slice(0,6);
+  return `<form class="aientry" data-ai-entry="${esc(destName)}"><div><strong>用 AI 生成${esc(destName)}行程</strong><span>告訴 AI 天數和同行者，依你的興趣排出逐日路線。</span></div>
+  <label>天數<input type="number" name="days" min="1" max="10" value="3"></label>
+  <label>同行者<select name="who">${["獨旅","情侶／夫妻","朋友","帶小孩","帶長輩"].map(w=>`<option value="${w}" ${w===pf.who?"selected":""}>${w}</option>`).join("")}</select></label>
+  <input type="hidden" name="ints" value="${esc(ints.join(","))}"><button class="btn" type="submit">生成行程</button></form>`}
+function destPage(id){const d=DEST[id];if(!d)return notFound();const c=CTRY[d.country];const list=DB.attractions.filter(a=>a.destination===id);
+  const groups={};list.forEach(a=>(groups[a.category]=groups[a.category]||[]).push(a));const trips=TRIPS.filter(t=>t.dests.includes(id));
+  const ph=DPHOTO[id]||APHOTO[(list.find(a=>APHOTO[a.id])||{}).id];const lod=d.lodging_per_night_usd;
+  const faq=[[`${L(d.name)}什麼時候去最好？`,d.best_months&&d.best_months.length?`最適合的月份是 ${d.best_months.join(JN())} 月。`:"全年皆可，出發前確認當地天氣。"],
+    lod?[`${L(d.name)}住一晚大約多少錢？`,`${EN()?"A mid-range room":(L(lod.basis)||"中價位房")}約 US$${lod.min}–${lod.max}（${lod.unit==="room"?"整間房":"每人"}）。`]:null,
+    [`在${L(c.name)}遇到緊急狀況要打幾號？`,L(c.emergency)||"請查詢當地官方資訊。"],[`${L(d.name)}的景點需要預約嗎？`,list.filter(a=>a.booking_required).map(a=>L(a.name)).join(JN())?`建議先預約：${list.filter(a=>a.booking_required).map(a=>L(a.name)).join(JN())}。`:"本頁景點多數不需預約，熱門時段建議早到。"]].filter(Boolean);
+  return `<div class="wrap"><p class="crumb"><a href="#home">首頁</a> ／ <a href="#cities">城市攻略</a> ／ ${esc(L(d.name))}</p>
+  <div class="d-hero">${ph?`<img src="${ph.src}" alt="${esc(L(d.name))}">`:art(ART_REGION[d.region][0],ART_REGION[d.region][1],9)}<span class="coord mono">${fmtCoord(d.location)}・${tzLabel(d.timezone)}</span>${ph?`<a class="credit" href="${ph.page}" target="_blank" rel="noopener">${T("照片：","Photo: ")}<span data-notr>${esc(ph.artist)}</span>・${esc(ph.license)}</a>`:""}</div>
+  ${phStrip(list.map(a=>a.id))}
+  <div class="article" style="max-width:none"><p class="eyebrow">${esc(L(c.name))}・城市攻略</p><h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">${esc(L(d.name))}景點怎麼排？${list.length} 個必去景點一次看</h1>
+  <p class="intro">${esc(L(d.summary))}</p><div class="acts">${gmBtn(qURL(L(d.name)+" "+L(c.name)),`在 Google 地圖看${esc(L(d.name))}`)}</div>${gsTrip(L(d.name))}${aiEntry(L(d.name),d.interests)}
+  <nav class="toc">${Object.keys(groups).map(g=>`<a href="#dest-${id}" data-jump="g-${g}">${CAT[g]||g}（${groups[g].length}）</a>`).join("")}${trips.length?`<a href="#dest-${id}" data-jump="g-trips">推薦路線</a>`:""}<a href="#dest-${id}" data-jump="g-faq">常見問題</a></nav>
+  ${Object.entries(groups).map(([g,l])=>`<h2 id="g-${g}">${CAT[g]||g}</h2><div class="agrid">${l.map(a=>attrCard(a.id)).join("")}</div>`).join("")}
+  ${trips.length?`<h2 id="g-trips">推薦路線</h2><div class="grid">${trips.map(card).join("")}</div>`:""}
+  <h2 id="g-faq">常見問題</h2>${faq.map(([q,a])=>`<details class="panel faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+  <p class="note" style="margin-top:24px">景點資料更新於 ${list[0]?list[0].updated_at:""}，尚未逐筆核對官網，出發前請再確認營業時間與票價。</p></div></div>`}
+
+/* ---------- my list ---------- */
+function myListSection(){const ids=planA().filter(id=>ATTR[id]);if(!ids.length)return `<div class="empty">還沒有加入景點。在城市攻略或行程頁的景點卡按「＋ 加入我的行程」，就會出現在這裡。<br><a class="btn" href="#cities" style="margin-top:14px">看城市攻略</a></div>`;
+  const by={};ids.forEach(id=>(by[ATTR[id].destination]=by[ATTR[id].destination]||[]).push(id));
+  return Object.entries(by).map(([d,l])=>`<div class="panel" style="margin-bottom:14px"><div class="sec-head" style="margin:0 0 8px"><h3 style="margin:0">${esc(L(DEST[d].name))}・${l.length} 個景點</h3><span class="acts" style="flex:0 1 auto">${gmBtn(dirURL(l.map(id=>ATTR[id])),"Google 地圖路線")}<button class="btn ghost" type="button" data-list-trip="${d}">放進我的行程表</button><button class="btn" type="button" data-ai-list="${d}">交給 AI 排成行程</button></span></div>
+  <ol class="mylist">${l.map((id,i)=>`<li><span class="mono">${i+1}</span><span class="nm">${esc(L(ATTR[id].name))}<small>${esc(priceText(ATTR[id].price))}・${ATTR[id].duration_min||"—"} 分</small></span>
+  <span class="ops"><button type="button" class="mini-btn" data-mv="${id}" data-dir="-1" aria-label="上移" ${i===0?"disabled":""}>↑</button><button type="button" class="mini-btn" data-mv="${id}" data-dir="1" aria-label="下移" ${i===l.length-1?"disabled":""}>↓</button><button type="button" class="mini-btn" data-add-attr="${id}" aria-pressed="true">移除</button></span></li>`).join("")}</ol></div>`).join("")}
+
+/* ---------- AI catalog: attractions the AI may pick from ---------- */
+function matchDests(q){q=(q||"").toLowerCase().replace(/（.*?）|\(.*?\)/g,"").trim();if(!q)return [];
+  return DB.destinations.filter(d=>{const n=[d.name["zh-Hant"],d.name.en,d.id].filter(Boolean).map(s=>s.toLowerCase());return n.some(s=>q.includes(s)||s.includes(q))||q.includes(L(CTRY[d.country].name))})}
+function catalogText(q){const ds=matchDests(q).map(d=>d.id);if(!ds.length)return "";const l=DB.attractions.filter(a=>ds.includes(a.destination)).slice(0,90);
+  return `\n【可用景點清單：優先從這裡挑選，格式為 id｜名稱｜類別｜建議停留分鐘｜休館日｜票價】\n`+l.map(a=>[a.id,L(a.name),CAT[a.category]||a.category,a.duration_min||"",(a.opening.closed_days||[]).map(x=>DAYN[x]).join("/")||"",priceText(a.price)].join("｜")).join("\n")+"\n"}
+
+/* ---------- art: generated postcard scenes ---------- */
+function art(kind,[sky,mid,deep],seed=1){
+  const r=(n)=>{seed=(seed*9301+49297)%233280;return seed/233280*n};
+  let s=`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="200" fill="${sky}"/>`;
+  s+=`<circle cx="${230+r(50)}" cy="${45+r(20)}" r="22" fill="#fff" opacity=".55"/>`;
+  const ridge=(base,amp,col,op)=>{let p=`M0 200 L0 ${base}`;for(let x=0;x<=320;x+=20)p+=` L${x} ${base-r(amp)}`;return `<path d="${p} L320 200Z" fill="${col}" opacity="${op}"/>`};
+  if(kind==="mountain"||kind==="glacier"||kind==="lake"){
+    s+=`<path d="M-10 160 L70 60 L120 120 L180 40 L260 130 L330 80 L330 200 L-10 200Z" fill="${mid}" opacity=".75"/>`;
+    s+=`<path d="M160 64 L180 40 L198 66 L188 60 L180 68 L170 58Z" fill="#fff" opacity=".9"/>`;
+    if(kind==="lake"){s+=`<rect y="150" width="320" height="50" fill="${mid}" opacity=".5"/><rect y="168" width="320" height="2" fill="#fff" opacity=".4"/>`}
+    else if(kind==="glacier"){s+=`<path d="M0 170 Q160 140 320 170 L320 200 L0 200Z" fill="#fff" opacity=".8"/>`}
+    s+=ridge(175,25,deep,.95);
+  }else if(kind==="coast"){
+    s+=`<rect y="120" width="320" height="80" fill="${deep}" opacity=".85"/>`;
+    for(let i=0;i<4;i++)s+=`<path d="M0 ${135+i*15} q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" opacity=".3" fill="none"/>`;
+    s+=`<path d="M0 120 L0 70 L30 70 L30 60 L60 60 L60 80 L90 80 L90 90 L120 90 L140 120Z" fill="${mid}"/>`;
+  }else if(kind==="desert"){
+    s+=`<path d="M0 150 Q80 100 160 140 T320 120 L320 200 L0 200Z" fill="${mid}"/>`;
+    s+=`<path d="M0 180 Q100 140 200 175 T320 165 L320 200 L0 200Z" fill="${deep}" opacity=".85"/>`;
+  }else if(kind==="city"){
+    let x=0;while(x<320){const w=14+r(26),h=40+r(90);s+=`<rect x="${x}" y="${200-h}" width="${w}" height="${h}" fill="${x%3<1.5?mid:deep}" opacity=".9"/>`;x+=w+2}
+  }else if(kind==="temple"){
+    s+=ridge(150,30,mid,.6);
+    s+=`<g fill="${deep}"><rect x="140" y="80" width="40" height="90"/><path d="M118 86 L202 86 L188 74 L132 74Z"/><path d="M122 116 L198 116 L186 104 L134 104Z"/><path d="M126 146 L194 146 L184 134 L136 134Z"/><rect x="158" y="56" width="4" height="20"/></g>`;
+    s+=ridge(185,10,deep,1);
+  }
+  return s+"</svg>";
+}
+
+/* ---------- photos (Wikimedia Commons, see #photo-credits) ---------- */
+let PHOTOS={};
+function imgOr(t,seed){const ph=PHOTOS[t.id];return ph?`<img src="${ph.src}" alt="${esc(t.title)}" loading="lazy">`:art(t.art,t.pal,seed)}
+function creditTag(k){const ph=PHOTOS[k];return ph?`<a class="credit" href="${ph.page}" target="_blank" rel="noopener">${T("照片：","Photo: ")}<span data-notr>${esc(ph.artist)}</span>・${esc(ph.license)}</a>`:""}
+function phStrip(ids,cls){const l=[...new Set(ids)].filter(id=>APHOTO[id]&&ATTR[id]);if(!l.length)return "";
+  return `<div class="pstrip ${cls||""}">${l.map(id=>`<figure><a href="#spot-${id}"><img src="${APHOTO[id].src}" alt="${esc(L(ATTR[id].name))}" loading="lazy"><figcaption>${esc(L(ATTR[id].name))}</figcaption></a></figure>`).join("")}</div>`}
+function regionPhoto(rid){const d=DB.destinations.filter(x=>x.region===rid&&DPHOTO[x.id]).sort((a,b)=>DB.attractions.filter(z=>z.destination===b.id).length-DB.attractions.filter(z=>z.destination===a.id).length)[0];return d?DPHOTO[d.id]:null}
+function mosaic(){const ds=DB.destinations.filter(d=>DPHOTO[d.id]).sort((a,b)=>DB.attractions.filter(z=>z.destination===b.id).length-DB.attractions.filter(z=>z.destination===a.id).length);
+  const pick=[];REGIONS.forEach(r=>{const x=ds.find(d=>d.region===r.id&&!pick.includes(d));if(x)pick.push(x)});ds.forEach(d=>{if(pick.length<9&&!pick.includes(d))pick.push(d)});
+  return `<div class="mosaic">${pick.slice(0,9).map(d=>`<a href="#dest-${d.id}"><img src="${DPHOTO[d.id].src}" alt="${esc(L(d.name))}" loading="lazy"><span>${esc(L(d.name))}</span></a>`).join("")}</div>`}
+/* ---------- verification badge ---------- */
+function vBadge(a,long){if(!a)return "";const d=a.verified_at||"";
+  if(a.verified)return `<span class="vb ok" title="${esc(T("已對照官方資訊核對","Checked against official sources"))}">✓ ${T("已核對","Verified")}${long&&d?` ${d}`:""}</span>`;
+  return `<span class="vb">${T("待核對","Not yet verified")}</span>`}
+function vNote(a){if(a.verified)return `<p class="vnote">✓ ${T("營業時間與票價已於","Hours and prices checked on")} ${esc(a.verified_at||a.updated_at||"")} ${T("對照官方資訊核對","against official sources")}${a.source_url?`・<a href="${esc(a.source_url)}" target="_blank" rel="noopener">${T("查證來源","Source")}</a>`:""}${T("。出發前仍建議再確認。",". Still worth confirming before you go.")}</p>`;
+  return `<p class="vnote warn">${T("這筆資料尚未對照官網核對，營業時間與票價可能有誤，出發前請再確認。","This entry has not been checked against official sources yet. Hours and prices may be wrong, so confirm before you go.")}${a.updated_at?` ${T("最後更新","Last updated")} ${esc(a.updated_at)}`:""}</p>`}
+/* ---------- attraction detail page (#spot-<id>) ---------- */
+function spotIntro(a){if(a.description)return L(a.description);const d=DEST[a.destination]||{},c=CTRY[a.country]||{};
+  if(EN()){const ints=(a.interests||[]).map(i=>INTEREST[i]).filter(Boolean).map(x=>x.toLowerCase());const tip=a.tip&&a.tip.en?" "+a.tip.en:"";
+    return `${L(a.name)} is one of the signature ${(CAT[a.category]||"sights").toLowerCase()} spots in ${L(d.name)}, ${L(c.name)}${ints.length?`, especially good if you enjoy ${ints.join(", ")}`:""}.${a.duration_min?` Allow about ${Math.round(a.duration_min/15)*15} minutes.`:""}${a.booking_required?" Booking ahead is recommended.":""}${tip}`}
+  const ints=(a.interests||[]).map(i=>INTEREST[i]).filter(Boolean);
+  const s=[`${L(a.name)}位於${L(c.name)}${L(d.name)}，是當地具代表性的${CAT[a.category]||"景點"}${ints.length?`，特別適合喜歡${ints.join(JN())}的旅人`:""}。`];
+  if(a.duration_min)s.push(`建議安排約 ${Math.round(a.duration_min/15)*15} 分鐘慢慢逛。`);
+  if(a.tip)s.push(L(a.tip));return s.join("")}
+function nearMap(a,near){
+  const pts=[a,...near].filter(x=>x.location);if(pts.length<2)return "";
+  const la=pts.map(p=>p.location.lat),ln=pts.map(p=>p.location.lng);
+  const minA=Math.min(...la),maxA=Math.max(...la),minN=Math.min(...ln),maxN=Math.max(...ln);
+  const W=640,H=320,pad=60,sx=(maxN-minN)||.01,sy=(maxA-minA)||.01,k=Math.min((W-2*pad)/sx,(H-2*pad)/sy);
+  const X=p=>pad+(p.location.lng-minN)*k+((W-2*pad)-sx*k)/2,Y=p=>H-pad-(p.location.lat-minA)*k-((H-2*pad)-sy*k)/2;
+  return `<svg class="nmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L(a.name))}與附近景點的相對位置">
+  ${near.filter(x=>x.location).map(n=>`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(n)}" y2="${Y(n)}" stroke="var(--line)" stroke-dasharray="4 4"/>`).join("")}
+  ${near.map((n,k)=>n.location?`<a href="#spot-${n.id}"><title>${esc(L(n.name))}</title><circle cx="${X(n)}" cy="${Y(n)}" r="15" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/><text x="${X(n)}" y="${Y(n)+6}" text-anchor="middle" font-size="17" font-weight="700" fill="var(--accent)">${k+1}</text></a>`:"").join("")}
+  <circle cx="${X(a)}" cy="${Y(a)}" r="13" fill="var(--accent)"/><text x="${X(a)>W*.6?X(a)-18:X(a)+18}" text-anchor="${X(a)>W*.6?"end":"start"}" y="${Y(a)+7}" font-size="22" font-weight="700" fill="var(--ink)">${esc(L(a.name))}</text></svg>`}
+function spotPage(id){const a=ATTR[id];if(!a)return notFound();const d=DEST[a.destination]||{},c=CTRY[a.country]||{};const ph=APHOTO[id];const st=a.access&&a.access.nearest_station;
+  const near=DB.attractions.filter(x=>x.id!==id&&x.destination===a.destination&&x.location&&a.location).map(x=>({x,km:hav(a.location,x.location)})).sort((p,q)=>p.km-q.km).slice(0,6);
+  const trips=TRIPS.filter(t=>t.dayPlans.some(dp=>dp.items.some(it=>(it.attraction_ids||[]).includes(id))));
+  const cd=(a.opening&&a.opening.closed_days||[]).map(x=>DAYN[x]).join(JN());
+  const rank=SPOTS.find(s=>s.id===id);const en=a.name&&a.name.en&&LANG!=="en"?a.name.en:"";
+  return `<div class="wrap" style="padding-bottom:48px"><p class="crumb"><a href="#home">首頁</a> ／ <a href="#dest-${a.destination}">${esc(L(d.name))}攻略</a> ／ ${esc(L(a.name))}</p>
+  <div class="d-hero sp-hero">${ph?`<img src="${ph.src}" alt="${esc(L(a.name))}">`:art(ART_REGION[d.region||"asia"][0],ART_REGION[d.region||"asia"][1],7)}${a.location?`<span class="coord mono">${fmtCoord(a.location)}</span>`:""}${ph?`<a class="credit" href="${ph.page}" target="_blank" rel="noopener">${T("照片：","Photo: ")}<span data-notr>${esc(ph.artist)}</span>・${esc(ph.license)}</a>`:""}</div>
+  <div class="d-layout"><article>
+    <p class="eyebrow">${esc(L(c.name))}・${esc(L(d.name))}</p>
+    <h1>${esc(L(a.name))}</h1>${en?`<p class="sp-en">${esc(en)}</p>`:""}
+    <div class="tags" style="margin:12px 0"><span class="tag">${CAT[a.category]||a.category}</span>${(a.interests||[]).map(i=>INTEREST[i]?`<span class="tag">${esc(INTEREST[i])}</span>`:"").join("")}${a.booking_required?`<span class="tag warn">需預約</span>`:""}${vBadge(a,true)}</div>
+    <h2>景點介紹</h2><p class="intro">${esc(spotIntro(a))}</p>
+    ${a.tip&&a.description?`<p class="atip">小提醒：${esc(L(a.tip))}</p>`:""}
+    ${attrBtns(id)}
+    ${gsBlock(L(a.name),L(d.name),a.category==="food"?"美食":"")}
+    ${near.length?`<h2>附近景點</h2>${nearMap(a,near.map(n=>n.x))}<div class="agrid near">${near.map(({x,km},k)=>`<a class="ncard" href="#spot-${x.id}"><b class="nno">${k+1}</b>${APHOTO[x.id]?`<img src="${APHOTO[x.id].src}" alt="" loading="lazy">`:`<span class="noimg">${esc(CAT[x.category]||"")}</span>`}<span><strong>${esc(L(x.name))}</strong><small>${esc(legText(km))}</small></span></a>`).join("")}</div>`:""}
+    ${trips.length?`<h2>包含這個景點的推薦行程</h2><div class="grid">${trips.map(card).join("")}</div>`:""}
+  </article>
+  <aside class="side">
+    <div class="facts"><dl>
+      <dt>建議停留</dt><dd>${a.duration_min?Math.round(a.duration_min/15)*15+" 分鐘":"—"}</dd>
+      <dt>票價</dt><dd>${esc(priceText(a.price))}</dd>
+      <dt>營業時間</dt><dd>${esc(openText(a.opening))}</dd>
+      ${cd?`<dt>休館日</dt><dd>${cd}</dd>`:""}
+      <dt>需要預約</dt><dd>${a.booking_required?"建議事先預約":"不需要"}</dd>
+      <dt>交通</dt><dd>${st?`${esc(L(st))}${a.access.walk_min?`・步行約 ${a.access.walk_min} 分`:""}`:"請用 Google 地圖查路線"}</dd>
+      <dt>城市</dt><dd><a href="#dest-${a.destination}" style="color:var(--accent)">${esc(L(d.name))}</a>・${esc(L(c.name))}</dd>
+      ${a.official_url?`<dt>官網</dt><dd><a href="${esc(a.official_url)}" target="_blank" rel="noopener" style="color:var(--accent)">前往官網</a></dd>`:""}
+    </dl>${vNote(a)}</div>
+    <div class="acts">${gmBtn(mapURL(a),"在 Google 地圖開啟")}${gmBtn(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ll(a))}`,"規劃怎麼去")}</div>
+    <button class="btn" type="button" data-spot-plan="${id}" style="justify-content:center">以這個景點排 ${esc(L(d.name))} 行程</button>
+  </aside></div></div>`}
+/* ---------- helpers ---------- */
+const $=(q,el=document)=>el.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const regionOf=id=>REGIONS.find(r=>r.id===id);
+const money=n=>"US$"+n.toLocaleString("en-US");
+function card(t,i){return `<a class="card" href="#trip-${t.id}">
+ <div class="art">${imgOr(t,i+3)}<span class="days mono">${t.days} 天</span></div>
+ <div class="body"><span class="where">${esc(t.country)}・${esc(t.city)}</span><h3>${esc(t.title)}</h3>
+ <div class="tags">${t.tags.map(g=>`<span class="tag">${g}</span>`).join("")}</div>
+ <div class="meta"><span>${PACE[t.pace]}步調</span><span class="mono">含住宿 約 ${money(t.budget)}／人</span></div></div></a>`}
+
+/* ---------- views ---------- */
+function home(){
+  const HT=TRIPS.find(t=>t.id==="kyoto-nara")||TRIPS[0];
+  const featured=["kyoto-nara","portugal-coast","nz-south","morocco"].map(id=>TRIPS.find(t=>t.id===id)).filter(Boolean);
+  return `<div class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">自由行行程推薦</p>
+      <h1>出發前，先拿到一條<em>走得通</em>的路線</h1>
+      <p class="lead">每條行程都排到每一天：住哪、怎麼移動、幾點去最不擠。挑一條直接用，或交給 AI 依你的興趣與步調改寫。</p>
+      <form class="finder" id="finder">
+        <div><label for="f-region">想去哪一區</label><select id="f-region"><option value="">全部地區</option>${REGIONS.map(r=>`<option value="${r.id}">${r.name}</option>`).join("")}</select></div>
+        <div><label for="f-tag">最在意什麼</label><select id="f-tag"><option value="">不限主題</option>${TAGS.map(t=>`<option value="${t}">${t}</option>`).join("")}</select></div>
+        <button class="btn" type="submit">找行程</button>
+      </form>
+    </div>
+    <div class="hero-art">${imgOr(HT,7)}${creditTag(HT.id)}<div class="stamp mono">${HT.coord}<br>${esc(HT.city.split("、")[0])}・${HT.days} 天</div></div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>依地區瀏覽</h2></div>
+    <div class="regions">${REGIONS.map(r=>{const ph=regionPhoto(r.id);return `<a class="region${ph?" ph":""}" href="#region-${r.id}">${ph?`<img src="${ph.src}" alt="" loading="lazy">`:""}<strong>${r.name}</strong><span>${DB.destinations.filter(d=>d.region===r.id).length} 個城市・${TRIPS.filter(t=>t.region===r.id).length} 條行程</span></a>`}).join("")}</div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>本季推薦行程</h2><a href="#regions">看全部 ${TRIPS.length} 條 →</a></div>
+    <div class="grid">${featured.map(card).join("")}</div>
+  </section>
+
+  <section class="block">
+    <div class="sec-head"><h2>熱門目的地</h2><a href="#cities">全部 ${DB.destinations.length} 個城市 →</a></div>
+    ${mosaic()}
+  </section>
+  <section class="block">
+    <div class="sec-head"><h2>城市攻略</h2><a href="#cities">全部城市 →</a></div>
+    <div class="grid">${["tokyo","kyoto","seoul","paris"].map(id=>DEST[id]).filter(Boolean).map(destCard).join("")}</div>
+  </section>
+  ${homeExtras()}
+  <section class="block">
+    <div class="ai-band">
+      <div><p class="eyebrow" style="color:var(--sun)">由 Claude 產生</p><h2>AI 客製化行程</h2>
+      <p>告訴我們天數、預算、興趣和同行的人，AI 會從推薦行程出發，調整景點順序、步調和住宿區域，排出只屬於你的版本。</p>
+      <a class="btn" href="#ai-planner">先試試看 →</a></div>
+      <ol class="ai-steps"><li><b>1</b>填寫旅行偏好</li><li><b>2</b>AI 比對並改寫推薦行程</li><li><b>3</b>逐日調整、儲存與分享</li></ol>
+    </div>
+  </section></div>`;
+}
+
+let filt={tags:new Set(),maxDays:14};
+function listing(regionId){
+  const r=regionOf(regionId);
+  const pool=TRIPS.filter(t=>!r||t.region===r.id);
+  return `<div class="wrap">
+  ${r&&regionPhoto(r.id)?`<div class="d-hero"><img src="${regionPhoto(r.id).src}" alt="${esc(r.name)}"><a class="credit" href="${regionPhoto(r.id).page}" target="_blank" rel="noopener">${T("照片：","Photo: ")}<span data-notr>${esc(regionPhoto(r.id).artist)}</span>・${esc(regionPhoto(r.id).license)}</a></div>`:""}<div class="page-head"><p class="eyebrow">${r?r.en:"All regions"}</p><h1>${r?r.name+"行程":"全部行程"}</h1><p>${r?r.blurb:"依主題與天數篩選，找到適合這次假期的路線。"}</p></div>
+  <div class="filters" role="group" aria-label="地區">
+    <a class="chip" href="#regions" aria-pressed="${!r}" style="text-decoration:none">全部</a>
+    ${REGIONS.map(x=>`<a class="chip" href="#region-${x.id}" aria-pressed="${r&&r.id===x.id}" style="text-decoration:none">${x.name}</a>`).join("")}
+  </div>
+  <div class="filters" role="group" aria-label="主題">
+    ${TAGS.map(t=>`<button class="chip" data-tag="${t}" aria-pressed="${filt.tags.has(t)}">${t}</button>`).join("")}
+    <label for="f-days" style="margin-left:auto;font-size:.88rem;color:var(--muted)">最多天數 <span class="mono" id="days-out">${filt.maxDays}</span></label>
+    <input id="f-days" type="range" min="3" max="14" value="${filt.maxDays}">
+  </div>
+  <div class="grid" id="list" data-pool="${pool.map(t=>t.id).join(",")}"></div>
+  ${r?`<section class="block"><div class="sec-head"><h2>${r.name}的城市攻略</h2></div><div class="grid">${DB.destinations.filter(d=>d.region===r.id&&DB.attractions.some(a=>a.destination===d.id)).map(destCard).join("")}</div></section>`:""}
+  <div style="height:40px"></div></div>`;
+}
+function renderList(){
+  const el=$("#list");if(!el)return;
+  const ids=el.dataset.pool.split(",");
+  const out=TRIPS.filter(t=>ids.includes(t.id)&&t.days<=filt.maxDays&&[...filt.tags].every(g=>t.tagNames.includes(g)));
+  el.innerHTML=out.length?out.map(card).join(""):`<div class="empty" style="grid-column:1/-1">沒有符合條件的行程，試著少選一個主題或拉長天數。</div>`;
+}
+
+function detail(id){
+  const t=TRIPS.find(x=>x.id===id);if(!t)return notFound();
+  const r=regionOf(t.region);
+  const others=TRIPS.filter(x=>x.region===t.region&&x.id!==t.id).slice(0,3);
+  return `<div class="wrap">
+  <p class="crumb"><a href="#home">首頁</a> ／ <a href="#region-${r.id}">${r.name}</a> ／ ${t.dests.filter(d=>DB.attractions.some(a=>a.destination===d)).map(d=>`<a href="#dest-${d}">${esc(L(DEST[d].name))}攻略</a>`).join(JN())||esc(t.country)}</p>
+  <div class="d-hero">${imgOr(t,11)}<span class="coord mono">${t.coord}・${t.tz}</span>${creditTag(t.id)}</div>
+  ${phStrip(t.dayPlans.flatMap(d=>d.items.flatMap(x=>x.attraction_ids||[])))}
+  <div class="d-layout">
+    <article>
+      <p class="eyebrow">${esc(t.country)}・${esc(t.city)}</p>
+      <h1>${esc(t.title)}｜${t.days} 天</h1>
+      <div class="tags" style="margin:12px 0">${t.tags.map(g=>`<span class="tag">${g}</span>`).join("")}</div>
+      <p class="intro">${esc(t.intro)}</p>
+      ${gsTrip(t.city.split("、")[0])}
+      <h2>逐日路線</h2>
+      ${routeSection(t)}
+      <ol class="route">${(()=>{const shown=new Set();return t.plan.map(([h,items],i)=>{const ids=[...new Set(t.dayPlans[i].items.flatMap(x=>x.attraction_ids||[]))].filter(id=>ATTR[id]&&!shown.has(id));ids.forEach(id=>shown.add(id));
+        return `<li><span class="dn">D${i+1}</span><h3>${esc(h)}</h3><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${phStrip(t.dayPlans[i].items.flatMap(x=>x.attraction_ids||[]),"sm")}${ids.length?`<details class="dayattr"><summary>這天的 ${ids.length} 個景點：營業時間、票價、交通</summary><div class="agrid">${ids.map(attrCard).join("")}</div></details>`:""}</li>`}).join("")})()}</ol>
+      <h2>行前小提醒</h2>
+      <ul class="tips">${t.tips.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    </article>
+    <aside class="side">
+      <div class="facts"><dl>
+        <dt>天數</dt><dd class="mono">${t.days} 天 ${t.days-1} 夜</dd>
+        <dt>含住宿</dt><dd class="mono">${range(t.bIncl)}／人</dd>
+        <dt>不含住宿</dt><dd class="mono">${range(t.bExcl)}／人</dd>
+        <dt></dt><dd style="font-size:.8rem;color:var(--muted);margin-top:-6px">${t.lodging?esc(L(t.lodging.basis))+"・":""}含交通、門票、餐飲，不含機票</dd>
+        <dt>最佳季節</dt><dd>${t.season}</dd>
+        <dt>步調</dt><dd>${PACE[t.pace]}</dd>
+        <dt>當地交通</dt><dd>${esc(t.transport)}</dd>
+        <dt>時區</dt><dd class="mono">${t.tz}</dd>
+        <dt>緊急電話</dt><dd>${SOS[t.country]||"—"}</dd>
+      </dl></div>
+      <div class="acts"><button class="btn ghost" id="save-btn" data-save="${t.id}" aria-pressed="${saved().includes(t.id)}">${saved().includes(t.id)?"已收藏":"收藏行程"}</button>
+      <button class="btn ghost" data-copy="${t.id}">複製行程文字</button></div>
+      <textarea id="copy-fallback" hidden aria-label="行程文字" readonly></textarea>
+      <a class="btn" href="#ai-planner" data-base="${t.id}" style="justify-content:center">用 AI 改成我的版本</a>
+      <button class="btn ghost" type="button" data-copy-rec="${t.id}" style="justify-content:center">複製到我的行程自己改</button>
+      <span style="font-size:.82rem;color:var(--muted);text-align:center">會帶入這條行程當作起點</span>
+      ${budgetPanel(t)}
+      ${packPanel(t)}
+    </aside>
+  </div>
+  ${others.length?`<section class="block" style="padding-top:0"><div class="sec-head"><h2>${r.name}的其他行程</h2></div><div class="grid">${others.map(card).join("")}</div></section>`:""}
+  </div>`;
+}
+
+let baseTrip="";
+/* ---------- AI planner (real AI via the sample capability) ---------- */
+let AI_INTERESTS=["美食","歷史文化","博物館藝術","自然風景","登山健行","購物","夜生活","攝影","在地生活","建築","放鬆療癒","主題樂園","海灘水上"];
+const AI_TAGMAP={"文化":"歷史文化","自然":"自然風景","攝影":"攝影","冒險":"登山健行","親子":"主題樂園","美食":"美食"};
+let pf={dest:"",days:5,month:`${new Date().getMonth()+1} 月`,who:"情侶／夫妻",budget:"中等",pace:"適中",rise:"一般",interests:["美食","歷史文化","攝影"],diet:"",must:"",avoid:"",easy:false};
+let aiCur=null,aiCtl=null;
+const samplePromise=(window.claude&&window.claude.use)?window.claude.use("sample"):Promise.resolve(null);
+let sampleFn;samplePromise.then(s=>{sampleFn=s;if(location.hash==="#ai-planner")paintAI()});
+const AI_ERR={not_granted:"你沒有允許這個頁面使用 Claude，所以無法產生行程。重新整理頁面後可以再選一次。",sampling_disabled:"你的帳號目前無法使用 Claude 產生內容。",rate_limited:"短時間內請求太多次，或已達用量上限，請稍後再試。",session_expired:"登入已過期，請重新登入 Claude 後再試。",refused:"AI 無法處理這個要求，請換個說法。",invalid_json:"AI 回覆的格式不完整，請再按一次。天數較多時可以先減少天數。",empty_completion:"AI 沒有回覆內容，請調整後再試。",prompt_too_large:"內容太長了，請減少天數或縮短補充說明。"};
+const aiErr=e=>AI_ERR[e&&e.code]||"連線中斷或服務暫時出錯，請再試一次。";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+
+function seg(name,opts){return `<div class="seg" data-pf="${name}">${opts.map(o=>`<button type="button" data-v="${o}" aria-pressed="${pf[name]===o}">${o}</button>`).join("")}</div>`}
+function planner(){
+  const b=TRIPS.find(t=>t.id===baseTrip);
+  if(b&&pf._base!==b.id){pf=Object.assign({},pf,{_base:b.id,dest:b.city.split("、")[0]+"（"+b.country+"）",days:b.days,interests:[...b.tagNames]})}
+  return `<div class="wrap">
+  <div class="page-head"><p class="eyebrow">AI Trip Planner</p><h1>AI 客製化行程</h1>
+  <p>告訴 AI 你的旅行習慣與興趣，它會排出依區域順路的逐日行程，並說明每一站為什麼適合你。排好後還能整天重排，或用一句話要求調整。</p></div>
+  <div class="planner">
+    <form class="form" id="pform" novalidate>
+      ${b?`<div class="notice">以「<b>${esc(b.title)}</b>」為起點調整。<a href="#ai-planner" id="clear-base" style="color:var(--accent)">改成不指定</a></div>`:""}
+      <div><label class="l" for="p-dest">想去哪裡</label><input id="p-dest" type="text" value="${esc(pf.dest)}" placeholder="例如：京都、里斯本、清邁" autocomplete="off"></div>
+      <div class="row">
+        <div><label class="l" for="p-days">天數（最多 10 天）</label><input id="p-days" type="number" min="1" max="10" value="${pf.days}"></div>
+        <div><label class="l" for="p-month">出發月份</label><select id="p-month">${["不確定",...Array.from({length:12},(_,i)=>`${i+1} 月`)].map(m=>`<option value="${m}" ${m===pf.month?"selected":""}>${m}</option>`).join("")}</select></div>
+      </div>
+      <div><span class="l">同行者</span>${seg("who",["獨旅","情侶／夫妻","朋友","帶小孩","帶長輩"])}</div>
+      <div><span class="l">預算</span>${seg("budget",["省錢","中等","寬裕","奢華"])}</div>
+      <div class="row"><div><span class="l">步調</span>${seg("pace",["悠閒","適中","緊湊"])}</div>
+      <div><span class="l">早上幾點出門</span>${seg("rise",["早鳥","一般","晚起"])}</div></div>
+      <div><span class="l">興趣（可複選）</span><div class="tags" style="margin-top:4px">${AI_INTERESTS.map(t=>`<button type="button" class="chip" data-pint="${t}" aria-pressed="${pf.interests.includes(t)}">${t}</button>`).join("")}</div></div>
+      <div><label class="l" for="p-diet">飲食限制</label><input id="p-diet" type="text" value="${esc(pf.diet)}" placeholder="例如：素食、不吃牛、海鮮過敏"></div>
+      <div><label class="l" for="p-must">一定要去或想做的事</label><input id="p-must" type="text" value="${esc(pf.must)}" placeholder="例如：想看紅葉、想穿和服拍照"></div>
+      <div><label class="l" for="p-avoid">想避開的</label><input id="p-avoid" type="text" value="${esc(pf.avoid)}" placeholder="例如：排隊很久的店、人擠人的景點"></div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:.92rem"><input type="checkbox" id="p-easy" ${pf.easy?"checked":""}> 盡量少走路、多安排休息</label>
+      <div class="notice" id="ai-notice" hidden></div>
+      <button class="btn" type="submit" id="ai-go" style="justify-content:center">排出我的行程</button>
+      <button class="btn ghost" type="button" id="ai-go2" data-ai-gen style="justify-content:center">用 AI 排（需在 Claude 裡開啟）</button>
+      <p style="font-size:.8rem;color:var(--muted);margin:0">「排出我的行程」依資料庫規則馬上排好，不需要任何帳號。「用 AI 排」會請 Claude 依問卷重新規劃，第一次使用會詢問是否允許，約需 20 到 60 秒。</p>
+    </form>
+    <section id="ai-out" aria-live="polite" style="min-width:0;display:flex;flex-direction:column;gap:16px"></section>
+  </div></div>`;
+}
+function readPF(){
+  const v=id=>$(id)?$(id).value:"";
+  Object.assign(pf,{dest:v("#p-dest").trim(),days:Math.min(10,Math.max(1,parseInt(v("#p-days"),10)||3)),month:v("#p-month"),diet:v("#p-diet"),must:v("#p-must"),avoid:v("#p-avoid"),easy:!!($("#p-easy")&&$("#p-easy").checked)});
+  return pf;
+}
+function profileText(p){return [`目的地：${p.dest}`,`天數：${p.days} 天`,`出發月份：${p.month}`,`同行：${p.who}`,`預算：${p.budget}`,`步調：${p.pace}`,`起床習慣：${p.rise}`,`興趣：${p.interests.join(JN())||"未指定"}`,`飲食限制：${p.diet||"無"}`,`一定要去／想做：${p.must||"無"}`,`想避開：${p.avoid||"無"}`,`體力：${p.easy?"希望少走路、多休息":"一般"}`].join("\n")}
+const DAY_SHAPE=`{"day":1,"theme":"當天主題","area":"主要區域","items":[{"time":"09:00","name":"地點或活動名稱","type":"景點|美食|體驗|購物|休息|夜間","duration":"1.5 小時","desc":"一兩句介紹與實用提醒","why":"為何推薦給這位旅客","cost":1500,"attraction_id":"清單中的 id，清單外填 null"}],"transport":"當天移動建議（路線、票券）","dailyCost":8000}`;
+const FULL_SHAPE=`{"title":"行程標題","summary":"兩三句說明這份行程的特色","currency":"當地貨幣代碼，如 JPY","assumptions":["你根據問卷做的推論或假設"],"days":[${DAY_SHAPE}],"tips":["行前提醒，如票券、季節、禮儀"]}`;
+const RULES=`【規劃原則】
+1. 依步調決定每天活動數：悠閒 3–4 項、適中 4–6 項、緊湊 6–8 項；每天都要有午餐與晚餐（type 為「美食」）。
+2. 同一天的地點集中在相近區域，依動線順序排列，避免來回奔波。
+3. 第一個行程時間依起床習慣：早鳥約 7:30、一般約 9:00、晚起約 10:30。
+4. 依興趣決定比重；「一定要去」必須排入，「想避開」的類型不要出現。
+5. 遵守飲食限制、同行者與體力需求（帶小孩或帶長輩時避免長距離步行並排入休息）。
+6. cost 為單人估計花費（門票、餐費），以當地貨幣整數表示；dailyCost 含當天交通。
+7. why 用一句話具體連結到旅客的興趣或習慣，不要空泛。
+8. 只推薦真實存在、你有把握的地點；需要預約或營業時間不固定的，在 desc 提醒。
+9. 出發月份若已知，考慮季節（花季、雨季、節慶）。
+10. 若有【可用景點清單】，優先從清單挑選並填入 attraction_id，並避開該景點的休館日；清單外的地點 attraction_id 填 null。`;
+function baseText(){const b=TRIPS.find(t=>t.id===baseTrip);if(!b)return "";return `\n【參考的推薦行程，可依問卷調整】\n${tripText(b)}\n`}
+const fullPrompt=p=>`你是資深自由行規劃師，為全球自由行旅客量身規劃行程。請根據下面的旅客問卷，規劃 ${p.days} 天的逐日行程，${LANG==="en"?"Write ALL output text (titles, descriptions, reasons, tips) in English.":"全部使用繁體中文"}。\n\n【旅客問卷】\n${profileText(p)}\n${baseText()}${catalogText(p.dest)}\n${RULES}\n\n【輸出格式】只回覆一個 JSON 物件，不要其他文字，days 陣列要剛好 ${p.days} 天：\n${FULL_SHAPE}`;
+const refinePrompt=(p,it,ask)=>`你是資深自由行規劃師。以下是旅客問卷和目前的行程，旅客想要調整。請依照修改要求調整，沒被要求改動的部分盡量保留，回傳完整的新行程。${LANG==="en"?"Write ALL output text (titles, descriptions, reasons, tips) in English.":"全部使用繁體中文"}。\n\n【旅客問卷】\n${profileText(p)}\n${catalogText(p.dest)}\n【目前行程 JSON】\n${JSON.stringify(it)}\n\n【旅客的修改要求】\n${ask}\n\n${RULES}\n\n【輸出格式】只回覆一個 JSON 物件，不要其他文字，格式同下：\n${FULL_SHAPE}`;
+const dayPrompt=(p,it,n)=>`你是資深自由行規劃師。旅客想把第 ${n} 天換成不同的安排。請重新規劃第 ${n} 天，選擇和原本不同的地點，也不要和其他天重複。${LANG==="en"?"Write ALL output text (titles, descriptions, reasons, tips) in English.":"全部使用繁體中文"}。\n\n【旅客問卷】\n${profileText(p)}\n${catalogText(p.dest)}\n【原本的第 ${n} 天】\n${JSON.stringify(it.days.find(d=>d.day===n))}\n\n【其他天已安排的地點】\n${it.days.filter(d=>d.day!==n).map(d=>`第 ${d.day} 天：`+d.items.map(i=>i.name).join(JN())).join("\n")||"無"}\n\n${RULES}\n\n【輸出格式】只回覆一個 JSON 物件（單一天），不要其他文字，day 為 ${n}：\n${DAY_SHAPE}`;
+const num=v=>{const n=Number(String(v??"").replace(/[^\d.]/g,""));return isFinite(n)?Math.round(n):0};
+const str=v=>v==null?"":String(v);
+function normDay(d,no){d=d&&typeof d==="object"?d:{};return {day:num(d.day)||no,theme:str(d.theme),area:str(d.area),transport:str(d.transport),dailyCost:num(d.dailyCost),items:(Array.isArray(d.items)?d.items:[]).map(i=>({time:str(i.time),name:str(i.name),type:str(i.type)||"景點",duration:str(i.duration),desc:str(i.desc),why:str(i.why),cost:num(i.cost),aid:ATTR[str(i.attraction_id||i.aid)]?str(i.attraction_id||i.aid):""}))}}
+function normIt(o){o=o&&typeof o==="object"?o:{};const days=(Array.isArray(o.days)?o.days:[]).map((d,i)=>normDay(d,i+1));if(!days.length)throw {code:"invalid_json"};return {title:str(o.title),summary:str(o.summary),currency:str(o.currency).slice(0,6),assumptions:(Array.isArray(o.assumptions)?o.assumptions:[]).map(str),tips:(Array.isArray(o.tips)?o.tips:[]).map(str),days}}
+const cm=(n,c)=>n?`${c?c+" ":""}${n.toLocaleString("en-US")}`:"免費";
+async function ask(prompt,onP){const s=sampleFn!==undefined?sampleFn:await samplePromise;if(!s)throw {code:"not_declared"};aiCtl=new AbortController();return s.json(prompt,{signal:aiCtl.signal,cache:false,onText:({text})=>onP&&onP(text)})}
+function statusBox(label){const box=el("div","status");box.append(el("div","spin"));const t=el("div",null,label);t.style.flex="1";const stop=el("button","btn ghost","停止");stop.type="button";stop.onclick=()=>aiCtl&&aiCtl.abort();box.append(t,stop);return {box,set:s=>t.textContent=s}}
+const dayCount=t=>(t.match(/"day"\s*:/g)||[]).length;
+async function aiGenerate(){
+  const p=readPF();if(!p.dest){$("#p-dest").focus();$("#p-dest").placeholder="請先填目的地";return}
+  const out=$("#ai-out");out.replaceChildren();if($("#ai-go2"))$("#ai-go2").disabled=true;
+  const st=statusBox(`正在為你規劃 ${p.dest} ${p.days} 天的行程…`);out.append(st.box);out.scrollIntoView({behavior:"smooth",block:"start"});
+  try{const it=normIt(await ask(fullPrompt(p),t=>{const n=dayCount(t);st.set(n?`已排好第 ${n} 天，共 ${p.days} 天…`:`AI 正在研究 ${p.dest} 的路線…`)}));
+    aiCur={it,p:JSON.parse(JSON.stringify(p)),src:"ai"};paintAI();
+  }catch(e){out.replaceChildren();if(e.code!=="cancelled")out.append(el("div","err",aiErr(e)));if(["not_granted","sampling_disabled","not_declared"].includes(e.code))paintNotice(aiErr(e))}
+  finally{if($("#ai-go2"))$("#ai-go2").disabled=!sampleFn}
+}
+async function aiRegenDay(n,sec){
+  sec.classList.add("busy");const st=statusBox(`正在重新安排第 ${n} 天…`);sec.after(st.box);
+  try{const d=normDay(await ask(dayPrompt(aiCur.p,aiCur.it,n)),n);aiCur.it.days=aiCur.it.days.map(x=>x.day===n?d:x);paintAI()}
+  catch(e){st.box.remove();sec.classList.remove("busy");if(e.code!=="cancelled")sec.after(el("div","err",aiErr(e)))}
+}
+async function aiRefine(text,wrap){
+  if(!text.trim())return;wrap.classList.add("busy");const st=statusBox("正在依你的要求調整行程…");wrap.after(st.box);
+  try{aiCur.src="ai";aiCur.it=normIt(await ask(refinePrompt(aiCur.p,aiCur.it,text.trim()),t=>{const n=dayCount(t);if(n)st.set(`調整中，已完成第 ${n} 天…`)}));paintAI()}
+  catch(e){st.box.remove();wrap.classList.remove("busy");if(e.code!=="cancelled")wrap.after(el("div","err",aiErr(e)))}
+}
+function paintNotice(msg){const n=$("#ai-notice");if(!n)return;n.textContent=msg||"";n.hidden=!msg;if($("#ai-go2"))$("#ai-go2").disabled=!!msg}
+function aiText(){const {it,p}=aiCur;const o=[it.title||`${p.dest} ${p.days} 日`,it.summary,""];it.days.forEach(d=>{o.push(`【第 ${d.day} 天】${d.theme}${d.area?"｜"+d.area:""}`);d.items.forEach(i=>o.push(`${i.time}  ${i.name}（${i.type}${i.duration?"，"+i.duration:""}）`));if(d.transport)o.push("交通："+d.transport);o.push("")});if(it.tips.length)o.push("行前提醒：",...it.tips.map(t=>"・"+t));return o.join("\n")}
+function paintAI(){
+  const out=$("#ai-out");if(!out)return;
+  if(sampleFn===null)paintNotice("「用 AI 排」需要在 Claude 裡開啟這個頁面；「排出我的行程」不需要任何帳號，隨時可用。");
+  out.replaceChildren();
+  if(!aiCur){
+    const h=el("div","notice");h.append(el("b",null,"還沒產生行程。"),document.createTextNode(" 填好左邊的問卷後按「排出我的行程」。也可以先看看下面這幾條最接近你偏好的推薦行程。"));out.append(h);
+    const r=el("div","results");r.id="results";out.append(r);score();return;
+  }
+  const {it,p}=aiCur;
+  const hero=el("div","ai-hero");hero.append(el("span","badge",aiCur.src==="rule"?"依資料庫為你排出":"AI 為你量身規劃"),el("h2",null,it.title||`${p.dest} ${p.days} 日`));if(it.summary)hero.append(el("p",null,it.summary));
+  const meta=el("div","tags");[p.who,`預算${p.budget}`,`步調${p.pace}`,p.rise,...p.interests].forEach(t=>meta.append(el("span","tag",t)));hero.append(meta);
+  {const g=el("div");g.innerHTML=gsTrip(p.dest.replace(/（.*?）/g,""),p.must?[[`搜尋：${p.must.slice(0,12)}`,`${p.dest.replace(/（.*?）/g,"")} ${p.must}`]]:[]);hero.append(g.firstElementChild)}
+  out.append(hero);
+  const total=it.days.reduce((s,d)=>s+(d.dailyCost||d.items.reduce((a,i)=>a+i.cost,0)),0);
+  const stats=el("div","stats");[[String(it.days.length),"天"],[String(it.days.reduce((s,d)=>s+d.items.length,0)),"個行程點"],[total?cm(total,it.currency):"—",aiCur.src==="rule"?"單人門票合計（餐費另計）":"單人預估花費（不含住宿、機票）"]].forEach(([v,l])=>{const s=el("div","stat");s.append(el("b","mono",v),el("span",null,l));stats.append(s)});out.append(stats);
+  if(it.assumptions.length){const d=el("details","panel");d.append(el("summary",null,`AI 根據你的問卷做了 ${it.assumptions.length} 個假設`));const ul=el("ul","tips");it.assumptions.forEach(a=>ul.append(el("li",null,a)));d.append(ul);out.append(d)}
+  it.days.forEach(d=>{
+    const sec=el("section","aiday");const head=el("div","aihead");const left=el("div");
+    left.append(el("div","no",`DAY ${String(d.day).padStart(2,"0")}`),el("h3",null,d.theme||`第 ${d.day} 天`));if(d.area)left.append(el("div","area",d.area));
+    const right=el("div","right");const c=d.dailyCost||d.items.reduce((a,i)=>a+i.cost,0);if(c)right.append(el("span","mono",`約 ${cm(c,it.currency)}`));
+    const rb=el("button","btn ghost","換一個安排");rb.type="button";const rr=aiCur.src==="rule"||!sampleFn;rb.onclick=()=>rr?ruleRegenDay(d.day):aiRegenDay(d.day,sec);right.append(rb);
+    head.append(left,right);sec.append(head);
+    const ol=el("ol","aiitems");d.items.forEach(i=>{const li=el("li");li.append(el("div","mono t",i.time||"—"));const b=el("div");const nm=el("div","nm");nm.append((()=>{const st=el("strong");if(i.aid){const x=el("a","alink",i.name);x.href="#spot-"+i.aid;st.append(x)}else st.textContent=i.name;return st})(),el("span","tag"+(i.type==="美食"?" food":""),i.type));b.append(nm);
+      b.append(el("div","sub",[i.duration,i.cost?cm(i.cost,it.currency):(i.aid||i.type==="美食"||i.type==="休息"?"":"免費")].filter(Boolean).join(" · ")));if(i.desc)b.append(el("p","desc",i.desc));
+      if(i.why){const w=el("p","why");w.append(el("b",null,"為何推薦："),document.createTextNode(i.why));b.append(w)}
+      if(i.aid&&APHOTO[i.aid]){const im=el("img","thumb-s");im.src=APHOTO[i.aid].src;im.alt=i.name;im.loading="lazy";b.append(im)}
+      if(i.aid){const a=ATTR[i.aid];const m=el("div","sub");m.textContent=[priceText(a.price),openText(a.opening),a.access&&a.access.nearest_station?L(a.access.nearest_station):""].filter(Boolean).join("・");b.append(m);const bx=el("div");bx.innerHTML=attrBtns(i.aid);b.append(bx.firstElementChild)}
+      {const gx=el("div");gx.innerHTML=gsBlock(i.name,aiCur.p.dest.replace(/（.*?）/g,""),i.type);b.append(gx.firstElementChild)}
+      if(!i.aid&&i.name){const w=el("div","abtn");w.innerHTML=gmBtn(qURL(i.name+" "+(d.area||"")+" "+aiCur.p.dest.replace(/（.*?）/g,"")),"Google 地圖");b.append(w)}
+      li.append(b);ol.append(li)});
+    sec.append(ol);if(d.transport)sec.append(el("div","tr","交通："+d.transport));
+    {const ss=d.items.filter(i=>i.aid).map(i=>ATTR[i.aid]);const href=ss.length>1?dirURL(ss):qURL(d.items.map(i=>i.name).slice(0,1).join("")+" "+aiCur.p.dest.replace(/（.*?）/g,""));const f=el("div","tr");f.innerHTML=gmBtn(href,ss.length>1?`在 Google 地圖開啟第 ${d.day} 天路線`:"在 Google 地圖查看");sec.append(f)}
+    out.append(sec)});
+  if(it.tips.length){const t=el("div","panel");t.append(el("h3",null,"行前提醒"));const ul=el("ul","tips");it.tips.forEach(x=>ul.append(el("li",null,x)));t.append(ul);out.append(t)}
+  const rf=el("div","panel");rf.append(el("h3",null,"想調整什麼？用一句話告訴 AI"));const bar=el("div","acts");const inp=el("input");inp.type="text";inp.id="refine-input";inp.placeholder="例如：第二天想多一點購物、晚餐想吃燒肉";inp.setAttribute("aria-label","調整要求");inp.style.flex="2 1 220px";
+  const go=el("button","btn","調整行程");go.type="button";go.style.flex="0 0 auto";go.onclick=()=>aiRefine(inp.value,rf);inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go.click()}});if(!sampleFn){inp.disabled=true;go.disabled=true}bar.append(inp,go);rf.append(bar);
+  if(aiCur.src==="rule"&&sampleFn){const pb=el("button","btn ghost","請 AI 潤飾介紹並推薦餐廳");pb.type="button";pb.style.marginTop="10px";pb.onclick=()=>aiRefine(POLISH,rf);rf.append(pb)}
+  if(!sampleFn)rf.append(el("p","sub","用一句話調整需要在 Claude 裡開啟這個頁面。你也可以按「複製到我的行程自己改」，自己加減景點。"));
+  out.append(rf);
+  const tb=el("div","acts");const sv=el("button","btn ghost","收藏這份行程");sv.type="button";sv.onclick=()=>{const l=sget("mx-ai",[]);l.unshift({at:Date.now(),it:aiCur.it,p:aiCur.p,src:aiCur.src});sset("mx-ai",l.slice(0,20));toast("已存到我的收藏");0};
+  const cp=el("button","btn ghost","複製行程文字");cp.type="button";cp.onclick=()=>{const txt=aiText();try{navigator.clipboard.writeText(txt).then(()=>toast("已複製行程文字"),()=>{const ta=el("textarea");ta.value=txt;tb.after(ta);ta.select()})}catch(e){}};
+  const ce=el("button","btn ghost","複製到我的行程自己改");ce.type="button";ce.dataset.copyAi="1";
+  tb.append(sv,cp,ce);out.append(tb);
+}
+/* ---------- rule-based planner: works without any AI or account ---------- */
+const CAT_INT={"temple-shrine":"history-culture","palace-castle":"history-culture","museum":"museum-art","nature":"nature","park-garden":"nature","viewpoint":"photography","market":"market","street-area":"local-life","food":"food","landmark":"landmark","show":"performance","activity":"adventure"};
+const R_TYPE={food:"美食",market:"美食",activity:"體驗",show:"體驗","transport-experience":"體驗"};
+const R_PER={"悠閒":3,"適中":4,"緊湊":5},R_NEAR_KM=120;
+const R_START={"早鳥":450,"一般":540,"晚起":630};
+function rIntIds(names){const s=new Set();names.forEach(n=>DB.taxonomy.interests.forEach(i=>{if(L(i.name)===n||(i.synonyms||[]).includes(n))s.add(i.id)}));return s}
+const rAmt=p=>p&&p.type==="paid"?Math.round(((+p.min||0)+(+(p.max||p.min)||0))/2):0;
+const rWords=s=>(s||"").split(/[、,，;；\s／/]+/).map(x=>x.trim()).filter(x=>x.length>=2);
+const rHit=(a,w)=>[L(a.name),a.name.en||"",...(a.aliases||[])].some(x=>x&&(x.includes(w)||w.includes(x)));
+const rDur=m=>EN()?(m<60?`${m} min`:`${+(m/60).toFixed(1)} h`):(m<60?`${m} 分鐘`:`${+(m/60).toFixed(1)} 小時`);
+function rKm(a,b){return a&&b&&a.location&&b.location?hav(a.location,b.location):5}
+function rLeg(km){return km<.15?5:km<=1.5?Math.round(km/4.5*60):km<=60?Math.round(km/22*60+10):Math.round(km/70*60)}
+function rulePool(p){
+  const ds=matchDests(p.dest).map(d=>d.id);if(!ds.length)return null;
+  /* nearby cities (day-trip range) so small cities still get full days */
+  const near={};DB.destinations.forEach(d=>{if(ds.includes(d.id)||!d.location)return;let best=null;ds.forEach(id=>{const o=DEST[id];if(o&&o.location){const km=hav(o.location,d.location);if(km<=R_NEAR_KM&&(!best||km<best.km))best={km,base:id}}});if(best)near[d.id]=best});
+  const want=rIntIds(p.interests),must=rWords(p.must),avoid=rWords(p.avoid);
+  const pool=[];
+  DB.attractions.filter(a=>ds.includes(a.destination)||near[a.destination]).forEach((a,k)=>{
+    if(avoid.some(w=>rHit(a,w)||(CAT[a.category]||"").includes(w)))return;
+    const ints=new Set([...(a.interests||[]),CAT_INT[a.category]].filter(Boolean));
+    const liked=[...ints].filter(i=>want.has(i));
+    const isMust=must.some(w=>rHit(a,w));
+    const nb=near[a.destination];
+    let s=10+liked.length*8+(isMust?100:0)-k*.01-(nb?6+nb.km/30:0);
+    if(p.easy&&(ints.has("hiking")||a.category==="nature"))s-=6;
+    if(p.who==="帶小孩"&&(a.audiences||[]).includes("family"))s+=6;
+    if(p.who==="帶長輩"&&ints.has("hiking"))s-=8;
+    if(p.budget==="省錢"&&a.price&&a.price.type==="paid")s-=4;
+    pool.push({a,s,liked,isMust,base:nb?nb.base:a.destination,nearKm:nb?nb.km:0})});
+  pool.sort((x,y)=>y.s-x.s);
+  return {ds,near,pool,mustMissing:must.filter(w=>!pool.some(o=>rHit(o.a,w)))};
+}
+function rTour(list,from){
+  const left=list.slice(),out=[];
+  let cur=from;
+  if(!cur){const c={lat:left.reduce((s,o)=>s+(o.a.location?o.a.location.lat:0),0)/left.length,lng:left.reduce((s,o)=>s+(o.a.location?o.a.location.lng:0),0)/left.length};
+    let far=0;left.forEach((o,i)=>{if(rKm(o.a,{location:c})>rKm(left[far].a,{location:c}))far=i});out.push(left.splice(far,1)[0]);cur=out[0].a}
+  while(left.length){let b=0;left.forEach((o,i)=>{if(rKm(cur,o.a)<rKm(cur,left[b].a))b=i});const n=left.splice(b,1)[0];out.push(n);cur=n.a}
+  return out;
+}
+/* split sights into n days: each day starts from the best sight left and adds the nearest ones (25 km, then 60 km) */
+function rGroup(list,n){
+  const left=list.slice(),out=[];let k=list.length;
+  for(let d=0;d<n&&left.length;d++){const cap=Math.ceil(left.length/(n-d));const g=[left.shift()];
+    for(const rad of [25,60])while(g.length<cap&&left.length){let b=-1,bk=1e9;left.forEach((o,i)=>{const km=Math.min(...g.map(x=>rKm(x.a,o.a)+(x.a.destination===o.a.destination?0:30)));if(km<bk){bk=km;b=i}});if(bk>rad)break;g.push(left.splice(b,1)[0])}
+    out.push(rTour(g))}
+  if(left.length)out[out.length-1].push(...left);
+  if(out.length<2)return out;
+  return rTour(out.map(g=>({a:g[0].a,g}))).map(o=>o.g);
+}
+function rWhy(o,p){
+  const parts=[];if(o.isMust)parts.push(T("你指定想去的地方","You asked to go here"));
+  if(o.liked.length)parts.push(T(`符合你喜歡的「${o.liked.map(i=>INTEREST[i]||i).join(JN())}」`,`matches your interest in ${o.liked.map(i=>(INTEREST[i]||i).toLowerCase()).join(", ")}`));
+  if(p.who==="帶小孩"&&(o.a.audiences||[]).includes("family"))parts.push(T("適合帶小孩","good with kids"));
+  if(o.nearKm)parts.push(T(`離${L(DEST[o.base].name)}約 ${Math.round(o.nearKm)} 公里，可以順道一日遊`,`about ${Math.round(o.nearKm)} km from ${L(DEST[o.base].name)}, an easy day trip`));
+  if(!parts.length)parts.push(T(`${L(DEST[o.a.destination].name)}具代表性的${CAT[o.a.category]||"景點"}`,`a signature ${(CAT[o.a.category]||"sight").toLowerCase()} in ${L(DEST[o.a.destination].name)}`));
+  const s=parts.join(T("，","; "));return EN()?s.charAt(0).toUpperCase()+s.slice(1)+".":s+"。";
+}
+function rSchedDay(list,p,no,base){
+  let t=R_START[p.rise]||540,lunch=false;const items=[],legs=[];let cost=0,prev=null;
+  const meal=(nm,near)=>({time:hhmm(t),name:EN()?`${nm==="午餐"?"Lunch":"Dinner"} near ${near}`:`${nm}・${near}附近`,type:"美食",duration:T("1 小時","1 hour"),desc:T("先保留用餐時間，可用下方搜尋找附近餐廳。","Time kept free for a meal. Use the search below to find places nearby."),why:p.diet?T(`記得找符合「${p.diet}」的餐廳。`,`Look for places that suit: ${p.diet}.`):"",cost:0,aid:""});
+  list.forEach(o=>{const a=o.a;
+    if(prev){const km=rKm(prev,a);t+=rLeg(km);legs.push(`${L(prev.name)} → ${L(a.name)}${T("：",": ")}${legText(km)}`)}
+    const near=a.access&&a.access.nearest_station?L(a.access.nearest_station):L(a.name);
+    if(!lunch&&t>=705){items.push(meal("午餐",near));t+=60;lunch=true}
+    const d=Math.round((a.duration_min||90)*(p.easy?1.2:1));
+    const cd=(a.opening&&a.opening.closed_days||[]).map(x=>DAYN[x]).join(JN());
+    items.push({time:hhmm(t),name:L(a.name),type:R_TYPE[a.category]||"景點",duration:rDur(d),desc:[a.tip?L(a.tip):"",cd?T(`${cd}休館。`,`Closed ${cd}.`):"",a.booking_required?T("需要事先預約。","Book ahead."):""].filter(Boolean).join(" "),why:rWhy(o,p),cost:rAmt(a.price),aid:a.id});
+    cost+=rAmt(a.price);t+=d+(p.easy?20:0);prev=a});
+  if(prev){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);
+    if(!lunch&&list.length){t=Math.max(t,720);items.push(meal("午餐",near));t+=60}
+    t=Math.max(t,1080);items.push(meal("晚餐",near))}
+  if(!list.length)items.push({time:hhmm(t),name:T("自由活動","Free time"),type:"休息",duration:"",desc:T("附近的景點已經都排進去了，這天可以逛街、補買伴手禮，或複製到我的行程自己加景點。","Every sight we have around here is already in your plan. Use this day for shopping or rest, or copy the trip to My trips and add your own."),why:"",cost:0,aid:""});
+  const names=list.slice(0,2).map(o=>L(o.a.name));
+  const st=list.length&&list[0].a.access&&list[0].a.access.nearest_station?L(list[0].a.access.nearest_station):"";
+  const bd=list.length?list[0].a.destination:base;
+  return {day:no,theme:names.length?`${names.join(EN()?" & ":"、")}${list.length>2?T("一帶"," area"):""}`:T("自由安排","Free day"),area:[bd&&DEST[bd]?L(DEST[bd].name):"",st].filter(Boolean).join("・"),
+    transport:legs.length?legs.join(T("；","; ")):"",dailyCost:cost,items};
+}
+function ruleIt(p){
+  const r=rulePool(p);if(!r||!r.pool.length)return null;
+  const per=Math.max(2,(R_PER[p.pace]||4)-(p.easy||p.who==="帶長輩"?1:0));
+  /* several cities matched (e.g. a country): give each chosen city a block of days */
+  /* group by base city: a nearby city's sights join the city it is a day trip from */
+  const byD={};r.pool.forEach(o=>(byD[o.base]=byD[o.base]||[]).push(o));
+  const minPer=Math.min(3,per);
+  let ids=Object.keys(byD).sort((x,y)=>byD[y].slice(0,per*2).reduce((s,o)=>s+o.s,0)-byD[x].slice(0,per*2).reduce((s,o)=>s+o.s,0));
+  /* pick cities until their sights fill the days (at least 2 days per city when there is time) */
+  const pick=[];let need=0;
+  for(const id of ids){if(pick.length>=p.days)break;if(pick.length&&need>=p.days)break;if(pick.length&&p.days-pick.length*2<0)break;pick.push(id);need+=Math.max(1,Math.ceil(byD[id].length/per))}
+  ids=pick;
+  if(ids.length>1){const ord=rTour(ids.map(id=>({a:DEST[id]})));ids=ord.map(o=>o.a.id)}
+  /* days per city: enough to see its sights at this pace, extra days to the city with the most left */
+  const alloc={};ids.forEach(id=>alloc[id]=1);let spare=p.days-ids.length;
+  while(spare>0){let b=null,bl=0;ids.forEach(id=>{const l=byD[id].length-alloc[id]*per;if(l>bl){bl=l;b=id}});if(!b)break;alloc[b]++;spare--}
+  while(spare>0){let b=ids[0];ids.forEach(id=>{if(byD[id].length/alloc[id]>byD[b].length/alloc[b])b=id});alloc[b]++;spare--}
+  const blocks=ids.map(id=>({id,days:alloc[id]}));
+  const days=[];let n=0;
+  blocks.forEach(bk=>{const pl=byD[bk.id];const m=Math.min(pl.length,bk.days*per);n+=m;
+    /* fill each day with several sights close to each other; only when the list runs out does a day stay free */
+    const act=Math.min(bk.days,Math.max(1,Math.ceil(m/per),Math.round(m/minPer)));
+    const groups=rGroup(pl.slice(0,m),act);
+    for(let d=0;d<bk.days;d++)days.push(rSchedDay(groups[d]||[],p,days.length+1,bk.id))});
+  const poolN=ids.reduce((s,id)=>s+byD[id].length,0);
+  const nearUsed=[...new Set(days.flatMap(d=>d.items.filter(i=>i.aid).map(i=>ATTR[i.aid].destination)).filter(id=>r.near&&r.near[id]))];
+  const used=days.flatMap(d=>d.items.filter(i=>i.aid).map(i=>ATTR[i.aid]));
+  const cur=(CTRY[used[0]?used[0].country:""]||{}).currency||"";
+  const dn=ids.map(id=>L(DEST[id].name)).join(JN());
+  const tips=[];used.forEach(a=>{const cd=(a.opening&&a.opening.closed_days||[]).map(x=>DAYN[x]).join(JN());if(cd)tips.push(T(`${L(a.name)}${cd}休館，出發前對一下日期。`,`${L(a.name)} is closed on ${cd}. Check your dates.`));if(a.booking_required)tips.push(T(`${L(a.name)}需要事先預約。`,`${L(a.name)} needs to be booked ahead.`))});
+  if(used.some(a=>!a.verified))tips.push(T("營業時間與票價還沒逐一核對，出發前請再到官網確認。","Opening hours and prices have not all been verified yet. Check the official sites before you go."));
+  const assumptions=EN()?["This plan was built from our database with simple rules. No AI and no account needed.",`About ${per} sights a day${p.easy||p.who==="帶長輩"?" at a slower pace":""}, starting at ${hhmm(R_START[p.rise]||540)}.`,"Each day's sights are ordered by location so the route flows.","Lunch and dinner slots are kept free. Use Search to find places nearby."]:["這份行程是依資料庫規則排出，沒有使用 AI，不需要任何帳號。",`依「${p.pace}」步調${p.easy||p.who==="帶長輩"?"、放慢腳步":""}，每天約 ${per} 個景點，${hhmm(R_START[p.rise]||540)} 出門。`,"同一天的景點依地理位置排成順路的路線。","午餐和晚餐先保留時段，按「搜尋」可以找附近餐廳。"];
+  r.mustMissing.forEach(w=>assumptions.push(T(`「${w}」不在資料庫裡，可以按「複製到我的行程自己改」自行加入。`,`“${w}” is not in our database yet. Copy this trip to My trips to add it yourself.`)));
+  if(nearUsed.length)assumptions.push(T(`也加入了附近 ${R_NEAR_KM} 公里內的${nearUsed.map(id=>L(DEST[id].name)).join(JN())}，當作順道一日遊。`,`Also added nearby ${nearUsed.map(id=>L(DEST[id].name)).join(", ")} (within ${R_NEAR_KM} km) as day trips.`));
+  if(days.some(d=>!d.items.some(i=>i.aid)))assumptions.push(T(`資料庫裡這一帶目前只有 ${poolN} 個景點，每天至少排 ${minPer} 個，剩下的天數先留作自由活動。`,`We only have ${poolN} sights around here so far. Each day gets at least ${minPer}, and the remaining days are left free.`));
+  return {title:EN()?`${dn}: ${p.days}-day ${(p.interests.slice(0,2).join(" & ")||"classic").toLowerCase()} route`:`${dn} ${p.days} 日・${p.interests.slice(0,2).join(JN())||"經典"}路線`,summary:EN()?`${ids.length>1?`Visiting ${dn} in order. `:""}We picked the ${n} sights out of ${poolN} in our database that best match your interests, and grouped them into easy routes for each day.`:`${ids.length>1?`依序走 ${dn}，`:""}從資料庫 ${poolN} 個景點中，挑出最符合你興趣的 ${n} 個，依地理位置排成每天順路的路線。`,currency:cur,assumptions,tips:[...new Set(tips)].slice(0,8),days};
+}
+function ruleGenerate(){
+  const p=readPF();if(!p.dest){$("#p-dest").focus();$("#p-dest").placeholder="請先填目的地";return}
+  const out=$("#ai-out");const it=ruleIt(p);
+  if(!it){out.replaceChildren();const e=el("div","err");e.append(document.createTextNode(`資料庫目前還沒有「${p.dest}」的景點資料。目前可以排的城市有：`),el("b",null,DB.destinations.map(d=>L(d.name)).join(JN())),document.createTextNode(sampleFn?"。也可以改按「用 AI 排」，AI 會用它自己知道的景點。":"。"));out.append(e);const r=el("div","results");r.id="results";out.append(r);score();return}
+  aiCur={it,p:JSON.parse(JSON.stringify(p)),src:"rule"};paintAI();out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function ruleRegenDay(n){
+  const r=rulePool(aiCur.p);if(!r)return;const cur=aiCur.it.days.find(d=>d.day===n);
+  const usedElse=new Set(aiCur.it.days.filter(d=>d.day!==n).flatMap(d=>d.items.map(i=>i.aid)).filter(Boolean));
+  const mine=new Set(cur.items.map(i=>i.aid).filter(Boolean));
+  const per=Math.max(2,(R_PER[aiCur.p.pace]||4)-(aiCur.p.easy||aiCur.p.who==="帶長輩"?1:0));
+  let cand=r.pool.filter(o=>!usedElse.has(o.a.id)&&!mine.has(o.a.id));
+  const dd=cur.items.find(i=>i.aid);if(dd){const b=ATTR[dd.aid];const bb=(r.pool.find(o=>o.a.id===b.id)||{}).base||b.destination;cand=cand.filter(o=>o.base===bb)}
+  if(!cand.length){toast("這個城市資料庫裡的景點都已經排進行程了");return}
+  const seed=cand[0];cand=cand.sort((x,y)=>rKm(seed.a,x.a)-rKm(seed.a,y.a));
+  const close=cand.filter(o=>rKm(seed.a,o.a)<=25);cand=(close.length>=Math.min(2,cand.length)?close:cand).slice(0,per);
+  aiCur.it.days=aiCur.it.days.map(d=>d.day===n?rSchedDay(rTour(cand),aiCur.p,n,seed.base):d);paintAI();toast(`第 ${n} 天已換成新的安排`);
+}
+const POLISH="請保留每一天的景點與順序，不要新增或刪除景點；只改寫每天的主題、每一站的介紹與「為何推薦」，讓內容更具體生動，並把「午餐／晚餐」改成附近真實的餐廳或小吃建議（符合飲食限制與預算），最後補充行前提醒。";
+
+function openSavedAI(i){const l=sget("mx-ai",[]);if(!l[i])return;aiCur={it:normIt(l[i].it),p:l[i].p,src:l[i].src||"ai"};pf=Object.assign({},pf,l[i].p);location.hash="ai-planner";if(location.hash==="#ai-planner")route()}
+function score(){
+  if(!$("#results"))return;
+  const p=pf,days=p.days||5,pace={"悠閒":1,"適中":2,"緊湊":3}[p.pace]||2;
+  const want=new Set(p.interests);
+  const rows=TRIPS.map(t=>{let s=40;const dq=(p.dest||"").replace(/（.*）/,"");if(dq&&(t.city.includes(dq)||t.country.includes(dq)||t.title.includes(dq)))s+=40;
+    s-=Math.abs(t.days-days)*4;s+=t.tagNames.filter(g=>want.has(g)).length*10;s-=Math.abs(t.pace-pace)*6;
+    if(p.who==="帶小孩"&&t.tags.includes("親子"))s+=10;if(p.who==="帶長輩"&&t.pace===3)s-=10;
+    return {t,s:Math.max(0,Math.min(99,Math.round(s+30)))}}).sort((a,b)=>b.s-a.s).slice(0,4);
+  $("#results").innerHTML=rows.map(({t,s},i)=>`<a class="match" href="#trip-${t.id}"><div class="mini">${imgOr(t,i+20)}</div><div style="min-width:0"><strong>${esc(t.title)}</strong><div style="font-size:.85rem;color:var(--muted)">${t.days} 天・${PACE[t.pace]}步調・${t.tagNames.slice(0,3).join(JN())}</div></div><span class="score mono">${s}% 相符</span></a>`).join("");
+}
+
+function notFound(){return `<div class="wrap"><div class="page-head"><h1>找不到這個頁面</h1><p><a href="#home" style="color:var(--accent)">回首頁</a></p></div></div>`}
+
+/* ---------- v2 data ---------- */
+let MONTHS={},ZONE={},PACK_EXTRA={};
+const BASE_PACK=["護照（效期 6 個月以上）","簽證或電子入境文件","機票與住宿確認信","信用卡＋少量當地現金","旅平險保單","上網方式（eSIM／網卡／漫遊）","萬用轉接頭","行動電源","常備藥品"];
+let SOS={},RATES={USD:1},SPOTS=[];
+const CUR_NAME={USD:"美元",TWD:"新台幣",JPY:"日圓",KRW:"韓元",EUR:"歐元",THB:"泰銖",HKD:"港幣",CHF:"瑞士法郎",ISK:"冰島克朗",PEN:"秘魯索爾",NZD:"紐西蘭元",MAD:"摩洛哥迪拉姆"};
+const GUIDES=[
+ {id:"winter-asia",dests:["chiang-mai","kyoto","seoul"],cat:"季節限定",region:"asia",date:"2026-12-01",title:"12 月到 2 月，亞洲哪裡最好玩？",sum:"清邁涼季、京都初雪寺院、首爾滑雪場，整理冬季三種玩法與注意事項。",pts:[["清邁涼季","11–2 月最舒適，早晚約 15°C，帶件薄外套；週日步行街夜市人最多。"],["京都冬季","遊客比秋楓季少，住宿較便宜；下雪時金閣寺最熱門，要早到。"],["首爾滑雪","近郊雪場一日遊多有接駁巴士，裝備可現場租借。"]]},
+ {id:"jp-entry",dests:["tokyo","kyoto"],cat:"入境須知",region:"asia",date:"2026-11-28",title:"日本入境前要準備什麼？",sum:"線上入境申報、免稅購物、交通卡設定，行前一次確認。",pts:[["線上入境申報","出發前在官方入境網站填好資料，取得 QR Code，入境時掃描即可。"],["免稅購物","單店消費達門檻可免稅，結帳出示護照；規則常有調整，出發前查最新規定。"],["交通卡","iPhone 可把 Suica、ICOCA 加入錢包，免排隊買實體卡。"]]},
+ {id:"swiss-pass",dests:["lucerne","interlaken","zermatt"],cat:"交通攻略",region:"europe",date:"2026-11-20",title:"瑞士通行證怎麼選才划算？",sum:"Swiss Travel Pass、半價卡、點對點票的比較方式。",pts:[["先算總車資","把行程中每段火車、遊船、登山纜車列出來，比較通行證價格。"],["半價卡","停留較久、山區纜車多的行程，半價卡常更划算。"],["少女峰段","通行證只涵蓋部分路段，上山另外購買折扣票。"]]},
+ {id:"iceland-drive",dests:["south-iceland","reykjavik"],cat:"交通攻略",region:"europe",date:"2026-11-15",title:"冰島自駕新手必看",sum:"租車保險、路況查詢、加油方式和冬季駕駛提醒。",pts:[["保險","強風會吹壞車門，建議加買砂石與強風險。"],["路況","每天出發前查官方路況網站與氣象局風速。"],["加油","多數無人加油站需信用卡加 PIN 碼，出發前向銀行確認。"]]},
+ {id:"peru-altitude",dests:["cusco","sacred-valley","machu-picchu"],cat:"行前準備",region:"americas",date:"2026-11-10",title:"去庫斯科如何避免高山症？",sum:"先低後高的排法、第一天該做什麼、哪些症狀要就醫。",pts:[["先低後高","抵達後先到海拔較低的聖谷住 1–2 晚，再回庫斯科。"],["第一天","放慢腳步、多喝水、避免喝酒，古柯茶可以緩解不適。"],["就醫","頭痛持續加劇、呼吸困難時，立即下降高度並就醫。"]]},
+ {id:"budget-tips",dests:[],cat:"省錢攻略",region:"",date:"2026-11-05",title:"自由行省錢的 6 個小習慣",sum:"機票、住宿、交通、餐飲各有可以省的地方。",pts:[["機票","設定價格提醒，避開週五、週日出發。"],["住宿","選交通方便的區域，可省下更多交通時間與車資。"],["交通","先算過再買通行證，不一定比單程票便宜。"],["餐飲","午間套餐常比晚餐便宜三到五成。"],["付款","選擇以當地貨幣結帳，避免動態貨幣轉換手續費。"],["網路","多國旅行可選區域型 eSIM。"]]}
+];
+const STORIES=[
+ {who:"小安",c:"#c9506b",base:"kyoto-nara",title:"帶爸媽的京都 6 日，每天只排兩個點",days:6,likes:1284,tags:["帶長輩","慢步調"]},
+ {who:"Leo",c:"#3e8f9a",base:"nz-south",title:"南島 10 天露營車環島，星空比預期還多",days:10,likes:972,tags:["自駕","露營車"]},
+ {who:"阿哲",c:"#d0693a",base:"morocco",title:"一個人去摩洛哥，沙漠團怎麼挑",days:7,likes:655,tags:["獨旅","沙漠"]},
+ {who:"Mia",c:"#4a6fa5",base:"seoul",title:"首爾 4 天吃 18 家，附排隊時間",days:4,likes:1530,tags:["美食","咖啡廳"]}
+];
+const SERVICES=[["上網 eSIM","各國網路方案"],["旅遊保險","旅平險、不便險"],["住宿","依行程區域推薦"],["交通票券","火車、通行證"],["當地體驗","導覽、課程"],["優惠券","購物、餐廳"]];
+
+/* ---------- storage (per-browser, safe) ---------- */
+const mem={};
+function sget(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}}
+function sset(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const saved=()=>sget("mx-saved",[]);
+function toggleSave(id){const s=saved();const i=s.indexOf(id);i<0?s.push(id):s.splice(i,1);sset("mx-saved",s);return i<0}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+const nowMonth=new Date().getMonth()+1;
+
+/* ---------- v2 views ---------- */
+function homeExtras(){
+  const inMonth=TRIPS.filter(t=>MONTHS[t.id].includes(nowMonth));
+  return `
+  <section class="block">
+    <div class="sec-head"><h2>${nowMonth} 月適合去哪</h2><span style="color:var(--muted);font-size:.9rem">依各地最佳旅遊季節挑選</span></div>
+    <div class="month" tabindex="0" aria-label="${nowMonth} 月推薦">${inMonth.map(card).join("")}</div>
+  </section>
+  <section class="block two">
+    <div><div class="sec-head"><h2>熱門景點榜</h2><a href="#top-spots">完整榜單 →</a></div>
+      ${rankList([...SPOTS].sort((a,b)=>b.saves-a.saves).slice(0,5))}</div>
+    <div><div class="sec-head"><h2>旅遊情報</h2><a href="#guides">看更多 →</a></div>
+      <div class="glist">${GUIDES.slice(0,4).map(guideItem).join("")}</div></div>
+  </section>
+  <section class="block">
+    <div class="sec-head"><h2>行前一次備齊</h2><span class="sample">合作服務洽談中</span></div>
+    <div class="svc">${SERVICES.map(([a,b])=>`<div><strong>${a}</strong><span>${b}</span></div>`).join("")}</div>
+  </section>`;
+}
+function rankList(list){return `<ol class="rank">${list.map((s,i)=>`<li class="has-th"><a class="rk" href="#spot-${s.id}"><span class="no">${String(i+1).padStart(2,"0")}</span><span class="th">${APHOTO[s.id]?`<img src="${APHOTO[s.id].src}" alt="" loading="lazy">`:""}</span>
+  <span class="nm"><strong>${esc(s.name)}</strong><span>${esc(s.city)}・${esc(s.country)}｜${esc(s.tip)}</span></span>
+  <span class="st">${vBadge(ATTR[s.id])}</span></a></li>`).join("")}</ol>`}
+function guideItem(g){return `<a class="gitem" href="#guide-${g.id}"><span class="k">${g.cat}・${g.date.replaceAll("-","/")}</span><strong>${esc(g.title)}</strong><p>${esc(g.sum)}</p></a>`}
+
+let spotRegion="",spotSort="saves";
+function topSpots(){
+  const list=SPOTS.filter(s=>(!spotRegion||s.region===spotRegion)&&(spotSort!=="verified"||(ATTR[s.id]&&ATTR[s.id].verified))).sort((a,b)=>b.saves-a.saves);
+  return `<div class="wrap" style="padding-bottom:48px">
+  <div class="page-head"><p class="eyebrow">Top spots</p><h1>熱門景點榜</h1><p>各地最具代表性、旅人最常排進行程的景點，每個附上一句實用提醒。標示「已核對」的景點，營業時間與票價已對照官方資訊確認。</p></div>
+  <div class="filters"><button class="chip" data-sr="" aria-pressed="${!spotRegion}">全部</button>${REGIONS.map(r=>`<button class="chip" data-sr="${r.id}" aria-pressed="${spotRegion===r.id}">${r.name}</button>`).join("")}
+  <span style="margin-left:auto;display:flex;gap:6px"><button class="chip" data-ss="saves" aria-pressed="${spotSort==="saves"}">全部</button><button class="chip" data-ss="verified" aria-pressed="${spotSort==="verified"}">只看已核對</button></span></div>
+  ${rankList(list)}</div>`;
+}
+function guides(){
+  return `<div class="wrap" style="padding-bottom:48px"><div class="page-head"><p class="eyebrow">Travel guides</p><h1>旅遊情報 <span class="sample">範例文章</span></h1><p>季節玩法、入境須知、交通與省錢攻略。</p></div>
+  <div class="glist" style="max-width:760px">${GUIDES.map(guideItem).join("")}</div></div>`;
+}
+function guide(id){
+  const g=GUIDES.find(x=>x.id===id);if(!g)return notFound();
+  const rel=TRIPS.filter(t=>g.dests.some(d=>t.dests.includes(d))).concat(TRIPS.filter(t=>!g.region||t.region===g.region)).filter((t,i,a)=>a.indexOf(t)===i).slice(0,3);
+  return `<div class="wrap"><p class="crumb"><a href="#home">首頁</a> ／ <a href="#guides">旅遊情報</a> ／ ${g.cat}</p>
+  <article class="article"><p class="eyebrow">${g.cat}・${g.date.replaceAll("-","/")}</p><h1 style="font-size:clamp(1.7rem,4vw,2.3rem)">${esc(g.title)}</h1><p class="intro">${esc(g.sum)}</p>
+  ${g.dests.length&&DEST[g.dests[0]]?aiEntry(L(DEST[g.dests[0]].name),DEST[g.dests[0]].interests):aiEntry("",[])}
+  ${g.pts.map(([h,p])=>`<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join("")}
+  ${(()=>{const l=DB.attractions.filter(a=>g.dests.includes(a.destination)).slice(0,6);return l.length?`<h2>文中提到的地區，這些景點值得排進去</h2><div class="agrid">${l.map(a=>attrCard(a.id)).join("")}</div><p><a href="#dest-${g.dests[0]}" style="color:var(--accent)">看完整${esc(L(DEST[g.dests[0]].name))}攻略 →</a></p>`:""})()}
+  <p style="color:var(--muted);font-size:.85rem;margin-top:28px">規定與價格可能變動，出發前請查詢官方最新資訊。</p></article>
+  <section class="block" style="padding-top:0"><div class="sec-head"><h2>相關行程</h2></div><div class="grid">${rel.map(card).join("")}</div></section></div>`;
+}
+
+function budgetPanel(t){
+  return `<div class="panel" id="budget" data-trip="${t.id}"><h3>預算試算</h3>
+   <div class="row2"><div><label for="b-ppl">人數</label><input id="b-ppl" type="number" min="1" max="12" value="2"></div>
+   <div><label for="b-days">天數</label><input id="b-days" type="number" min="1" max="30" value="${t.days}"></div></div>
+   <div class="row2"><div><label for="b-lv">住宿等級</label><select id="b-lv"><option value=".7">經濟</option><option value="1" selected>標準</option><option value="1.6">舒適</option></select></div>
+   <div><label for="b-cur">顯示幣別</label><select id="b-cur">${Object.keys(RATES).map(c=>`<option value="${c}" ${c==="TWD"?"selected":""}>${CUR_NAME[c]||c} ${c}</option>`).join("")}</select></div></div>
+   <table class="bk" id="b-out"></table>
+   <p style="font-size:.78rem;color:var(--muted);margin:8px 0 0">不含機票。住宿以兩人一房計，匯率為參考值。</p></div>`;
+}
+function calcBudget(){
+  const el=$("#budget");if(!el)return;
+  const t=TRIPS.find(x=>x.id===el.dataset.trip);
+  const ppl=Math.max(1,+$("#b-ppl").value||1),days=Math.max(1,+$("#b-days").value||1),lv=+$("#b-lv").value,cur=$("#b-cur").value;
+  const exc=((t.bExcl.min||0)+(t.bExcl.max||t.bExcl.min||0))/2||t.budget*.6,pd=exc/t.days;
+  const pn=t.lodging&&t.lodging.per_person_per_night?((t.lodging.per_person_per_night.min||0)+(t.lodging.per_person_per_night.max||0))/2:((t.bIncl.max||t.budget)-exc)/Math.max(1,t.days-1);
+  const rooms=Math.ceil(ppl/2),nights=Math.max(1,days-1);
+  const rows=[["住宿",pn*2*lv*rooms*nights],["餐飲",pd*.45*ppl*days],["當地交通",pd*.25*ppl*days],["門票與體驗",pd*.3*ppl*days]];
+  const tot=rows.reduce((a,r)=>a+r[1],0),noLod=tot-rows[0][1];
+  const f=v=>{const x=v*(RATES[cur]||1);return (cur==="USD"||cur==="EUR"||cur==="CHF"?x.toFixed(0):Math.round(x/10)*10).toLocaleString("en-US")};
+  $("#b-out").innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${f(v)}</td></tr>`).join("")+`<tr class="tot"><td>總計・含住宿（${CUR_NAME[cur]||cur}）</td><td>${f(tot)}</td></tr><tr><td>不含住宿</td><td>${f(noLod)}</td></tr><tr><td>每人・含住宿</td><td>${f(tot/ppl)}</td></tr><tr><td>每人・不含住宿</td><td>${f(noLod/ppl)}</td></tr>`;
+}
+function packPanel(t){
+  const items=[...BASE_PACK,...(PACK_EXTRA[t.id]||[])];
+  const done=sget("mx-pack-"+t.id,[]);
+  const n=items.filter(x=>done.includes(x)).length;
+  return `<div class="panel" id="pack" data-trip="${t.id}"><h3>行前清單 <span class="mono" style="font-size:.85rem;color:var(--muted)">${n}/${items.length}</span></h3>
+   <div class="prog"><i style="width:${n/items.length*100}%"></i></div>
+   <ul class="check">${items.map((x,i)=>`<li><label><input type="checkbox" id="pk-${i}" data-pack="${esc(x)}" ${done.includes(x)?"checked":""}><span>${esc(x)}</span></label></li>`).join("")}</ul>
+   <p style="font-size:.78rem;color:var(--muted);margin:8px 0 0">勾選狀態會記在這台裝置的瀏覽器。</p></div>`;
+}
+function tripText(t){return `${t.title}（${t.days} 天）\n${t.country}・${t.city}\n\n`+t.plan.map(([h,it],i)=>`Day ${i+1} ${h}\n`+it.map(x=>"・"+x).join("\n")).join("\n\n")+`\n\n最佳季節：${t.season}\n當地交通：${t.transport}`}
+
+function savedPage(){
+  const ids=saved();const list=TRIPS.filter(t=>ids.includes(t.id));
+  return `<div class="wrap" style="padding-bottom:48px"><div class="page-head"><p class="eyebrow">My trips</p><h1>我的旅行</h1><p>加入的景點、收藏與 AI 行程會記在這台裝置的瀏覽器。正式版加入會員後，可在手機和電腦間同步。</p></div>
+  ${(()=>{const ai=sget("mx-ai",[]);return ai.length?`<h2 style="font-size:1.3rem;margin:8px 0 12px">AI 為我排的行程</h2><div class="glist" style="margin-bottom:28px">${ai.map((x,i)=>`<a class="gitem" href="#ai-planner" data-open-ai="${i}"><span class="k">${new Date(x.at).toLocaleDateString(LANG==="en"?"en-US":"zh-TW")}・${esc(x.p.dest)}・${x.it.days.length} 天</span><strong>${esc(x.it.title||x.p.dest)}</strong><p>${esc(x.it.summary||"")}</p></a>`).join("")}</div>`:""})()}
+  <h2 style="font-size:1.3rem;margin:8px 0 12px">我自己排的行程</h2>${myTripsSection()}
+  <h2 style="font-size:1.3rem;margin:8px 0 12px">想去的景點清單</h2>${myListSection()}
+  ${favA().filter(id=>ATTR[id]).length?`<h2 style="font-size:1.3rem;margin:24px 0 12px">收藏的景點</h2><div class="agrid">${favA().filter(id=>ATTR[id]).map(attrCard).join("")}</div>`:""}
+  <h2 style="font-size:1.3rem;margin:24px 0 12px">收藏的推薦行程</h2>
+  ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty">還沒有收藏。到任一行程頁按「收藏行程」，或在 AI 客製行程頁按「收藏這份行程」，就會出現在這裡。<br><a class="btn" href="#regions" style="margin-top:14px">去找行程</a></div>`}</div>`;
+}
+
+function toolsPage(){
+  const opts=TRIPS.map(t=>`<option value="${t.id}">${t.city.split("、")[0]}（${t.country}）</option>`).join("");
+  return `<div class="wrap"><div class="page-head"><p class="eyebrow">Travel tools</p><h1>旅行工具</h1><p>出發前與旅途中常用的小工具。</p></div>
+  <div class="tools">
+    <div class="panel"><h3>匯率換算</h3>
+      <div class="row2"><div><label for="x-amt">金額</label><input id="x-amt" type="number" value="10000"></div>
+      <div><label for="x-from">從</label><select id="x-from">${Object.keys(RATES).map(c=>`<option value="${c}" ${c==="JPY"?"selected":""}>${CUR_NAME[c]} ${c}</option>`).join("")}</select></div></div>
+      <div><label for="x-to">換成</label><select id="x-to">${Object.keys(RATES).map(c=>`<option value="${c}" ${c==="TWD"?"selected":""}>${CUR_NAME[c]} ${c}</option>`).join("")}</select></div>
+      <p class="big" id="x-out" style="margin:12px 0 4px"></p><p style="font-size:.78rem;color:var(--muted);margin:0">參考匯率，非即時報價。正式版會串接即時匯率。</p></div>
+    <div class="panel"><h3>當地時間</h3>
+      <label for="z-city">目的地</label><select id="z-city">${opts}</select>
+      <p class="big" id="z-out" style="margin:12px 0 4px"></p><p id="z-diff" style="font-size:.85rem;color:var(--muted);margin:0"></p></div>
+    <div class="panel"><h3>緊急電話</h3>
+      <table class="sos"><tr><th>國家</th><th>電話</th></tr>${Object.entries(SOS).map(([k,v])=>`<tr><td>${k}</td><td class="n">${v}</td></tr>`).join("")}</table>
+      <p style="font-size:.78rem;color:var(--muted);margin:8px 0 0">出發前請再向外交部或當地官方確認，並記下駐外館處電話。</p></div>
+  </div></div>`;
+}
+function calcTools(){
+  if($("#x-out")){const a=+$("#x-amt").value||0,f=$("#x-from").value,to=$("#x-to").value;$("#x-out").textContent=(a/RATES[f]*RATES[to]).toLocaleString("en-US",{maximumFractionDigits:2})+" "+to}
+  if($("#z-out")){const z=ZONE[$("#z-city").value];const now=new Date();
+    $("#z-out").textContent=now.toLocaleTimeString(LANG==="en"?"en-US":"zh-TW",{timeZone:z,hour:"2-digit",minute:"2-digit",hour12:false})+"・"+now.toLocaleDateString(LANG==="en"?"en-US":"zh-TW",{timeZone:z,month:"numeric",day:"numeric",weekday:"short"});
+    const off=tz=>new Date(now.toLocaleString("en-US",{timeZone:tz})).getTime();
+    const mine=Intl.DateTimeFormat().resolvedOptions().timeZone;const d=Math.round((off(z)-off(mine))/18e5)/2;
+    $("#z-diff").textContent=d===0?"和你現在的時間相同":`比你這裡${d>0?"快":"慢"} ${Math.abs(d)} 小時`}
+}
+
+/* ---------- my own trips: editor with flights, stops and fare comparison ---------- */
+const AIRPORT={tokyo:"TYO",kamakura:"TYO",kyoto:"OSA",nara:"OSA",seoul:"SEL",bangkok:"BKK","chiang-mai":"CNX",paris:"PAR",lisbon:"LIS",sintra:"LIS",porto:"OPO",lucerne:"ZRH",interlaken:"ZRH",zermatt:"ZRH",reykjavik:"KEF","south-iceland":"KEF","new-york":"NYC",cusco:"CUZ","sacred-valley":"CUZ","machu-picchu":"CUZ",christchurch:"CHC",queenstown:"ZQN",wanaka:"ZQN",tekapo:"CHC",aoraki:"CHC",fiordland:"ZQN",marrakech:"RAK",merzouga:"FEZ",fes:"FEZ"};
+const myTrips=()=>sget("mx-trips",[]);const saveTrips=l=>sset("mx-trips",l);
+const getTrip=id=>myTrips().find(t=>t.id===id);
+function putTrip(t){const l=myTrips();const i=l.findIndex(x=>x.id===t.id);i<0?l.unshift(t):l[i]=t;saveTrips(l)}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const isoDay=d=>{const x=new Date(d);return isNaN(x)?"":x.toISOString().slice(0,10)};
+function addDays(iso,n){const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+n);return isoDay(d.getTime()-d.getTimezoneOffset()*6e4)}
+const toMin=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||"");return m?+m[1]*60+ +m[2]:null};
+const hhmm=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(Math.round(m)%60).padStart(2,"0")}`;
+function newTrip(o={}){const start=o.start||addDays(isoDay(Date.now()),30);const n=o.days||3;
+  return Object.assign({id:"t"+uid(),name:"我的行程",dest:"",destName:"",start,origin:"TPE",pax:1,hotel:"",
+    out:{no:"",dep:"",arr:""},back:{no:"",dep:"",arr:""},quotes:[],days:Array.from({length:n},()=>({start:"09:00",stops:[]}))},o,{days:o.daysArr||Array.from({length:n},()=>({start:"09:00",stops:[]}))})}
+function mkStop(aid,name,dur){const a=aid&&ATTR[aid];return {id:uid(),aid:a?aid:null,name:a?L(a.name):name,dur:dur||(a&&a.duration_min)||60,time:""}}
+function legMin(a,b){const A=a.aid&&ATTR[a.aid],B=b.aid&&ATTR[b.aid];if(!A||!B||!A.location||!B.location)return 20;const km=hav(A.location,B.location);return km<.15?5:km<=1.5?Math.round(km/4.5*60):Math.round(km/22*60+10)}
+function schedule(t,i){const d=t.days[i];let cur=toMin(d.start)??540;const notes=[];
+  if(i===0&&t.out.arr){const arr=new Date(t.out.arr);if(!isNaN(arr)&&isoDay(arr.getTime()-arr.getTimezoneOffset()*6e4)===t.start){const m=arr.getHours()*60+arr.getMinutes();notes.push(`${hhmm(m)} 抵達${t.out.no?"（"+t.out.no+"）":""}，入境與前往市區約 90 分鐘`);cur=Math.max(cur,m+90)}}
+  const rows=d.stops.map((s,j)=>{if(j>0)cur+=legMin(d.stops[j-1],s);const fixed=toMin(s.time);if(fixed!=null)cur=Math.max(cur,fixed);const st=cur;cur+=+s.dur||60;return {s,st,en:cur,leg:j>0?legMin(d.stops[j-1],s):0}});
+  let warn="";if(i===t.days.length-1&&t.back.dep){const dep=new Date(t.back.dep);if(!isNaN(dep)){const m=dep.getHours()*60+dep.getMinutes();const lim=m-180;notes.push(`${hhmm(lim)} 前出發去機場（${t.back.no||"回程班機"} ${hhmm(m)} 起飛，建議提早 3 小時）`);if(cur>lim)warn=`這天行程會排到 ${hhmm(cur)}，晚於去機場的時間，建議刪減或移到前一天。`}}
+  if(cur>23*60)warn=warn||`這天行程排到 ${hhmm(cur)}，有點太滿了。`;
+  return {rows,end:cur,notes,warn}}
+function fareLinks(t){const to=AIRPORT[t.dest]||"";const o=(t.origin||"TPE").toUpperCase();const d1=t.start,d2=addDays(t.start,t.days.length-1);const yy=s=>s.slice(2).replaceAll("-","");const p=Math.max(1,+t.pax||1);
+  if(!to)return `<p class="note">先選目的地，才能帶入機場代碼比價。</p>`;
+  return `<div class="gsrow"><span>${o} ⇄ ${to}・${d1.slice(5).replace("-","/")}–${d2.slice(5).replace("-","/")}・${p} 人：</span>
+  <a href="https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${o} to ${to} on ${d1} through ${d2} ${p} adults`)}" target="_blank" rel="noopener">Google 航班</a>
+  <a href="https://www.skyscanner.com.tw/transport/flights/${o.toLowerCase()}/${to.toLowerCase()}/${yy(d1)}/${yy(d2)}/?adultsv2=${p}" target="_blank" rel="noopener">Skyscanner</a>
+  <a href="https://www.kayak.com/flights/${o}-${to}/${d1}/${d2}/${p}adults" target="_blank" rel="noopener">KAYAK</a>
+  <a href="${gsURL(`${o} ${to} 機票 ${d1} ${d2} 便宜`)}" target="_blank" rel="noopener">Google 搜尋機票</a></div>`}
+function myTripsSection(){const l=myTrips();return `<div class="acts" style="margin-bottom:12px"><button class="btn" type="button" data-new-trip>＋ 自己排一個新行程</button></div>
+  ${l.length?`<div class="glist" style="margin-bottom:28px">${l.map(t=>`<a class="gitem" href="#edit-${t.id}"><span class="k">${t.start.replaceAll("-","/")} 出發・${t.days.length} 天・${t.days.reduce((a,d)=>a+d.stops.length,0)} 個行程點${t.out.no?"・去程 "+esc(t.out.no):""}</span><strong>${esc(t.name)}</strong><p>${esc(t.destName||"未選目的地")}</p></a>`).join("")}</div>`:`<p class="note" style="margin-bottom:24px">還沒有自己排的行程。可以從零開始，也可以在推薦行程或 AI 行程按「複製到我的行程自己改」。</p>`}`}
+function editorPage(id){const t=getTrip(id);if(!t)return notFound();const dests=DB.destinations.slice().sort((a,b)=>L(a.name).localeCompare(L(b.name),"zh-Hant"));
+  const pool=DB.attractions.filter(a=>!t.dest||a.destination===t.dest);const myl=planA().filter(x=>ATTR[x]&&(!t.dest||ATTR[x].destination===t.dest));
+  const wd=iso=>new Date(iso+"T00:00:00").toLocaleDateString(LANG==="en"?"en-US":"zh-TW",{month:"numeric",day:"numeric",weekday:"short"});
+  const quotes=(t.quotes||[]).slice().sort((a,b)=>(+a.price||1e12)-(+b.price||1e12));
+  return `<div class="wrap" style="padding-bottom:48px" id="editor" data-trip="${t.id}"><p class="crumb"><a href="#saved">我的旅行</a> ／ 編輯行程</p>
+  <div class="page-head" style="padding-top:12px"><h1><input class="titlein" data-f="name" value="${esc(t.name)}" aria-label="行程名稱"></h1><p>自己加景點、調整順序，時間會依停留與移動自動推算。資料存在這台裝置的瀏覽器。</p></div>
+  <div class="ed-grid">
+   <div class="ed-main">
+    <div class="panel"><h3>基本設定</h3><div class="row3">
+     <label>目的地<select data-f="dest"><option value="">其他／自訂</option>${dests.map(d=>`<option value="${d.id}" ${d.id===t.dest?"selected":""}>${esc(L(d.name))}（${esc(L(CTRY[d.country].name))}）</option>`).join("")}</select></label>
+     <label>出發日期<input type="date" data-f="start" value="${t.start}"></label>
+     <label>天數<input type="number" min="1" max="30" data-f="ndays" value="${t.days.length}"></label>
+     <label>人數<input type="number" min="1" max="9" data-f="pax" value="${t.pax||1}"></label>
+     <label class="wide">住宿<input data-f="hotel" value="${esc(t.hotel||"")}" placeholder="飯店名稱或區域"></label></div></div>
+    ${t.days.map((d,i)=>{const sc=schedule(t,i);const date=addDays(t.start,i);const stops=d.stops.map(s=>s.aid&&ATTR[s.aid]).filter(Boolean);
+     return `<section class="eday"><div class="edhead"><div><span class="no">DAY ${String(i+1).padStart(2,"0")}</span><h3>${wd(date)}</h3></div>
+      <label class="st">出門時間<input type="time" data-day="${i}" data-df="start" value="${d.start}"></label></div>
+      ${sc.notes.filter(n=>n.includes("抵達")).map(n=>`<div class="flightnote">✈ ${esc(n)}</div>`).join("")}
+      <ol class="stops">${sc.rows.map(({s,st,en,leg},j)=>`${j>0?`<li class="leg">移動約 ${leg} 分</li>`:""}<li class="stop">
+        <span class="tm mono">${hhmm(st)}<small>–${hhmm(en)}</small></span>
+        <div class="sn">${s.aid&&APHOTO[s.aid]?`<img class="thumb-s" src="${APHOTO[s.aid].src}" alt="" loading="lazy" style="float:right;margin-left:8px">`:""}<strong>${esc(s.name)}</strong>${s.aid&&ATTR[s.aid]?`<small>${esc(priceText(ATTR[s.aid].price))}・${esc(openText(ATTR[s.aid].opening))}</small>`:"<small>自訂地點</small>"}
+         <div class="sctl"><label>指定時間<input type="time" data-day="${i}" data-stop="${s.id}" data-sf="time" value="${s.time||""}"></label><label>停留<select data-day="${i}" data-stop="${s.id}" data-sf="dur">${[15,30,45,60,90,120,150,180,240].map(m=>`<option value="${m}" ${+s.dur===m?"selected":""}>${m} 分</option>`).join("")}</select></label>
+         <label>移到<select data-day="${i}" data-stop="${s.id}" data-sf="day">${t.days.map((_,k)=>`<option value="${k}" ${k===i?"selected":""}>第 ${k+1} 天</option>`).join("")}</select></label></div></div>
+        <span class="ops"><button type="button" class="mini-btn" data-smv="${s.id}" data-day="${i}" data-dir="-1" aria-label="上移" ${j===0?"disabled":""}>↑</button><button type="button" class="mini-btn" data-smv="${s.id}" data-day="${i}" data-dir="1" aria-label="下移" ${j===d.stops.length-1?"disabled":""}>↓</button><button type="button" class="mini-btn" data-sdel="${s.id}" data-day="${i}" aria-label="刪除">✕</button></span></li>`).join("")||`<li class="note">這天還沒有行程，從下方加入景點。</li>`}</ol>
+      ${sc.notes.filter(n=>!n.includes("抵達")).map(n=>`<div class="flightnote">✈ ${esc(n)}</div>`).join("")}${sc.warn?`<div class="err">${esc(sc.warn)}</div>`:""}
+      <form class="addstop" data-add-day="${i}"><input name="q" list="dl-attr" placeholder="搜尋景點或輸入自訂地點" aria-label="加入地點" autocomplete="off"><button class="btn" type="submit">加入</button></form>
+      <div class="acts" style="margin-top:8px">${stops.length?gmBtn(dirURL(stops),"Google 地圖路線"):""}${myl.length?`<button type="button" class="mini-btn" data-addlist="${i}">＋ 從我的景點清單加入（${myl.length}）</button>`:""}</div></section>`}).join("")}
+    <datalist id="dl-attr">${pool.map(a=>`<option value="${esc(L(a.name))}">${esc(L((DEST[a.destination]||{}).name))}</option>`).join("")}</datalist>
+   </div>
+   <aside class="ed-side">
+    <div class="panel"><h3>班機</h3>
+     <p class="note" style="margin:0 0 8px">填了班機，第一天會從抵達後開始排，最後一天會提醒你何時出發去機場。</p>
+     ${[["out","去程"],["back","回程"]].map(([k,l])=>`<fieldset class="fl"><legend>${l}</legend><label>航班號<input data-fl="${k}" data-ff="no" value="${esc(t[k].no||"")}" placeholder="例如 BR132"></label>
+      <label>起飛<input type="datetime-local" data-fl="${k}" data-ff="dep" value="${t[k].dep||""}"></label><label>抵達<input type="datetime-local" data-fl="${k}" data-ff="arr" value="${t[k].arr||""}"></label>
+      ${t[k].no?`<a class="gsl1" href="${gsURL(t[k].no+" 航班 動態")}" target="_blank" rel="noopener">查 ${esc(t[k].no)} 航班動態</a>`:""}</fieldset>`).join("")}</div>
+    <div class="panel"><h3>機票比價</h3>
+     <label class="lb">出發機場代碼<input data-f="origin" value="${esc(t.origin||"TPE")}" maxlength="3" style="text-transform:uppercase" placeholder="TPE"></label>
+     ${fareLinks(t)}
+     <p class="note" style="margin:6px 0 10px">比價網站的即時價格無法直接抓進本頁。看到合適的票價可以記在下面，自動排出最便宜的選項。</p>
+     <form class="quote" id="quote-form"><input name="src" placeholder="來源，例如 Skyscanner" aria-label="來源"><input name="air" placeholder="航空公司／航班" aria-label="航空公司"><input name="price" type="number" min="0" placeholder="總價（TWD）" aria-label="總價"><button class="btn" type="submit">記下</button></form>
+     ${quotes.length?`<table class="bk qt">${quotes.map((q,k)=>`<tr class="${k===0?"best":""}"><td>${k===0?"最便宜 ":""}${esc(q.src)}${q.air?"・"+esc(q.air):""}</td><td>${(+q.price).toLocaleString("en-US")}</td><td><button type="button" class="mini-btn" data-qdel="${q.id}" aria-label="刪除">✕</button></td></tr>`).join("")}</table>`:""}</div>
+    <div class="panel"><h3>行程工具</h3><div class="acts" style="flex-direction:column">
+     <button type="button" class="btn ghost" data-trip-copy>複製行程文字</button>
+     <button type="button" class="btn ghost" data-trip-ai>交給 AI 補完空檔</button>
+     ${t.dest?`<a class="btn ghost" href="#dest-${t.dest}">看${esc(t.destName)}攻略、加更多景點</a>`:""}
+     <button type="button" class="btn ghost" data-trip-del>刪除這個行程</button></div></div>
+   </aside></div></div>`}
+function tripPlainText(t){return [`${t.name}（${t.destName||""}）`,`出發：${t.start}・${t.days.length} 天${t.hotel?"・住宿："+t.hotel:""}`,t.out.no?`去程：${t.out.no} ${t.out.dep.replace("T"," ")} → ${t.out.arr.replace("T"," ")}`:"",t.back.no?`回程：${t.back.no} ${t.back.dep.replace("T"," ")} → ${t.back.arr.replace("T"," ")}`:"",""]
+  .concat(t.days.flatMap((d,i)=>{const sc=schedule(t,i);return [`【第 ${i+1} 天】${addDays(t.start,i)}`,...sc.notes.map(n=>"✈ "+n),...sc.rows.map(r=>`${hhmm(r.st)}  ${r.s.name}（${r.s.dur} 分）`),""]})).filter(x=>x!==null).join("\n")}
+function tripFromRecommended(rt){const t=newTrip({name:rt.title,dest:rt.dests[0]||"",destName:L((DEST[rt.dests[0]]||{}).name),daysArr:rt.dayPlans.map(d=>{const seen=new Set();const stops=[];d.items.forEach(x=>{const ids=(x.attraction_ids||[]).filter(id=>ATTR[id]&&!seen.has(id));if(ids.length)ids.forEach(id=>{seen.add(id);stops.push(mkStop(id))});else if(!(x.attraction_ids||[]).length)stops.push(mkStop(null,L(x.text),45))});return {start:"09:00",stops}})});return t}
+function tripFromAI(){const {it,p}=aiCur;const ds=matchDests(p.dest);return newTrip({name:it.title||p.dest,dest:ds[0]?ds[0].id:"",destName:ds[0]?L(ds[0].name):p.dest,daysArr:it.days.map(d=>({start:d.items[0]&&/^\d{1,2}:\d{2}/.test(d.items[0].time)?d.items[0].time.padStart(5,"0"):"09:00",stops:d.items.map(x=>{const s=mkStop(x.aid||null,x.name,(parseFloat(x.duration)||1)*(/分/.test(x.duration)?1:60));return s})}))})}
+function editorChange(e){const ed=$("#editor");if(!ed)return false;const t=getTrip(ed.dataset.trip);const f=e.target.dataset;
+  if(f.f){const v=e.target.value;if(f.f==="ndays"){const n=Math.min(30,Math.max(1,+v||1));while(t.days.length<n)t.days.push({start:"09:00",stops:[]});if(t.days.length>n){const extra=t.days.splice(n).flatMap(d=>d.stops);t.days[n-1].stops.push(...extra)}}
+    else if(f.f==="dest"){t.dest=v;t.destName=v?L(DEST[v].name):"";if(t.name==="我的行程"&&v)t.name=`${t.destName} ${t.days.length} 天`}else if(f.f==="origin")t.origin=v.toUpperCase();else t[f.f]=v}
+  else if(f.df){t.days[+f.day][f.df]=e.target.value}
+  else if(f.sf){const d=t.days[+f.day];const s=d.stops.find(x=>x.id===f.stop);if(f.sf==="day"){d.stops=d.stops.filter(x=>x!==s);t.days[+e.target.value].stops.push(s)}else s[f.sf]=f.sf==="dur"?+e.target.value:e.target.value}
+  else if(f.fl){t[f.fl][f.ff]=e.target.value;if(f.fl==="out"&&f.ff==="dep"&&e.target.value){t.start=e.target.value.slice(0,10)}}
+  else return false;putTrip(t);const y=scrollY;clearTimeout(edT);edT=setTimeout(()=>{route();scrollTo(0,y)},0);return true}
+let edT;
+function editorClick(e){const ed=$("#editor");const nt=e.target.closest("[data-new-trip]");if(nt){const t=newTrip();putTrip(t);location.hash="edit-"+t.id;return true}
+  const cr=e.target.closest("[data-copy-rec]");if(cr){const t=tripFromRecommended(TRIPS.find(x=>x.id===cr.dataset.copyRec));putTrip(t);location.hash="edit-"+t.id;return true}
+  const ca=e.target.closest("[data-copy-ai]");if(ca){const t=tripFromAI();putTrip(t);location.hash="edit-"+t.id;return true}
+  if(!ed)return false;const t=getTrip(ed.dataset.trip);const y=scrollY;const done=()=>{putTrip(t);route();scrollTo(0,y);return true};
+  const mv=e.target.closest("[data-smv]");if(mv){const d=t.days[+mv.dataset.day];const i=d.stops.findIndex(s=>s.id===mv.dataset.smv),j=i+(+mv.dataset.dir);if(j>=0&&j<d.stops.length)[d.stops[i],d.stops[j]]=[d.stops[j],d.stops[i]];return done()}
+  const dl=e.target.closest("[data-sdel]");if(dl){const d=t.days[+dl.dataset.day];d.stops=d.stops.filter(s=>s.id!==dl.dataset.sdel);return done()}
+  const al=e.target.closest("[data-addlist]");if(al){const have=new Set(t.days.flatMap(d=>d.stops.map(s=>s.aid)));planA().filter(x=>ATTR[x]&&(!t.dest||ATTR[x].destination===t.dest)&&!have.has(x)).forEach(x=>t.days[+al.dataset.addlist].stops.push(mkStop(x)));toast("已加入清單中的景點");return done()}
+  const qd=e.target.closest("[data-qdel]");if(qd){t.quotes=(t.quotes||[]).filter(q=>q.id!==qd.dataset.qdel);return done()}
+  if(e.target.closest("[data-trip-copy]")){const txt=tripPlainText(t);try{navigator.clipboard.writeText(txt).then(()=>toast("已複製行程文字"),()=>toast("無法複製，請改用電腦瀏覽器"))}catch(err){}return true}
+  if(e.target.closest("[data-trip-ai]")){baseTrip="";aiCur=null;Object.assign(pf,{dest:t.destName||pf.dest,days:Math.min(10,t.days.length),must:t.days.flatMap(d=>d.stops.map(s=>s.name)).join(JN())});location.hash="ai-planner";return true}
+  const del=e.target.closest("[data-trip-del]");if(del){if(del.dataset.sure){saveTrips(myTrips().filter(x=>x.id!==t.id));toast("已刪除行程");location.hash="saved"}else{del.dataset.sure="1";del.textContent="再按一次確認刪除";del.classList.add("danger")}return true}
+  return false}
+function editorSubmit(e){const ed=$("#editor");if(!ed)return false;const t=getTrip(ed.dataset.trip);const y=scrollY;
+  if(e.target.dataset.addDay!==undefined){const q=(new FormData(e.target).get("q")||"").trim();if(!q)return true;const a=DB.attractions.find(x=>L(x.name)===q&&(!t.dest||x.destination===t.dest))||DB.attractions.find(x=>L(x.name)===q||(x.aliases||[]).includes(q));
+    t.days[+e.target.dataset.addDay].stops.push(mkStop(a?a.id:null,q));putTrip(t);route();scrollTo(0,y);return true}
+  if(e.target.id==="quote-form"){const f=new FormData(e.target);if(!f.get("price"))return true;(t.quotes=t.quotes||[]).push({id:uid(),src:f.get("src")||"未註明",air:f.get("air")||"",price:+f.get("price")});putTrip(t);route();scrollTo(0,y);return true}
+  return false}
+
+const I18N={"天":"days","小":"S","從":"From","阿":"A","一般":"Normal","上移":"Move up","下移":"Move down","中文":"中文","中等":"Mid-range","主題":"Theme","交通":"Transport","人數":"Travellers","付款":"Payments","住宿":"Stay","作者":"Author","來源":"Source","保險":"Insurance","停留":"Stay","全部":"All","刪除":"Delete","加入":"Add","加油":"Fuel","去程":"Outbound","回程":"Return","國家":"Country","地區":"Region","城市":"City","天數":"Days","奢華":"Luxury","寬裕":"Comfortable","就醫":"Medical","悠閒":"Relaxed","抵達":"Arrive","授權":"License","換成":"To","日出":"Sunrise","早鳥":"Early bird","時區":"Time zone","晚起":"Late riser","景點":"Sights","朋友":"Friends","標準":"Standard","機票":"Flights","步調":"Pace","沙漠":"Desert","營業":"Hours","獨旅":"Solo","班機":"Flight","省錢":"Budget","票價":"Price","移到":"Move to","經濟":"Budget","網路":"Internet","緊湊":"Packed","總價":"Total","美食":"Food","聖谷":"Sacred Valley","自駕":"Road trip","舒適":"Comfort","記下":"Save","起飛":"Depart","路況":"Road conditions","適中":"Moderate","金額":"Amount","電話":"Phone","預算":"Budget","餐飲":"Food","首頁":"Home","體驗":"Experience","不確定":"Not sure","不需要":"Not needed","交通卡":"Transit card","休館日":"Closed","優惠券":"Coupons","半價卡":"Half Fare Card","同行者":"Travelling with","含住宿":"With lodging","咖啡廳":"Cafés","回首頁":"Back home","少女峰":"Jungfrau","已收藏":"Saved","帶小孩":"With kids","帶長輩":"With parents","怎麼去":"Getting there","慢步調":"Slow pace","找行程":"Trips","漫行圖":"Manxing Map","的路線":" route","目的地":"Destination","第一天":"Day 1","航班號":"Flight no.","走得通":"workable","需預約":"Booking needed","露營車":"Campervan","♡ 收藏":"♡ Save","不含住宿":"Without lodging","不限主題":"Any theme","交通票券":"Transport passes","京都冬季":"Kyoto in winter","住哪一區":"Where to stay","住宿等級":"Lodging level","個行程點":"stops","先低後高":"Start low, go high","免稅購物":"Tax-free shopping","全部地區":"All regions","全部行程":"All trips","出發日期":"Start date","出發月份":"Travel month","出門時間":"Start time","加入地點":"Add place","匯率換算":"Currency converter","去找行程":"Browse trips","回庫斯科":"Back to Cusco","城市攻略":"City guides","基本設定":"Basics","少女峰段":"Jungfrau section","常備藥品":"Basic medicines","常見問題":"FAQ","建議停留":"Suggested time","想去哪裡":"Where to","想避開的":"Things to avoid","我的旅行":"My travel","我的行程":"My trip","指定時間":"Fixed time","推薦路線":"Suggested routes","收藏行程":"Save trip","旅行工具":"Travel tools","旅遊保險":"Travel insurance","旅遊情報":"Travel tips","景點介紹":"About this place","最佳季節":"Best season","最多天數":"Max days","最多收藏":"Most saved","最近車站":"Nearest station","最高評分":"Top rated","機票比價":"Compare flights","清邁涼季":"Chiang Mai cool season","照片來源":"Photo credits","營業時間":"Opening hours","生成行程":"Plan it","當地交通":"Getting around","當地時間":"Local time","當地體驗":"Local experiences","相關行程":"Related trips","範例內容":"Sample content","範例數據":"Sample data","範例文章":"Sample article","緊急電話":"Emergency numbers","自訂地點":"Custom place","航空公司":"Airline","行前提醒":"Before you go","行前清單":"Packing list","行動電源":"Power bank","行程名稱":"Trip name","行程工具":"Trip tools","行程文字":"Trip text","調整行程":"Update plan","調整要求":"What to change","逐日路線":"Day by day","附近景點":"Nearby","附近美食":"Food nearby","需要預約":"Booking","預算試算":"Budget calculator","顯示幣別":"Show in","飲食限制":"Dietary needs","首爾滑雪":"Skiing near Seoul","{0} 分":"{0} min","{0} 天":"{0} days","{0} 月":"Month {0}","{0}攻略":"{0} guide","{0}步調":"{0} pace","{0}行程":"{0} trips","{0}／人":"{0} / person","依地區瀏覽":"Browse by region","先算總車資":"Add up fares first","其他／自訂":"Other / custom","切換成中文":"Switch to Chinese","導覽、課程":"Tours, classes","情侶／夫妻":"Couple","想去哪一區":"Region","換一個安排":"Try another plan","旅平險保單":"Travel insurance policy","最在意什麼":"What matters most","未選目的地":"No destination yet","為何推薦：":"Why: ","熱門景點榜":"Top sights","熱門目的地":"Popular destinations","看城市攻略":"City guide","看更多 →":"More →","約 {0}":"about {0}","萬用轉接頭":"Universal adapter","行前小提醒":"Tips before you go","規劃怎麼去":"Get directions","評價與菜單":"Reviews & menu","購物、餐廳":"Shopping, dining","門票與預約":"Tickets & booking","門票與體驗":"Tickets & experiences","需要訂位嗎":"Need a booking?","{0} 分鐘":"{0} min","{0} 地圖":"{0} Maps","{0} 拍照":"{0} photo spots","{0} 搜尋":"{0} Search","{0} 相符":"{0} match","{0} 航班":"{0} flights","上網 {0}":"Mobile data {0}","交通：{0}":"Getting around: {0}","例如 {0}":"e.g. {0}","先試試看 →":"Try it →","全部城市 →":"All cities →","出發機場代碼":"Departure airport code","刪除這個行程":"Delete this trip","各國網路方案":"Data plans by country","填寫旅行偏好":"Tell us your style","完整榜單 →":"Full list →","建議事先預約":"Book ahead","排出我的行程":"Plan my trip","搜尋：{0}":"Search: {0}","收藏這份行程":"Save this plan","日圓 {0}":"Japanese yen {0}","早上幾點出門":"Morning start","最新營業時間":"Latest hours","本季推薦行程":"Trips for this season","歐元 {0}":"Euro {0}","每人・含住宿":"Per person, with lodging","泰銖 {0}":"Thai baht {0}","港幣 {0}":"Hong Kong dollar {0}","漫行圖 首頁":"Manxing Map home","火車、通行證":"Trains, passes","緊急 {0}":"Emergency {0}","線上入境申報":"Online arrival card","美元 {0}":"US dollar {0}","行前一次備齊":"Get set before you go","複製行程文字":"Copy as text","韓元 {0}":"Korean won {0}","／ 編輯行程":"/ Edit trip","{0} 人收藏":"{0} saves","{0} 個景點":"{0} sights","{0} 月推薦":"Picks for month {0}","依行程區域推薦":"Based on your trip","合作服務洽談中":"Partners coming soon","已加入我的旅行":"Added to My travel","已存到我的收藏":"Saved","想去的景點清單":"Places I want to go","我自己排的行程":"Trips I planned","找不到這個頁面":"Page not found","收藏的推薦行程":"Saved trips","改編自推薦行程":"Based on a suggested trip","新台幣 {0}":"New Taiwan dollar {0}","旅平險、不便險":"Travel & delay cover","每人・不含住宿":"Per person, without lodging","看看別人怎麼玩":"How others travelled","第 {0} 天":"Day {0}","總價（{0}）":"Total ({0})","自由行行程推薦":"Independent travel itineraries","興趣（可複選）":"Interests (pick any)","航空公司／航班":"Airline / flight","還沒產生行程。":"No plan yet.","飯店名稱或區域":"Hotel name or area","{0} 地圖路線":"{0} Maps route","{0} 客製行程":"{0} custom trip","{0} 搜尋機票":"{0} flight search","{0}・城市攻略":"{0} · City guide","{0}的其他行程":"More trips in {0}","{0}的城市攻略":"City guides in {0}","依資料庫為你排出":"Planned from our database","再按一次確認刪除":"Tap again to delete","冰島克朗 {0}":"Icelandic króna {0}","冰島自駕新手必看":"Iceland road trip basics","機票與住宿確認信":"Flight & hotel confirmations","瑞士法郎 {0}":"Swiss franc {0}","由 {0} 產生":"Made with {0}","秘魯索爾 {0}":"Peruvian sol {0}","紐西蘭元 {0}":"NZ dollar {0}","路線地圖與時間軸":"Route map & timeline","＋ 加入我的行程":"+ Add to my trip","{0} 客製化行程":"{0} trip planner","{0} 月適合去哪":"Where to go in month {0}","{0}・{1} 天":"{0} · {1} days","一定要去或想做的事":"Must-sees or must-dos","來源，例如 {0}":"Source, e.g. {0}","停留約 {0} 分":"Stay about {0} min","出發前，先拿到一條":"Before you go, get a ","當日景點位置示意圖":"Map of the day's stops","移動約 {0} 分":"About {0} min to next stop","簽證或電子入境文件":"Visa or e-entry documents","{0} 為我排的行程":"Plans {0} made for me","信用卡＋少量當地現金":"Card + some local cash","在 {0} 地圖查看":"View in {0} Maps","在 {0} 地圖開啟":"Open in {0} Maps","建議先預約：{0}。":"Book ahead: {0}.","摩洛哥迪拉姆 {0}":"Moroccan dirham {0}","照片：{0}・{1}":"Photo: {0} · {1}","用 {0} 生成行程":"Plan with {0}","看完整{0}攻略 →":"Full {0} guide →","緊急 {0}／{1}":"Emergency {0} / {1}","複製到我的行程自己改":"Copy to My trips and edit","逐日調整、儲存與分享":"Tweak, save and share","＋ 自己排一個新行程":"+ Plan a new trip","{0} 天 {1} 夜":"{0} days, {1} nights","{0}・{1} 人收藏":"{0} · {1} saves","{0}什麼時候去最好？":"When is the best time to visit {0}?","交給 {0} 補完空檔":"Let {0} fill the gaps","交通：{0}; {1}":"Getting around: {0}; {1}","依各地最佳旅遊季節挑選":"Picked by each place's best season","包含這個景點的推薦行程":"Trips that include this place","含住宿 約 {0}／人":"With lodging ~{0} / person","搜尋景點或輸入自訂地點":"Search sights or type your own","日本入境前要準備什麼？":"What to prepare before entering Japan","會帶入這條行程當作起點":"Uses this trip as the starting point","盡量少走路、多安排休息":"Less walking, more breaks","看全部 {0} 條 →":"All {0} trips →","{0}・步行 {1} 分":"{0} · {1} min walk","{0}住一晚大約多少錢？":"How much is a night in {0}?","{0}的景點需要預約嗎？":"Do sights in {0} need booking?","位置示意，非實際比例路線":"Schematic, not to scale","例如：京都、里斯本、清邁":"e.g. Kyoto, Lisbon, Chiang Mai","全部 {0} 個城市 →":"All {0} cities →","去庫斯科如何避免高山症？":"Avoiding altitude sickness in Cusco","單人門票合計（餐費另計）":"Tickets per person (meals extra)","在 {0} 地圖看{1}":"See {1} in {0} Maps","天數（最多 {0} 天）":"Days (up to {0})","瑞士通行證怎麼選才划算？":"Which Swiss rail pass is worth it?","用 {0} 改成我的版本":"Make it mine with {0}","看{0}攻略、加更多景點":"See the {0} guide and add more","請用 {0} 地圖查路線":"Check the route in {0} Maps","{0} 比對並改寫推薦行程":"{0} adapts a suggested trip","{0}・{1}・{2} 天":"{0} · {1} · {2} days","{0}・步行約 {1} 分":"{0} · about {1} min walk","{0}與附近景點的相對位置":"{0} and nearby sights","以這個景點排 {0} 行程":"Plan a {0} trip around this","用 {0} 搜尋最新資訊：":"Latest info on {0}:","用 {0} 生成{1}行程":"Plan a {1} trip with {0}","一個人去摩洛哥，沙漠團怎麼挑":"Solo in Morocco: choosing a desert tour","例如：想看紅葉、想穿和服拍照":"e.g. autumn leaves, kimono photos","例如：素食、不吃牛、海鮮過敏":"e.g. vegetarian, no beef, shellfish allergy","出發前與旅途中常用的小工具。":"Handy tools for before and during your trip.","多國旅行可選區域型 {0}。":"For several countries, pick a regional {0}.","最適合的月份是 {0} 月。":"Best months: {0}.","照片：{0}\n{1}・{2}":"Photo: {0} {1} · {2}","{0} 個城市・{1} 條行程":"{0} cities · {1} trips","{0} 天・{1}步調・{2}":"{0} days · {1} pace · {2}","上網方式（{0}／網卡／漫遊）":"Mobile data ({0} / SIM / roaming)","午間套餐常比晚餐便宜三到五成。":"Set lunches are often 30–50% cheaper than dinner.","在{0}遇到緊急狀況要打幾號？":"Emergency numbers in {0}?","照片：{0}\n\n{1}・{2}":"Photo: {0} {1} · {2}","自由行省錢的 {0} 個小習慣":"{0} habits that save money on the road","護照（效期 {0} 個月以上）":"Passport (valid {0}+ months)","交通：{0}; {1}; {2}":"Getting around: {0}; {1}; {2}","例如：排隊很久的店、人擠人的景點":"e.g. long queues, crowded spots","勾選狀態會記在這台裝置的瀏覽器。":"Ticks are saved in this browser.","想調整什麼？用一句話告訴 {0}":"What should change? Tell {0} in one line","照片：{0} | {1}・{2}":"Photo: {0} | {1} · {2}","這天還沒有行程，從下方加入景點。":"Nothing planned yet. Add places below.","先選目的地，才能帶入機場代碼比價。":"Pick a destination first to fill in the airport.","文中提到的地區，這些景點值得排進去":"Sights mentioned in this article","用 {0} 依我的興趣改寫這條路線":"Rewrite this route for my interests with {0}","設定價格提醒，避開週五、週日出發。":"Set price alerts and avoid Friday and Sunday departures.","這天行程排到 {0}，有點太滿了。":"This day runs until {0}. That is a lot.","{0}、半價卡、點對點票的比較方式。":"How {0}, the Half Fare Card and point-to-point tickets compare.","季節玩法、入境須知、交通與省錢攻略。":"Seasonal ideas, entry rules, transport and money-saving tips.","例如：第二天想多一點購物、晚餐想吃燒肉":"e.g. more shopping on day 2, BBQ for dinner","先算過再買通行證，不一定比單程票便宜。":"Do the maths first. A pass is not always cheaper than single tickets.","在 {0} 地圖開啟第 {1} 天路線":"Open day {1} route in {0} Maps","強風會吹壞車門，建議加買砂石與強風險。":"Strong wind can damage car doors. Consider gravel and wind cover.","本站照片來自 {0}，依各自授權使用。":"Photos on this site come from {0} and are used under their licenses.","每天出發前查官方路況網站與氣象局風速。":"Check official road and wind reports every morning.","用 {0} 排（需在 {1} 裡開啟）":"Plan with {0} (open in {1})","這個城市資料庫裡的景點都已經排進行程了":"Every sight we have for this city is already in your plan","{0} ⇄ {1}・{2}・{3} 人：":"{0} ⇄ {1} · {2} · {3} travellers:","{0} 根據你的問卷做了 {1} 個假設":"{0} made {1} assumptions from your answers","帶爸媽的京都 {0} 日，每天只排兩個點":"{0} days in Kyoto with my parents, two stops a day","本頁景點多數不需預約，熱門時段建議早到。":"Most sights here need no booking. Go early at busy times.","機票、住宿、交通、餐飲各有可以省的地方。":"Ways to save on flights, stays, transport and food.","{0} 出發・{1} 天・{2} 個行程點":"Starts {0} · {1} days · {2} stops","{0} 月到 {1} 月，亞洲哪裡最好玩？":"Best places in Asia from month {0} to {1}","{0}景點怎麼排？{1} 個必去景點一次看":"Planning {0}: {1} must-see sights","不含機票。住宿以兩人一房計，匯率為參考值。":"Flights not included. Lodging assumes two per room; rates are indicative.","依主題與天數篩選，找到適合這次假期的路線。":"Filter by theme and length to find the right route.","南島 {0} 天露營車環島，星空比預期還多":"{0} days around the South Island by campervan","通行證只涵蓋部分路段，上山另外購買折扣票。":"Passes cover only part of the way up; buy a discounted mountain ticket.","首爾 {0} 天吃 {1} 家，附排隊時間":"{1} places to eat in {0} days in Seoul, with queue times","停留較久、山區纜車多的行程，半價卡常更划算。":"For longer stays with many mountain lifts, the Half Fare Card often wins.","參考匯率，非即時報價。正式版會串接即時匯率。":"Indicative rates, not live. The full version will use live rates.","營業時間與票價尚未逐一核對，出發前請再確認。":"Hours and prices are not all verified yet. Check before you go.","租車保險、路況查詢、加油方式和冬季駕駛提醒。":"Rental insurance, road reports, fuel and winter driving tips.","近郊雪場一日遊多有接駁巴士，裝備可現場租借。":"Day trips to nearby ski resorts often have shuttle buses and gear rental.","這天的 {0} 個景點：營業時間、票價、交通":"This day's {0} sights: hours, prices, transport","選交通方便的區域，可省下更多交通時間與車資。":"Stay somewhere central to save time and fares.","選擇以當地貨幣結帳，避免動態貨幣轉換手續費。":"Pay in local currency to avoid conversion fees.","規定與價格可能變動，出發前請查詢官方最新資訊。":"Rules and prices change. Check official sources before you go.","頭痛持續加劇、呼吸困難時，立即下降高度並就醫。":"If headaches worsen or breathing gets hard, descend and see a doctor.","先低後高的排法、第一天該做什麼、哪些症狀要就醫。":"Sleep low first, what to do on day one, and when to see a doctor.","放慢腳步、多喝水、避免喝酒，古柯茶可以緩解不適。":"Go slowly, drink water, skip alcohol. Coca tea helps.","依旅人收藏數與評分排序，每個景點附上一句實用提醒。":"Ranked by saves and ratings, each with a practical tip.","線上入境申報、免稅購物、交通卡設定，行前一次確認。":"Online arrival card, tax-free shopping and transit cards in one checklist.","告訴 {0} 天數和同行者，依你的興趣排出逐日路線。":"Tell {0} your days and who you travel with to get a day-by-day route.","抵達後先到海拔較低的聖谷住 {0} 晚，再回庫斯科。":"Spend {0} nights in the lower Sacred Valley first, then go to Cusco.","出發前請再向外交部或當地官方確認，並記下駐外館處電話。":"Confirm with official sources before you go and note your embassy's number.","{0} 可把 {1}、{2} 加入錢包，免排隊買實體卡。":"{0} can add {1} or {2} to your wallet, so no queue for a card.","多數無人加油站需信用卡加 {0} 碼，出發前向銀行確認。":"Most unmanned pumps need a card with a {0}-digit PIN. Check with your bank.","把行程中每段火車、遊船、登山纜車列出來，比較通行證價格。":"List every train, boat and lift on your route and compare with pass prices.","遊客比秋楓季少，住宿較便宜；下雪時金閣寺最熱門，要早到。":"Fewer visitors than autumn and cheaper stays. Kinkaku-ji in snow is popular, so go early.","資料庫目前還沒有「{0}」的景點資料。目前可以排的城市有：":"We don't have sights for “{0}” yet. Cities we can plan now: ","出發前在官方入境網站填好資料，取得 {0}，入境時掃描即可。":"Fill in the official arrival form online to get a {0}, then scan it on arrival.","清邁涼季、京都初雪寺院、首爾滑雪場，整理冬季三種玩法與注意事項。":"Chiang Mai's cool season, Kyoto temples in snow and skiing near Seoul: three winter ideas.","這天行程會排到 {0}，晚於去機場的時間，建議刪減或移到前一天。":"This day runs until {0}, past when you should leave for the airport. Trim it or move stops.","填了班機，第一天會從抵達後開始排，最後一天會提醒你何時出發去機場。":"With flights filled in, day 1 starts after you land and the last day tells you when to leave for the airport.","{0} 月最舒適，早晚約 {1}，帶件薄外套；週日步行街夜市人最多。":"Month {0} is most comfortable, around {1} morning and evening. Bring a light jacket. The Sunday walking street is busiest.","單店消費達門檻可免稅，結帳出示護照；規則常有調整，出發前查最新規定。":"Spend over the threshold in one shop and show your passport for tax-free. Rules change often.","景點資料更新於 {0}，尚未逐筆核對官網，出發前請再確認營業時間與票價。":"Sight data updated {0} and not yet checked against official sites. Confirm hours and prices before you go.","移動時間依直線距離估算，點上方按鈕可在 {0} 地圖查看實際交通方式與時間。":"Travel times are estimated from straight-line distance. Use the button above to see real routes in {0} Maps.","自己加景點、調整順序，時間會依停留與移動自動推算。資料存在這台裝置的瀏覽器。":"Add places and reorder them; times are worked out from stay and travel. Saved in this browser.","每座城市的景點都附上營業時間、票價、最近車站和地圖，可以直接收藏或加入你的行程。":"Every sight comes with hours, prices, nearest station and a map. Save it or add it to your trip.","漫行圖・示範網站。行程內容、預算與季節為參考範例，出發前請再次確認當地最新資訊。":"Manxing Map · demo site. Itineraries, budgets and seasons are examples; check local information before you go.","填好左邊的問卷後按「排出我的行程」。也可以先看看下面這幾條最接近你偏好的推薦行程。":"Fill in the form and press “Plan my trip”, or browse the closest suggested trips below.","還沒有加入景點。在城市攻略或行程頁的景點卡按「＋ 加入我的行程」，就會出現在這裡。":"No places yet. Press “+ Add to my trip” on any sight to see it here.","比價網站的即時價格無法直接抓進本頁。看到合適的票價可以記在下面，自動排出最便宜的選項。":"Live prices can't be pulled into this page. Note fares you find below and we'll sort the cheapest first.","「用 {0} 排」需要在 {1} 裡開啟這個頁面；「排出我的行程」不需要任何帳號，隨時可用。":"“Plan with {0}” needs this page opened in {1}. “Plan my trip” works for anyone, no account needed.","用一句話調整需要在 {0} 裡開啟這個頁面。你也可以按「複製到我的行程自己改」，自己加減景點。":"One-line edits need this page opened in {0}. Or press “Copy to My trips and edit” to change it yourself.","還沒有自己排的行程。可以從零開始，也可以在推薦行程或 {0} 行程按「複製到我的行程自己改」。":"No trips of your own yet. Start from scratch, or press “Copy to My trips and edit” on a suggested or {0} trip.","加入的景點、收藏與 {0} 行程會記在這台裝置的瀏覽器。正式版加入會員後，可在手機和電腦間同步。":"Your places, saves and {0} plans are stored in this browser. Accounts in the full version will sync them across devices.","還沒有收藏。到任一行程頁按「收藏行程」，或在 {0} 客製行程頁按「收藏這份行程」，就會出現在這裡。":"Nothing saved yet. Press “Save trip” on any trip, or “Save this plan” in the {0} planner.","每條行程都排到每一天：住哪、怎麼移動、幾點去最不擠。挑一條直接用，或交給 {0} 依你的興趣與步調改寫。":"Every trip is planned day by day: where to stay, how to get around, when to beat the crowds. Use one as is, or let {0} adapt it to your interests and pace.","告訴我們天數、預算、興趣和同行的人，{0} 會從推薦行程出發，調整景點順序、步調和住宿區域，排出只屬於你的版本。":"Tell us your days, budget, interests and who's coming. {0} starts from a suggested trip and adjusts the order, pace and where to stay for you.","告訴 {0} 你的旅行習慣與興趣，它會排出依區域順路的逐日行程，並說明每一站為什麼適合你。排好後還能整天重排，或用一句話要求調整。":"Tell {0} how you like to travel. It plans a day-by-day route grouped by area and explains each stop. Then reshuffle a day or ask for changes in one line.","「排出我的行程」依資料庫規則馬上排好，不需要任何帳號。「用 {0} 排」會請 {1} 依問卷重新規劃，第一次使用會詢問是否允許，約需 {2} 到 {3} 秒。":"“Plan my trip” builds a plan instantly from our database, no account needed. “Plan with {0}” asks {1} to plan from your answers; the first time it asks permission and takes {2}–{3} seconds.","小安・{0} 天":"An · {0} days","阿哲・{0} 天":"Zhe · {0} days","小安":"An","阿哲":"Zhe","季節限定・{0}":"Seasonal · {0}","入境須知・{0}":"Entry rules · {0}","交通攻略・{0}":"Getting around · {0}","行前準備・{0}":"Before you go · {0}","省錢攻略・{0}":"Saving money · {0}","季節限定":"Seasonal","入境須知":"Entry rules","交通攻略":"Getting around","行前準備":"Before you go","省錢攻略":"Saving money","／ 季節限定":"/ Seasonal","／ 入境須知":"/ Entry rules","／ 交通攻略":"/ Getting around","／ 行前準備":"/ Before you go","／ 省錢攻略":"/ Saving money","比你這裡快 {0} 小時":"{0} h ahead of you","比你這裡慢 {0} 小時":"{0} h behind you","和你現在的時間相同":"Same time as you","{0}月天氣":"Weather in month {0}","{0}月活動節慶":"Events in month {0}","{0}月去的心得":"Visiting in month {0}","當季天氣":"Weather","近期活動節慶":"Events","情侶適合嗎":"Good for couples?","親子適合嗎":"Good for kids?","長輩 無障礙適合嗎":"Good for seniors?","一個人適合嗎":"Good solo?","{0}餐廳":"{0} restaurants","{0}選擇":"{0} options","附近{0}餐廳":"{0} places nearby","總計・含住宿（新台幣）":"Total incl. lodging (TWD)","中價位雙人房、{0} 人分攤・含交通、門票、餐飲，不含機票":"Mid-range double room shared by {0} · incl. transport, tickets and food; flights excluded","預算省錢":"Budget: low","預算中等":"Budget: mid","預算寬裕":"Budget: comfortable","預算奢華":"Budget: luxury","步調悠閒":"Pace: relaxed","步調適中":"Pace: moderate","步調緊湊":"Pace: packed","停留約 {0} 分・{1}":"Stay about {0} min · {1}","{0}約 {1}（整間房）。":"{0} costs about {1} (whole room).","{0}約 {1}（每人）。":"{0} costs about {1} (per person).","✈ {0} 前出發去機場（回程班機 {1} 起飛，建議提早 {2} 小時）":"✈ Leave for the airport by {0} (flight {1}; allow {2} h)","最便宜 未註明":"Cheapest: not specified","最便宜 {0}":"Cheapest: {0}","未註明":"Not specified","{0}｜{1} 天":"{0} | {1} days","{0}・含交通、門票、餐飲，不含機票":"{0} · incl. transport, tickets and food; flights excluded","小提醒：{0}":"Tip: {0}","小提醒：{0}; {1}":"Tip: {0}; {1}","只看已核對":"Verified only","各地最具代表性、旅人最常排進行程的景點，每個附上一句實用提醒。標示「已核對」的景點，營業時間與票價已對照官方資訊確認。":"The most iconic sights that travellers put in their plans, each with a practical tip. Sights marked “Verified” have had hours and prices checked against official sources."};
+/* ---------- English UI layer: translates rendered Chinese UI text when LANG is "en" ---------- */
+const HAN=/[㐀-鿿]/;
+const LAT=/[A-Za-z0-9\u0e00-\u0e7f\u00c0-\u02ff\u0400-\u04ff\u1e00-\u1eff\u3040-\u30fa\u30fc-\u30ff\uac00-\ud7af$€£¥₩฿#@%&+\-.,:'"()\/°·•–—!?…_*★♥♡✓＋✕→←↑↓]+(?:[ \u00a0]+[A-Za-z0-9\u00c0-\u02ff\u0400-\u04ff\u1e00-\u1eff\u3040-\u30fa\u30fc-\u30ff\uac00-\ud7af$€£¥₩฿#@%&+\-.,:'"()\/°·•–—!?…_*★♥♡✓＋✕→←↑↓]+)*/g;
+function i18nKey(t){const v=[];const k=t.replace(LAT,m=>{if(!/[\p{L}\p{N}]/u.test(m))return m;v.push(m);return `{${v.length-1}}`});return {k,v}}
+const PUNC={"・":" · ","／":" / ","（":" (","）":") ","、":", ","，":", ","。":". ","：":": ","｜":" | ","；":"; ","「":"“","」":"”","！":"! ","？":"? ","～":"–","　":" "};
+function enPunc(s){return s.replace(/[・／（）、，。：｜；「」！？～　]/g,c=>PUNC[c]).replace(/ {2,}/g," ").replace(/ ([,.;:)])/g,"$1").replace(/\( /g,"(")}
+const I18N_MISS=new Set();
+function trText(t){if(!HAN.test(t))return /[・／（）、，。：｜；「」]/.test(t)?enPunc(t):t;
+  const lead=t.match(/^\s*/)[0],trail=t.match(/\s*$/)[0],core=t.trim();
+  if(I18N[core]!=null)return lead+I18N[core]+trail;
+  const {k,v}=i18nKey(core);
+  if(I18N[k]!=null)return lead+I18N[k].replace(/\{(\d+)\}/g,(_,i)=>v[+i]??"")+trail;
+  I18N_MISS.add(k);return t}
+const TR_ATTR=["placeholder","aria-label","title"];
+function trTree(root){if(LANG!=="en"||!root)return;
+  if(root.nodeType===3){const n=trText(root.nodeValue);if(n!==root.nodeValue)root.nodeValue=n;return}
+  if(root.nodeType!==1||root.closest&&root.closest("script,style,textarea,[data-notr]"))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest("script,style,textarea,[data-notr]")?2:1});
+  const list=[];while(w.nextNode())list.push(w.currentNode);
+  list.forEach(n=>{const x=trText(n.nodeValue);if(x!==n.nodeValue)n.nodeValue=x});
+  [root,...root.querySelectorAll("[placeholder],[aria-label],[title],input[type=button],input[type=submit]")].forEach(e=>{TR_ATTR.forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v&&HAN.test(v))e.setAttribute(a,trText(v))});if((e.type==="button"||e.type==="submit")&&e.tagName==="INPUT"&&HAN.test(e.value))e.value=trText(e.value)})}
+let trBusy=false;
+const trObs=new MutationObserver(ms=>{if(LANG!=="en"||trBusy)return;trBusy=true;try{for(const m of ms){if(m.type==="characterData")trTree(m.target);else m.addedNodes.forEach(trTree)}}finally{trBusy=false}});
+function trStart(){document.documentElement.lang=LANG==="en"?"en":"zh-Hant";document.title=LANG==="en"?"Manxing Map · Independent travel":"漫行圖 自由行";trObs.disconnect();if(LANG==="en"){trTree(document.body);trObs.observe(document.body,{subtree:true,childList:true,characterData:true})}}
+window.__i18n={miss:I18N_MISS,key:i18nKey};
+/* ---------- router ---------- */
+function route(){
+  const h=location.hash.slice(1)||"home";
+  let html,cur="";
+  if(h==="home"){html=home();cur="home"}
+  else if(h==="regions"){html=listing("");cur="regions"}
+  else if(h.startsWith("region-")){html=listing(h.slice(7));cur="regions"}
+  else if(h.startsWith("trip-")){html=detail(h.slice(5))}
+  else if(h==="ai-planner"){html=planner();cur="ai-planner"}
+  else if(h==="top-spots"){html=topSpots();cur=h}
+  else if(h==="guides"){html=guides();cur=h}
+  else if(h.startsWith("guide-")){html=guide(h.slice(6));cur="guides"}
+  else if(h==="tools"){html=toolsPage();cur=h}
+  else if(h==="saved"){html=savedPage();cur=h}
+  else if(h==="cities"){html=cities();cur=h}
+  else if(h.startsWith("dest-")){html=destPage(h.slice(5));cur="cities"}
+  else if(h.startsWith("spot-")){html=spotPage(h.slice(5));cur="top-spots"}
+  else if(h==="photo-credits"){html=creditsPage()}
+  else if(h.startsWith("edit-")){html=editorPage(h.slice(5));cur="saved"}
+  else html=notFound();
+  $("#app").innerHTML=html;
+  paintNav(cur);
+  window.scrollTo(0,0);
+  renderList();
+  if(h==="ai-planner"){paintAI();if(autoGen){autoGen=false;ruleGenerate()}}
+  calcBudget();calcTools();
+}
+document.addEventListener("change",e=>{editorChange(e)});
+document.addEventListener("click",e=>{
+  if(editorClick(e))return;{const sp=e.target.closest("[data-spot-plan]");if(sp){const a=ATTR[sp.dataset.spotPlan];baseTrip="";aiCur=null;Object.assign(pf,{dest:L(DEST[a.destination].name),days:3,must:L(a.name)});autoGen=true;location.hash="ai-planner";return}}if(e.target.closest("[data-ai-gen]")){aiGenerate();return}
+  const lt=e.target.closest("[data-list-trip]");if(lt){const d=lt.dataset.listTrip;const ids=planA().filter(id=>ATTR[id]&&ATTR[id].destination===d);const n=Math.max(1,Math.ceil(ids.length/4));const t=newTrip({name:`${L(DEST[d].name)} ${n} 天`,dest:d,destName:L(DEST[d].name),daysArr:Array.from({length:n},(_,i)=>({start:"09:00",stops:ids.slice(i*4,i*4+4).map(x=>mkStop(x))}))});putTrip(t);location.hash="edit-"+t.id;return}
+  const sv=e.target.closest("[data-save]");if(sv){const on=toggleSave(sv.dataset.save);sv.setAttribute("aria-pressed",on);sv.textContent=on?"已收藏":"收藏行程";toast(on?"已加入我的旅行":"已從收藏移除");paintNav()}
+  const fa=e.target.closest("[data-fav-attr]");if(fa){const id=fa.dataset.favAttr;const on=toggleList("mx-fav-attr",id);document.querySelectorAll(`[data-fav-attr="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.textContent=on?"♥ 已收藏":"♡ 收藏"});toast(on?"已收藏景點":"已取消收藏")}
+  const ad=e.target.closest("[data-add-attr]");if(ad){const id=ad.dataset.addAttr;const on=toggleList("mx-plan",id);if(location.hash==="#saved"){route();return}document.querySelectorAll(`[data-add-attr="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.textContent=on?"✓ 已加入行程":"＋ 加入我的行程"});toast(on?"已加入我的行程清單":"已從行程清單移除");paintNav()}
+  const mv=e.target.closest("[data-mv]");if(mv){const l=planA(),i=l.indexOf(mv.dataset.mv),j=i+(+mv.dataset.dir);const d=ATTR[l[i]].destination;let k=j;while(k>=0&&k<l.length&&ATTR[l[k]].destination!==d)k+=+mv.dataset.dir;if(k>=0&&k<l.length){[l[i],l[k]]=[l[k],l[i]];sset("mx-plan",l);route()}}
+  const al=e.target.closest("[data-ai-list]");if(al){const d=DEST[al.dataset.aiList];const names=planA().filter(id=>ATTR[id]&&ATTR[id].destination===d.id).map(id=>L(ATTR[id].name));baseTrip="";Object.assign(pf,{dest:L(d.name)+"（"+L(CTRY[d.country].name)+"）",days:Math.min(10,Math.max(1,Math.ceil(names.length/4))),must:names.join(JN())});aiCur=null;location.hash="ai-planner"}
+  const rd=e.target.closest("[data-rday]");if(rd){const box=$("#routebox");const t=TRIPS.find(x=>x.id===box.dataset.trip);box.querySelectorAll("[data-rday]").forEach(b=>b.setAttribute("aria-pressed",b===rd));$("#rview").innerHTML=routeDay(t,+rd.dataset.rday)}
+  const jp=e.target.closest("[data-jump]");if(jp){e.preventDefault();const t=document.getElementById(jp.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth"})}
+  const lg=e.target.closest("[data-lang]");if(lg){LANG=lg.dataset.lang;try{localStorage.setItem("mx-lang",LANG)}catch(err){}if(LANG==="en"){buildFromDB();route();trStart()}else location.reload()}
+  const cp=e.target.closest("[data-copy]");if(cp){const txt=tripText(TRIPS.find(t=>t.id===cp.dataset.copy));const fb=()=>{const ta=$("#copy-fallback");ta.value=txt;ta.hidden=false;ta.select();toast("請按 Ctrl/⌘+C 複製選取的文字")};try{navigator.clipboard.writeText(txt).then(()=>toast("已複製行程文字"),fb)}catch(err){fb()}}
+  const sr=e.target.closest("[data-sr]");if(sr){spotRegion=sr.dataset.sr;route()}
+  const ss=e.target.closest("[data-ss]");if(ss){spotSort=ss.dataset.ss;route()}
+  const base=e.target.closest("[data-base]");if(base){baseTrip=base.dataset.base;if(location.hash==="#ai-planner")route()}
+  if(e.target.id==="clear-base"){baseTrip="";pf._base="";e.preventDefault();route()}
+  const c=e.target.closest("[data-tag]");if(c){const g=c.dataset.tag;filt.tags.has(g)?filt.tags.delete(g):filt.tags.add(g);c.setAttribute("aria-pressed",filt.tags.has(g));renderList()}
+  const pi=e.target.closest("[data-pint]");if(pi){const v=pi.dataset.pint;const st=new Set(pf.interests);st.has(v)?st.delete(v):st.add(v);pf.interests=[...st];pi.setAttribute("aria-pressed",st.has(v));if(!aiCur)score()}
+  const sg=e.target.closest("[data-pf] button");if(sg){const box=sg.parentElement;pf[box.dataset.pf]=sg.dataset.v||sg.textContent;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===sg));if(!aiCur)score()}
+  const oa=e.target.closest("[data-open-ai]");if(oa){e.preventDefault();openSavedAI(+oa.dataset.openAi)}
+  if(e.target.id==="new-ai"){aiCur=null;paintAI()}
+});
+document.addEventListener("input",e=>{
+  if(e.target.closest("#budget"))calcBudget();
+  if(e.target.closest(".tools"))calcTools();
+  if(e.target.dataset&&e.target.dataset.pack!==undefined){const id=$("#pack").dataset.trip;const box=[...document.querySelectorAll("[data-pack]")];sset("mx-pack-"+id,box.filter(b=>b.checked).map(b=>b.dataset.pack));const n=box.filter(b=>b.checked).length;$("#pack h3 .mono").textContent=n+"/"+box.length;$("#pack .prog i").style.width=n/box.length*100+"%"}
+  if(e.target.id==="f-days"){filt.maxDays=+e.target.value;$("#days-out").textContent=filt.maxDays;renderList()}
+  if(e.target.closest("#pform")){readPF();if(!aiCur)score()}
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();if(editorSubmit(e))return;
+  if(e.target.id==="finder"){const r=$("#f-region").value,t=$("#f-tag").value;filt.tags=new Set(t?[t]:[]);location.hash=r?"region-"+r:"regions"}
+  if(e.target.id==="pform")ruleGenerate();
+  if(e.target.dataset.aiEntry!==undefined){const f=new FormData(e.target);baseTrip="";aiCur=null;Object.assign(pf,{dest:e.target.dataset.aiEntry||pf.dest,days:Math.min(10,Math.max(1,+f.get("days")||3)),who:f.get("who")||pf.who});const ints=(f.get("ints")||"").split(",").filter(Boolean);if(ints.length)pf.interests=ints;autoGen=!!pf.dest;location.hash="ai-planner"}
+});
+addEventListener("hashchange",route);
+let autoGen=false;
+const NAV={"zh-Hant":[["home","首頁"],["regions","找行程"],["cities","城市攻略"],["top-spots","熱門景點"],["guides","旅遊情報"],["tools","旅行工具"],["saved","我的旅行"]],en:[["home","Home"],["regions","Trips"],["cities","City guides"],["top-spots","Top spots"],["guides","Guides"],["tools","Tools"],["saved","My travel"]]};
+let navCur="";
+function paintNav(cur){if(cur!==undefined)navCur=cur;const n=saved().length+planA().length;
+  $("#nav").innerHTML=(NAV[LANG]||NAV["zh-Hant"]).map(([k,v])=>`<a href="#${k}" ${k===navCur?'aria-current="page"':""}>${v}${k==="saved"&&n?` (${n})`:""}</a>`).join("")+`<button type="button" class="langbtn" data-lang="${LANG==="en"?"zh-Hant":"en"}" title="${LANG==="en"?"切換成中文":"Switch to English (beta)"}">${LANG==="en"?"中文":"EN"}</button>`}
+function creditsPage(){const ps=(DB.photos||[]);return `<div class="wrap" style="padding-bottom:48px"><div class="page-head"><h1>照片來源</h1><p>本站照片來自 Wikimedia Commons，依各自授權使用。</p></div>
+  ${ps.length?`<table class="sos"><tr><th>主題</th><th>作者</th><th>授權</th></tr>${ps.map(p=>`<tr><td><a href="${p.page_url}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(L(p.alt)||p.subject_id)}</a></td><td>${esc(p.author)}</td><td><a href="${p.license_url}" target="_blank" rel="noopener">${esc(p.license)}</a></td></tr>`).join("")}</table>`:`<p class="empty">照片整理中。</p>`}</div>`}
+$("#app").innerHTML=`<div class="wrap"><div class="page-head"><p class="eyebrow">Loading</p><h1>正在載入行程資料…</h1></div></div>`;
+loadDB().then(()=>{AI_INTERESTS=DB.taxonomy.interests.map(i=>L(i.name));pf.interests=pf.interests.map(n=>{const i=DB.taxonomy.interests.find(x=>x.name["zh-Hant"]===n||(x.synonyms||[]).includes(n));return i?L(i.name):n});route();trStart()}).catch(err=>{$("#app").innerHTML=`<div class="wrap"><div class="page-head"><h1>行程資料載入失敗</h1><p>請重新整理頁面再試一次。</p></div></div>`;console.error(err)});
+</script>
