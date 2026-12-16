@@ -1,6 +1,292 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "guides": [
+  {
+   "id": "sydney-nye-2026",
+   "cat": "season",
+   "region": "oceania",
+   "date": "2026-12-16",
+   "dests": [
+    "sydney"
+   ],
+   "title": {
+    "zh-Hant": "雪梨跨年煙火：晚上 9 點和午夜兩場，交通要提早規劃",
+    "en": "Sydney New Year's Eve: 9pm and midnight fireworks, plan your transport early"
+   },
+   "sum": {
+    "zh-Hant": "雪梨港跨年煙火分成晚上 9 點的家庭場和午夜場。當天下午起大範圍封路，大眾運輸不是免費，回程路線也要另外想好。",
+    "en": "Sydney Harbour has a 9pm family show and the midnight show. Roads close from the afternoon, public transport is not free, and you should plan a different way home."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "兩場煙火時間",
+      "en": "Two shows"
+     },
+     "p": {
+      "zh-Hant": "晚上 9 點有第一場煙火，9 點 15 分港灣燈光秀；午夜 12 點的主秀大約到 12 點 12 分結束。帶小孩的話看 9 點場就好。",
+      "en": "The first fireworks start at 9pm, with harbour lights at 9:15pm. The midnight show runs from 12:00 to about 12:12am. With kids, the 9pm show is enough."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "封路與大眾運輸",
+      "en": "Road closures and transport"
+     },
+     "p": {
+      "zh-Hant": "環形碼頭和岩石區中午起封路，港灣大橋晚上 11 點到凌晨約 1 點半雙向封閉。下午 3 點到午夜火車不停環形碼頭站，渡輪約 5 點半停駛，地鐵則每 4 到 5 分鐘一班開到清晨 5 點。搭車要用 Opal 卡或感應式信用卡，建議先儲值。",
+      "en": "Circular Quay and The Rocks close to traffic from noon, and the Harbour Bridge closes both ways from 11pm to about 1:30am. Trains skip Circular Quay from 3pm to midnight, harbour ferries stop around 5:30pm, and Metro runs every 4 to 5 minutes until 5am. Pay with Opal or a contactless card, and top up in advance."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "觀賞點",
+      "en": "Where to watch"
+     },
+     "p": {
+      "zh-Hant": "市區多數觀賞點免費、不用票，但滿了就會關閉，出門前先看官方觀賞點地圖。部分地方政府管理的地點要另外登記或買票。",
+      "en": "Most city vantage points are free and unticketed, but they close once full. Check the official vantage point map before you go. Some council-run sites need tickets or registration."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "Transport for NSW：Sydney New Year's Eve 2026",
+     "url": "https://transportnsw.info/events/2026/12/sydney-new-years-eve-2026"
+    }
+   ]
+  },
+  {
+   "id": "taipei-nye-2027",
+   "cat": "season",
+   "region": "asia",
+   "date": "2026-12-16",
+   "dests": [
+    "taipei"
+   ],
+   "title": {
+    "zh-Hant": "台北 101 跨年煙火：約 6 分鐘，避開市府站人潮的看法",
+    "en": "Taipei 101 New Year fireworks: about 6 minutes, and how to avoid the crowds"
+   },
+   "sum": {
+    "zh-Hant": "12 月 31 日晚上 7 點起市民廣場有跨年晚會，午夜 101 煙火約 6 分鐘。交通管制細節市府還沒公布，出發前再查一次。",
+    "en": "The Taipei New Year party at City Hall Plaza starts at 7pm on Dec 31, and the Taipei 101 fireworks last about 6 minutes at midnight. Traffic control details are not out yet, so check again before you go."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "時間",
+      "en": "Timing"
+     },
+     "p": {
+      "zh-Hant": "跨年晚會 12 月 31 日 19:00 開始，轉播到 1 月 1 日凌晨 1 點；101 煙火分 5 個段落，大約 6 分鐘。",
+      "en": "The party starts at 7pm on Dec 31 and the broadcast runs to 1am on Jan 1. The Taipei 101 fireworks have 5 chapters and last about 6 minutes."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "觀賞地點",
+      "en": "Viewing spots"
+     },
+     "p": {
+      "zh-Hant": "建議站在 101 的東側或南側，盡量選上風處。國父紀念館南側草坪、象山中低處平台、世貿周邊、吳興街和富德街一帶高處都看得到；想少人可以去虎山、富州山公園或彩虹河濱公園。",
+      "en": "Stand east or south of Taipei 101, upwind if possible. Good spots include the lawn south of Sun Yat-sen Memorial Hall, the lower platforms on Elephant Mountain, around the World Trade Center, and higher ground near Wuxing and Fude Streets. For fewer people, try Hushan, Fuzhoushan Park or Rainbow Riverside Park."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "搭捷運",
+      "en": "Getting there by MRT"
+     },
+     "p": {
+      "zh-Hant": "市政府站和台北101/世貿站最擠。可以改在板南線國父紀念館站、永春站，或淡水信義線信義安和站、象山站下車再走過去。散場一定要預留排隊時間。",
+      "en": "Taipei City Hall and Taipei 101/World Trade Center stations are the most crowded. Get off at Sun Yat-sen Memorial Hall or Yongchun on the Bannan line, or Xinyi Anhe or Xiangshan on the Tamsui-Xinyi line, and walk. Allow time to queue on the way home."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "今周刊：2027 台北跨年攻略",
+     "url": "https://www.businesstoday.com.tw/article/category/183031/post/202612080031/"
+    }
+   ]
+  },
+  {
+   "id": "rio-carnival-2027",
+   "cat": "season",
+   "region": "americas",
+   "date": "2026-12-16",
+   "dests": [
+    "rio"
+   ],
+   "title": {
+    "zh-Hant": "2027 里約嘉年華：2 月 7 到 9 日森巴大道主遊行",
+    "en": "Rio Carnival 2027: main Sambadrome parades on Feb 7 to 9"
+   },
+   "sum": {
+    "zh-Hant": "2027 年嘉年華週一、週二是 2 月 8、9 日。森巴大道頂級組遊行在 2 月 7 到 9 日晚上，冠軍遊行在 2 月 13 日。這段時間住宿最貴，要盡早訂。",
+    "en": "Carnival Monday and Tuesday fall on Feb 8 and 9, 2027. The top-league Sambadrome parades run on the nights of Feb 7 to 9, and the Champions' Parade is on Feb 13. Rooms are at their priciest, so book early."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "遊行日期",
+      "en": "Parade dates"
+     },
+     "p": {
+      "zh-Hant": "Série Ouro（第二級）在 2 月 5、6 日；頂級組 Grupo Especial 在 2 月 7、8、9 日；冠軍遊行在 2 月 13 日。",
+      "en": "Série Ouro (second league) parades on Feb 5 and 6, the Grupo Especial on Feb 7, 8 and 9, and the Champions' Parade on Feb 13."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "街頭派對",
+      "en": "Street parties"
+     },
+     "p": {
+      "zh-Hant": "不買森巴大道門票也能參加街頭派對（blocos），在嘉年華前後幾週到處都有。人多的地方要注意手機與隨身物品。",
+      "en": "Street parties (blocos) run for weeks around Carnival and need no ticket. Watch your phone and belongings in the crowds."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "訂房",
+      "en": "Booking"
+     },
+     "p": {
+      "zh-Hant": "嘉年華期間很多住宿要求最少住 4 晚以上，價格也比平常高很多，確定要去就先訂可免費取消的房間。",
+      "en": "Many places require multi-night minimum stays during Carnival and prices jump. If you plan to go, book a free-cancellation room now."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "RioCarnaval.org：Samba Parade 2027",
+     "url": "https://riocarnaval.org/samba-parade/samba-parade"
+    },
+    {
+     "name": "Office Holidays：Carnival in Rio de Janeiro 2027",
+     "url": "https://www.officeholidays.com/holidays/brazil/rio-de-janeiro/brazil-carnival"
+    }
+   ]
+  },
+  {
+   "id": "venice-carnival-2027",
+   "cat": "season",
+   "region": "europe",
+   "date": "2026-12-16",
+   "dests": [
+    "venice"
+   ],
+   "title": {
+    "zh-Hant": "2027 威尼斯嘉年華：1 月 30 日到 2 月 9 日",
+    "en": "Venice Carnival 2027: Jan 30 to Feb 9"
+   },
+   "sum": {
+    "zh-Hant": "2027 年威尼斯嘉年華從 1 月 30 日到 2 月 9 日。入城費要到 3 月 26 日才開始收，所以嘉年華期間一日遊不用付費，但週末人潮非常多。",
+    "en": "Venice Carnival 2027 runs from Jan 30 to Feb 9. The day-tripper fee does not start until Mar 26, so you will not pay it during Carnival, but weekends get very crowded."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "什麼時候去",
+      "en": "When to go"
+     },
+     "p": {
+      "zh-Hant": "兩個週末人最多。想拍面具裝扮又不想太擠，可以選平日早上到聖馬可廣場一帶。",
+      "en": "Both weekends are the busiest. For costumes without the crush, go to the St Mark's area on a weekday morning."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "入城費",
+      "en": "Access fee"
+     },
+     "p": {
+      "zh-Hant": "2027 年入城費收費期是 3 月 26 日到 8 月 15 日，嘉年華期間不在收費日內。過夜旅客本來就不用付入城費。",
+      "en": "The 2027 access fee applies from Mar 26 to Aug 15, so Carnival dates are not covered. Overnight guests are exempt anyway."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "住宿",
+      "en": "Where to stay"
+     },
+     "p": {
+      "zh-Hant": "本島住宿這段時間很貴，可以考慮住梅斯特雷（Mestre），搭火車或公車約 10 到 15 分鐘就到。",
+      "en": "Rooms on the main island are expensive at Carnival. Mestre is a cheaper base, about 10 to 15 minutes by train or bus."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "Visit Venice Italy：Carnival dates",
+     "url": "https://www.visit-venice-italy.com/carnival-venice-italy-dates.html"
+    }
+   ]
+  },
+  {
+   "id": "th-travel-fee",
+   "cat": "news",
+   "region": "asia",
+   "date": "2026-12-16",
+   "dests": [
+    "bangkok",
+    "chiang-mai",
+    "phuket",
+    "krabi"
+   ],
+   "title": {
+    "zh-Hant": "泰國入境旅遊費還沒開始收，目前討論 450 泰銖",
+    "en": "Thailand's tourist entry fee is not being charged yet; 450 baht is under discussion"
+   },
+   "sum": {
+    "zh-Hant": "泰國討論多年的入境旅遊費至今還沒開始收。2026 年 8 月的報導說，政府考慮對外國旅客收 450 泰銖，最快 2027 年第一季先從搭飛機入境的旅客開始，但還要等核准。",
+    "en": "Thailand's long-discussed tourist entry fee is still not being collected. An August 2026 report said the government is considering 450 baht per foreign visitor, starting with air arrivals in Q1 2027 at the earliest, pending approval."
+   },
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "現在要付嗎",
+      "en": "Do I pay now?"
+     },
+     "p": {
+      "zh-Hant": "不用。目前入境泰國只要在抵達前 3 天內免費填數位入境卡 TDAC。",
+      "en": "No. For now you only need to fill in the free Thailand Digital Arrival Card (TDAC) within 3 days before arrival."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "討論中的方案",
+      "en": "What is proposed"
+     },
+     "p": {
+      "zh-Hant": "報導提到的金額是每人 450 泰銖，第一階段針對搭飛機入境，陸路與海路晚約一年。收費方式可能是加在機票、官方網站、App、機場自助機，或和 TDAC 一起收。",
+      "en": "The reported figure is 450 baht per person. Phase 1 covers air arrivals, with land and sea about a year later. Collection could be through airline tickets, an official website, an app, airport kiosks, or the TDAC system."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "怎麼注意",
+      "en": "Stay updated"
+     },
+     "p": {
+      "zh-Hant": "這項收費已經延後過好幾次，金額和日期都還沒定案。出發前請以泰國官方公告為準，不要付錢給來路不明的網站。",
+      "en": "The fee has been postponed several times and neither the amount nor the date is final. Check official Thai announcements before you travel, and never pay unofficial websites."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": "VnExpress：Thailand plans tourist entry fee starting 2027",
+     "url": "https://e.vnexpress.net/news/travel/thailand-plans-13-tourist-entry-fee-starting-2027-5110869.html"
+    },
+    {
+     "name": "The Nation：Thailand tourist fee",
+     "url": "https://www.nationthailand.com/news/tourism/40066481"
+    }
+   ]
+  },
   {
    "id": "jp-departure-tax-2026",
    "cat": "news",
