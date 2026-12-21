@@ -361,8 +361,10 @@ details.gs summary{cursor:pointer;color:var(--accent);width:max-content}
 .flod{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end}.fldt,.flpx{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.flbox label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}.flswap{height:36px}.flgo{justify-self:start}.flbox label[hidden]{display:none}.flbox .fltype label.chip{flex-direction:row;font-size:.88rem;color:var(--ink);padding:6px 12px}.fltype select{width:auto;flex:0 0 auto}
 .lmap .lfmap{height:320px;border-radius:var(--r);border:1px solid var(--line);z-index:0}
 .lfnote{font-size:.75rem;color:var(--muted);margin:6px 0 0}
+.gpin{background:none;border:0}.gpin svg{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}.gmembed{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);margin:8px 0 18px}.gmembed iframe{display:block;width:100%;height:320px;border:0}
+.lmap .leaflet-container{font-family:Roboto,Arial,'Noto Sans TC',sans-serif;background:#f2efe9}.leaflet-popup-content{color:#202124}
 .lfpin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);font:600 12px/1 'IBM Plex Mono',monospace;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
-.leaflet-tooltip.legtip{background:rgba(255,255,255,.92);border:0;box-shadow:0 1px 3px rgba(0,0,0,.25);color:#333;font-size:11px;padding:2px 6px;border-radius:999px}.leaflet-tooltip.legtip:before{display:none}
+.leaflet-tooltip.legtip{background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.3);color:#202124;font:500 11px/1.3 Roboto,Arial,sans-serif;padding:3px 8px;border-radius:8px}.leaflet-tooltip.legtip:before{display:none}
 .leaflet-popup-content a{color:var(--accent)}
 .lf{gap:8px}.lf input,.lf select{font:inherit;font-size:.88rem;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}.lf input{flex:1 1 220px}
 @media print{
@@ -569,6 +571,7 @@ function destPage(id){const d=DEST[id];if(!d)return notFound();const c=CTRY[d.co
   <div class="article" style="max-width:none"><p class="eyebrow">${esc(L(c.name))}・城市攻略</p><h1 style="font-size:clamp(1.8rem,4vw,2.5rem)">${esc(L(d.name))}景點怎麼排？${list.length} 個必去景點一次看</h1>
   <p class="intro">${esc(L(d.summary))}</p><div class="acts">${gmBtn(qURL(L(d.name)+" "+L(c.name)),`在 Google 地圖看${esc(L(d.name))}`)}</div>${gsTrip(L(d.name))}${aiEntry(L(d.name),d.interests)}
   <nav class="toc">${Object.keys(groups).map(g=>`<a href="#dest-${id}" data-jump="g-${g}">${CAT[g]||g}（${groups[g].length}）</a>`).join("")}${trips.length?`<a href="#dest-${id}" data-jump="g-trips">推薦路線</a>`:""}<a href="#dest-${id}" data-jump="g-faq">常見問題</a></nav>
+  ${list.some(a=>a.location)?`<h2>${T("景點地圖","Map of sights")}</h2><div class="lmap" data-mode="all" data-pts="${esc(JSON.stringify(list.filter(a=>a.location).map(a=>[a.location.lat,a.location.lng,L(a.name),a.id,a.duration_min||0])))}"><p class="note">${T("地圖載入中…","Loading map…")}</p></div>`:""}
   ${Object.entries(groups).map(([g,l])=>`<h2 id="g-${g}">${CAT[g]||g}</h2><div class="agrid">${l.map(a=>attrCard(a.id)).join("")}</div>`).join("")}
   ${trips.length?`<h2 id="g-trips">推薦路線</h2><div class="grid">${trips.map(card).join("")}</div>`:""}
   <h2 id="g-faq">常見問題</h2>${faq.map(([q,a])=>`<details class="panel faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
@@ -663,7 +666,9 @@ function spotIntro(a){if(a.description)return L(a.description);const d=DEST[a.de
   const s=[`${L(a.name)}位於${L(c.name)}${L(d.name)}，是當地具代表性的${CAT[a.category]||"景點"}${ints.length?`，特別適合喜歡${ints.join(JN())}的旅人`:""}。`];
   if(a.duration_min)s.push(`建議安排約 ${Math.round(a.duration_min/15)*15} 分鐘慢慢逛。`);
   if(a.tip)s.push(L(a.tip));return s.join("")}
-function nearMap(a,near){
+function nearMap(a,near){if(!a.location)return nearMap0(a,near);const pts=[a,...near.filter(x=>x.location)];return `<div class="lmap" data-mode="near" data-pts="${esc(JSON.stringify(pts.map(x=>[x.location.lat,x.location.lng,L(x.name),x.id,x.duration_min||0])))}">${nearMap0(a,near)}</div>`}
+function gmEmbed(a){if(!a.location)return "";const d=DEST[a.destination]||{};const q=encodeURIComponent(`${(a.name&&a.name.en)||L(a.name)}, ${(d.name&&d.name.en)||""}`);return `<div class="gmembed"><iframe title="${esc(L(a.name))} Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${q}&ll=${a.location.lat},${a.location.lng}&z=15&hl=${EN()?"en":"zh-TW"}&output=embed"></iframe></div>`}
+function nearMap0(a,near){
   const pts=[a,...near].filter(x=>x.location);if(pts.length<2)return "";
   const la=pts.map(p=>p.location.lat),ln=pts.map(p=>p.location.lng);
   const minA=Math.min(...la),maxA=Math.max(...la),minN=Math.min(...ln),maxN=Math.max(...ln);
@@ -688,6 +693,7 @@ function spotPage(id){const a=ATTR[id];if(!a)return notFound();const d=DEST[a.de
     ${a.tip&&a.description?`<p class="atip">小提醒：${esc(L(a.tip))}</p>`:""}
     ${attrBtns(id)}
     ${gsBlock(L(a.name),L(d.name),a.category==="food"?"美食":"")}
+    ${a.location?`<h2>${T("位置","Location")}</h2>${gmEmbed(a)}`:""}
     ${near.length?`<h2>附近景點</h2>${nearMap(a,near.map(n=>n.x))}<div class="agrid near">${near.map(({x,km},k)=>`<a class="ncard" href="#spot-${x.id}"><b class="nno">${k+1}</b>${APHOTO[x.id]?`<img src="${APHOTO[x.id].src}" alt="" loading="lazy">`:`<span class="noimg">${esc(CAT[x.category]||"")}</span>`}<span><strong>${esc(L(x.name))}</strong><small>${esc(legText(km))}</small></span></a>`).join("")}</div>`:""}
     ${trips.length?`<h2>包含這個景點的推薦行程</h2><div class="grid">${trips.map(card).join("")}</div>`:""}
   </article>
@@ -1458,13 +1464,13 @@ function initMaps(){const boxes=[...document.querySelectorAll(".lmap:not([data-l
   loadLeaflet().then(Lf=>boxes.forEach(box=>{if(box.dataset.lf||!box.isConnected)return;box.dataset.lf="1";let pts;try{pts=JSON.parse(box.dataset.pts)}catch(e){return}
     const fb=box.innerHTML;box.innerHTML="";const el=document.createElement("div");el.className="lfmap";el.setAttribute("role","region");el.setAttribute("aria-label",T("互動地圖","Interactive map"));box.append(el);
     try{const m=Lf.map(el,{scrollWheelZoom:false,tap:true});
-      Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
-      const ll=pts.map(x=>[x[0],x[1]]);if(ll.length>1)Lf.polyline(ll,{color:getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#c2410c",weight:4,opacity:.85,dashArray:"8 6"}).addTo(m);
-      pts.forEach((x,i)=>{const ic=Lf.divIcon({className:"lfpin",html:`<span>${i+1}</span>`,iconSize:[26,26],iconAnchor:[13,13]});
-        Lf.marker([x[0],x[1]],{icon:ic,title:x[2]}).addTo(m).bindPopup(`<strong>${i+1}. ${esc(x[2])}</strong>${x[4]?`<br>${T(`建議停留約 ${Math.round(x[4]/15)*15} 分`,`Stay about ${Math.round(x[4]/15)*15} min`)}`:""}${i<pts.length-1?`<br>${T("到下一站：","To next stop: ")}${legShort(hav({lat:x[0],lng:x[1]},{lat:pts[i+1][0],lng:pts[i+1][1]}))}`:""}${x[3]&&ATTR[x[3]]?`<br><a href="#spot-${x[3]}">${T("景點介紹","About this place")}</a>`:""}<br><a href="https://www.google.com/maps/search/?api=1&query=${x[0]},${x[1]}" target="_blank" rel="noopener">${T("在 Google 地圖開啟","Open in Google Maps")}</a>`);
-        if(i<pts.length-1){const y=pts[i+1];Lf.tooltip({permanent:true,direction:"center",className:"legtip",interactive:false}).setLatLng([(x[0]+y[0])/2,(x[1]+y[1])/2]).setContent(legShort(hav({lat:x[0],lng:x[1]},{lat:y[0],lng:y[1]}))).addTo(m)}});
+      Lf.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,subdomains:"abcd",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(m);const near=box.dataset.mode==="near",all=box.dataset.mode==="all";
+      const ll=pts.map(x=>[x[0],x[1]]);if(ll.length>1&&!near&&!all){Lf.polyline(ll,{color:"#fff",weight:9,opacity:.9}).addTo(m);Lf.polyline(ll,{color:"#1a73e8",weight:5,opacity:1}).addTo(m)}
+      pts.forEach((x,i)=>{const main=near&&i===0;const lab=all?"":near?(i?String(i):""):String(i+1);const sz=main?[34,46]:[28,38];const ic=Lf.divIcon({className:"gpin"+(main?" main":""),html:`<svg viewBox="0 0 28 38" width="${sz[0]}" height="${sz[1]}" aria-hidden="true"><path d="M14 1C6.8 1 1 6.6 1 13.6 1 23 14 37 14 37s13-14 13-23.4C27 6.6 21.2 1 14 1z" fill="${main||!near?"#EA4335":"#5f6368"}" stroke="${main||!near?"#B31412":"#3c4043"}" stroke-width="1.2"/>${lab?`<text x="14" y="18.5" text-anchor="middle" font-size="12" font-weight="700" font-family="Roboto,Arial,sans-serif" fill="#fff">${lab}</text>`:`<circle cx="14" cy="13.5" r="4.6" fill="#B31412"/>`}</svg>`,iconSize:sz,iconAnchor:[sz[0]/2,sz[1]-1],popupAnchor:[0,-sz[1]+4]});
+        Lf.marker([x[0],x[1]],{icon:ic,title:x[2]}).addTo(m).bindPopup(`<strong>${i+1}. ${esc(x[2])}</strong>${main?`<br><small>${T("目前查看的景點","This place")}</small>`:""}${x[4]?`<br>${T(`建議停留約 ${Math.round(x[4]/15)*15} 分`,`Stay about ${Math.round(x[4]/15)*15} min`)}`:""}${i<pts.length-1&&!near&&!all?`<br>${T("到下一站：","To next stop: ")}${legShort(hav({lat:x[0],lng:x[1]},{lat:pts[i+1][0],lng:pts[i+1][1]}))}`:""}${x[3]&&ATTR[x[3]]?`<br><a href="#spot-${x[3]}">${T("景點介紹","About this place")}</a>`:""}<br><a href="https://www.google.com/maps/search/?api=1&query=${x[0]},${x[1]}" target="_blank" rel="noopener">${T("在 Google 地圖開啟","Open in Google Maps")}</a>`);
+        if(i<pts.length-1&&!near&&!all){const y=pts[i+1];Lf.tooltip({permanent:true,direction:"center",className:"legtip",interactive:false}).setLatLng([(x[0]+y[0])/2,(x[1]+y[1])/2]).setContent((hav({lat:x[0],lng:x[1]},{lat:y[0],lng:y[1]})<=1.5?"🚶 ":"🚇 ")+legShort(hav({lat:x[0],lng:x[1]},{lat:y[0],lng:y[1]}))).addTo(m)}});
       if(ll.length>1)m.fitBounds(ll,{padding:[30,30],maxZoom:16});else m.setView(ll[0],15);
-      box.insertAdjacentHTML("beforeend",`<p class="lfnote">${T("數字是當天順序，線上標示估算的交通時間。點圖釘看停留時間與景點介紹。","Numbers show the day's order; labels on the line are estimated travel times. Tap a pin for details.")}</p>`)}
+      box.insertAdjacentHTML("beforeend",`<p class="lfnote">${all?T("點圖釘看景點名稱與介紹。","Tap a pin for the name and details."):near?T("紅色圖釘是這個景點，灰色數字對應下方的附近景點。點圖釘看詳細資訊。","The red pin is this place; grey numbers match the nearby sights below. Tap a pin for details."):T("數字是當天順序，藍線標示路線與估算的交通時間。點圖釘看停留時間與景點介紹。","Numbers show the day's order; the blue line shows the route with estimated travel times. Tap a pin for details.")}</p>`)}
     catch(e){box.innerHTML=fb;box.dataset.lf="fail"}})).catch(()=>{boxes.forEach(b=>b.dataset.lf="fail")})}
 new MutationObserver(()=>{clearTimeout(initMaps.t);initMaps.t=setTimeout(initMaps,60)}).observe(document.getElementById("app"),{childList:true,subtree:true});
 const REG_DAY={asia:35,europe:65,americas:60,oceania:60,"africa-me":45};
