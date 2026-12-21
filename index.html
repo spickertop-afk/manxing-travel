@@ -1860,7 +1860,7 @@ function qpLang(){return EN()?"en":"zh-TW,zh,ja,en"}
 async function qpGeocode(name,box,near){const base=`${NOMI}/search?format=jsonv2&limit=5&extratags=1&namedetails=1&addressdetails=1&accept-language=${encodeURIComponent(qpLang())}&q=${encodeURIComponent(name)}`;
   const vb=near?[near.lng-.01,near.lat+.01,near.lng+.01,near.lat-.01]:box;
   let r=[];try{if(vb)r=await qpFetchJSON(base+`&viewbox=${vb.join(",")}&bounded=1`);if(!r.length&&!near)r=await qpFetchJSON(base)}catch(e){return null}
-  if(!r.length)return null;if(box&&!near){const inb=r.filter(x=>+x.lon>=box[0]&&+x.lon<=box[2]&&+x.lat<=box[1]&&+x.lat>=box[3]);if(inb.length)r=inb}
+  if(!r.length)return null;if(box&&!near){r=r.filter(x=>+x.lon>=box[0]&&+x.lon<=box[2]&&+x.lat<=box[1]&&+x.lat>=box[3]);if(!r.length)return null}
   return r[0]}
 /* OSM opening_hours (common forms only) -> {hours:{mon:[o,c]…},closed_days:[…]} ; null when unsure */
 function ohParse(s){if(!s||typeof s!=="string")return null;s=s.trim();const K=["mon","tue","wed","thu","fri","sat","sun"],D={mo:0,tu:1,we:2,th:3,fr:4,sa:5,su:6};
@@ -1917,6 +1917,7 @@ async function qpResolve(items,hint,box,onStep){const out=[];const made={};
     const near=o.lat!=null?{lat:o.lat,lng:o.lng}:null;
     const qn=(name||"").replace(/[（(][^）)]*[)）]/g," ").trim()||name;
     let g=qn?await qpGeocode(qn,box,near):null;
+    const jp=qn.replace(/霸/g,"覇").replace(/繩/g,"縄").replace(/國際/g,"国際");if(!g&&jp!==qn)g=await qpGeocode(jp,box,near);
     const tok=qn.split(/[\s　]+/)[0];if(!g&&!near&&tok&&tok.length>=2&&tok!==qn)g=await qpGeocode(tok,box,null);
     const loc=g?{lat:+g.lat,lng:+g.lon,precision:near?"exact":"geocoded"}:near?{lat:near.lat,lng:near.lng,precision:"exact"}:null;
     if(!loc){out.push({o,src:"none",why:T("地圖上找不到這個地點，可以換個寫法（例如加上城市或用當地語言）","Couldn't find this on the map. Try another spelling, add the city, or use the local name")});continue}
