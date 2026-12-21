@@ -490,7 +490,7 @@ const range=(o,pre="US$")=>!o||(!o.min&&!o.max)?"—":o.min&&o.max&&o.min!==o.ma
 const favA=()=>sget("mx-fav-attr",[]);const planA=()=>sget("mx-plan",[]);
 function toggleList(key,id){const s=sget(key,[]);const i=s.indexOf(id);i<0?s.push(id):s.splice(i,1);sset(key,s);return i<0}
 function priceText(p){if(!p||p.type==="unknown")return T("票價待確認","Price TBC");if(p.type==="free")return T("免費","Free");return `${p.currency||""} ${range(p,"")}`.trim()}
-function openText(o){if(!o)return T("營業時間待確認","Hours TBC");const parts=[];if(o.hours)parts.push(L(o.hours));if(o.closed_days&&o.closed_days.length)parts.push(T("","Closed ")+o.closed_days.map(d=>DAYN[d]||d).join(JN())+T("休",""));if(o.note)parts.push(L(o.note));return parts.join(T("・"," · "))||T("營業時間待確認","Hours TBC")}
+function openText(o){if(!o)return T("營業時間待確認","Hours TBC");const parts=[];if(o.hours)parts.push(hoursText(o.hours));if(o.closed_days&&o.closed_days.length)parts.push(T("","Closed ")+o.closed_days.map(d=>DAYN[d]||d).join(JN())+T("休",""));if(o.note)parts.push(L(o.note));return parts.join(T("・"," · "))||T("營業時間待確認","Hours TBC")}
 const ll=a=>L(a.name)+" "+L((DEST[a.destination]||{}).name);
 const mapURL=a=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(L(a.name)+" "+L((DEST[a.destination]||{}).name))}`;
 const qURL=q=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
@@ -656,6 +656,8 @@ function mosaic(){const ds=DB.destinations.filter(d=>DPHOTO[d.id]).sort((a,b)=>D
 function vBadge(a,long){if(!a)return "";const d=a.verified_at||"";
   if(a.verified)return `<span class="vb ok" title="${esc(T("已對照官方資訊核對","Checked against official sources"))}">✓ ${T("已核對","Verified")}${long&&d?` ${d}`:""}</span>`;
   return `<span class="vb">${T("待核對","Not yet verified")}</span>`}
+function srcList(a){const l=(a.sources||[]).filter(x=>x&&x.url);if(!l.length)return "";const F={hours:T("營業時間","Hours"),price:T("票價","Price"),duration:T("停留時間","Time needed"),closed:T("休館日","Closed days")};
+  return `<p class="vnote">${T("資料來源：","Sources: ")}${l.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener nofollow">${esc(F[x.field]||x.field||T("來源","Source"))}</a>${x.checked_at?`<small>（${esc(x.checked_at)}）</small>`:""}`).join(T("、",", "))}</p>`}
 function vNote(a){if(a.verified)return `<p class="vnote">✓ ${T("營業時間與票價已於","Hours and prices checked on")} ${esc(a.verified_at||a.updated_at||"")} ${T("對照官方資訊核對","against official sources")}${a.source_url?`・<a href="${esc(a.source_url)}" target="_blank" rel="noopener">${T("查證來源","Source")}</a>`:""}${T("。出發前仍建議再確認。",". Still worth confirming before you go.")}</p>`;
   return `<p class="vnote warn">${T("這筆資料尚未對照官網核對，營業時間與票價可能有誤，出發前請再確認。","This entry has not been checked against official sources yet. Hours and prices may be wrong, so confirm before you go.")}${a.updated_at?` ${T("最後更新","Last updated")} ${esc(a.updated_at)}`:""}</p>`}
 /* ---------- attraction detail page (#spot-<id>) ---------- */
@@ -707,7 +709,7 @@ function spotPage(id){const a=ATTR[id];if(!a)return notFound();const d=DEST[a.de
       <dt>交通</dt><dd>${st?`${esc(L(st))}${a.access.walk_min?`・步行約 ${a.access.walk_min} 分`:""}`:"請用 Google 地圖查路線"}</dd>
       <dt>城市</dt><dd><a href="#dest-${a.destination}" style="color:var(--accent)">${esc(L(d.name))}</a>・${esc(L(c.name))}</dd>
       ${a.official_url?`<dt>官網</dt><dd><a href="${esc(a.official_url)}" target="_blank" rel="noopener" style="color:var(--accent)">前往官網</a></dd>`:""}
-    </dl>${vNote(a)}</div>
+    </dl>${vNote(a)}${srcList(a)}</div>
     <div class="acts">${gmBtn(mapURL(a),"在 Google 地圖開啟")}${gmBtn(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ll(a))}`,"規劃怎麼去")}</div>
     <button class="btn" type="button" data-spot-plan="${id}" style="justify-content:center">以這個景點排 ${esc(L(d.name))} 行程</button>
   </aside></div></div>`}
@@ -838,7 +840,7 @@ function detail(id){
         <dt>緊急電話</dt><dd>${SOS[t.country]||"—"}</dd>
       </dl></div>
       <div class="acts"><button class="btn ghost" id="save-btn" data-save="${t.id}" aria-pressed="${saved().includes(t.id)}">${saved().includes(t.id)?"已收藏":"收藏行程"}</button>
-      <button class="btn ghost" data-copy="${t.id}">複製行程文字</button></div>
+      <button class="btn ghost" data-copy="${t.id}">複製行程文字</button><button class="btn ghost" type="button" data-trip-img="rec:${t.id}">${T("下載行程圖","Download trip image")}</button></div>
       <textarea id="copy-fallback" hidden aria-label="行程文字" readonly></textarea>
       <a class="btn" href="#ai-planner" data-base="${t.id}" style="justify-content:center">用 AI 改成我的版本</a>
       <button class="btn ghost" type="button" data-copy-rec="${t.id}" style="justify-content:center">複製到我的行程自己改</button>
@@ -1017,8 +1019,13 @@ const CAT_INT={"temple-shrine":"history-culture","palace-castle":"history-cultur
 const R_TYPE={food:"美食",market:"美食",activity:"體驗",show:"體驗","transport-experience":"體驗"};
 const R_PER={"悠閒":3,"適中":4,"緊湊":5},R_NEAR_KM=120;
 const R_START={"早鳥":450,"一般":540,"晚起":630};
-const BIG_MIN=300;const DAYTIME_CAT=new Set(["temple-shrine","museum","palace-castle","park-garden","nature"]);const isDaytime=a=>!!a&&DAYTIME_CAT.has(a.category)&&!isNight(a);const isBig=a=>!!a&&(+a.duration_min||0)>=BIG_MIN;
-const isNight=a=>!!a&&((a.interests||[]).includes("nightlife")||a.category==="show"||((a.interests||[]).includes("night-view")&&!["temple-shrine","museum","palace-castle","park-garden","nature"].includes(a.category))||/觀星|星空|夜市|夜景/.test((a.name&&a.name["zh-Hant"])||"")||/stargaz|night market/i.test((a.name&&a.name.en)||""));
+const DOWK=["sun","mon","tue","wed","thu","fri","sat"];
+function openHours(a,dow){const h=a&&a.opening&&a.opening.hours;if(!h||typeof h!=="object"||h["zh-Hant"]||h.en)return null;const k=dow!=null?DOWK[dow]:["mon","tue","wed","thu","fri","sat","sun"].find(x=>Array.isArray(h[x])&&h[x].length>1);const v=k&&h[k];if(!Array.isArray(v)||v.length<2)return null;const o=toMin(v[0]);let c=toMin(v[v.length-1]);if(o==null||c==null)return null;if(c<=o)c+=1440;return [o,c]}
+function hoursText(h){if(!h)return "";if(typeof h==="string"||h["zh-Hant"]||h.en)return L(h);const ks=["mon","tue","wed","thu","fri","sat","sun"];const g=[];ks.forEach(k=>{const v=Array.isArray(h[k])&&h[k].length>1?`${h[k][0]}–${h[k][h[k].length-1]}`:null;const last=g[g.length-1];if(last&&last.v===v)last.to=k;else g.push({from:k,to:k,v})});
+  return g.filter(x=>x.v).map(x=>`${DAYN[x.from]}${x.to!==x.from?"–"+DAYN[x.to]:""} ${x.v}`).join(T("；","; "))}
+const isEvening=a=>{const oh=openHours(a);return !!oh&&oh[0]>=900};
+const BIG_MIN=300;const DAYTIME_CAT=new Set(["temple-shrine","museum","palace-castle","park-garden","nature"]);const isDaytime=a=>!!a&&DAYTIME_CAT.has(a.category)&&!isNight(a);const isBig=a=>!!a&&(+a.duration_min||0)>=BIG_MIN&&!isEvening(a);
+const isNight=a=>!!a&&(isEvening(a)||(a.interests||[]).includes("nightlife")||a.category==="show"||((a.interests||[]).includes("night-view")&&!["temple-shrine","museum","palace-castle","park-garden","nature"].includes(a.category))||/觀星|星空|夜市|夜景/.test((a.name&&a.name["zh-Hant"])||"")||/stargaz|night market/i.test((a.name&&a.name.en)||""));
 function rIntIds(names){const s=new Set();names.forEach(n=>DB.taxonomy.interests.forEach(i=>{if(L(i.name)===n||(i.synonyms||[]).includes(n))s.add(i.id)}));return s}
 const rAmt=p=>p&&p.type==="paid"?Math.round(((+p.min||0)+(+(p.max||p.min)||0))/2):0;
 const rWords=s=>(s||"").split(/[、,，;；\s／/]+/).map(x=>x.trim()).filter(x=>x.length>=2);
@@ -1096,12 +1103,14 @@ function rSchedDay(list,p,no,base){
     const near=a.access&&a.access.nearest_station?L(a.access.nearest_station):L(a.name);
     if(!lunch&&t>=705){items.push(meal("午餐",near));t+=60;lunch=true}
     if(isNight(a)&&!isBig(a)&&!dinner&&items.some(i=>i.aid)){if(!lunch){t=Math.max(t,720);items.push(meal("午餐",near));t+=60;lunch=true}t=Math.max(t,1080);items.push(meal("晚餐",near));t=Math.max(t+60,1140);dinner=true}
-    const d=Math.round((a.duration_min||90)*(p.easy?1.2:1));
+    const oh=openHours(a);if(oh&&t<oh[0])t=oh[0];
+    const d=Math.round((a.duration_min||90)*(p.easy?1.2:1));if(oh&&t+Math.min(d,oh[1]-oh[0])>oh[1]+10){return}
+    if(isEvening(a)&&d>=240)dinner=true;if(oh&&oh[0]>=900&&!items.some(i=>i.aid))lunch=true;
     const cd=(a.opening&&a.opening.closed_days||[]).map(x=>DAYN[x]).join(JN());
     items.push({time:hhmm(t),name:L(a.name),type:R_TYPE[a.category]||"景點",duration:rDur(d),desc:[isBig(a)?T("需要大半天到一整天，建議一早開門就到，午餐在園區或景點內解決。","Needs most of the day. Arrive when it opens and have lunch there."):"",a.tip?L(a.tip):"",cd?T(`${cd}休館。`,`Closed ${cd}.`):"",a.booking_required?T("需要事先預約。","Book ahead."):""].filter(Boolean).join(" "),why:rWhy(o,p),cost:rAmt(a.price),aid:a.id});
     cost+=rAmt(a.price);t+=d+(p.easy?20:0);if(isBig(a))lunch=true;prev=a});
   if(prev){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);
-    if(!lunch&&list.length){t=Math.max(t,720);items.push(meal("午餐",near));t+=60}
+    if(!lunch&&list.length&&t<=900){t=Math.max(t,720);items.push(meal("午餐",near));t+=60}
     if(!dinner){t=Math.max(t,1080);items.push(meal("晚餐",near))}}
   if(!list.length)items.push({time:hhmm(t),name:T("自由活動","Free time"),type:"休息",duration:"",desc:T("附近的景點已經都排進去了，這天可以逛街、補買伴手禮，或複製到我的行程自己加景點。","Every sight we have around here is already in your plan. Use this day for shopping or rest, or copy the trip to My trips and add your own."),why:"",cost:0,aid:""});
   const names=list.slice(0,2).map(o=>L(o.a.name));
@@ -1374,10 +1383,14 @@ function mkStop(aid,name,dur){const a=aid&&ATTR[aid];return {id:uid(),aid:a?aid:
 function legMin(a,b){const A=a.aid&&ATTR[a.aid],B=b.aid&&ATTR[b.aid];if(!A||!B||!A.location||!B.location)return 20;const km=hav(A.location,B.location);return km<.15?5:km<=1.5?Math.round(km/4.5*60):Math.round(km/22*60+10)}
 function schedule(t,i){const d=t.days[i];let cur=toMin(d.start)??540;const notes=[];
   if(i===0&&t.out.arr){const arr=new Date(t.out.arr);if(!isNaN(arr)&&isoDay(arr.getTime()-arr.getTimezoneOffset()*6e4)===t.start){const m=arr.getHours()*60+arr.getMinutes();notes.push(`${hhmm(m)} 抵達${t.out.no?"（"+t.out.no+"）":""}，入境與前往市區約 90 分鐘`);cur=Math.max(cur,m+90)}}
-  const rows=d.stops.map((s,j)=>{if(j>0)cur+=legMin(d.stops[j-1],s);const fixed=toMin(s.time);if(fixed!=null)cur=Math.max(cur,fixed);const st=cur;cur+=+s.dur||60;return {s,st,en:cur,leg:j>0?legMin(d.stops[j-1],s):0}});
+  const dow=new Date(addDays(t.start,i)+"T00:00:00").getDay();let shut=null;
+  const rows=d.stops.map((s,j)=>{if(j>0)cur+=legMin(d.stops[j-1],s);const fixed=toMin(s.time);if(fixed!=null)cur=Math.max(cur,fixed);const a=s.aid&&ATTR[s.aid];const oh=a&&openHours(a,dow);
+    if(a&&a.opening&&a.opening.hours&&!oh&&openHours(a)&&!shut)shut=T(`${s.name}這天沒有營業，建議換一天。`,`${s.name} is closed on this day. Move it to another day.`);
+    if(oh&&fixed==null&&cur<oh[0])cur=oh[0];const st=cur;cur+=+s.dur||60;if(oh&&cur>oh[1]+10&&!shut)shut=T(`${s.name}營業到 ${hhmm(oh[1])}，排的時間會超過，建議往前移。`,`${s.name} closes at ${hhmm(oh[1])}; this plan runs past that. Move it earlier.`);return {s,st,en:cur,leg:j>0?legMin(d.stops[j-1],s):0}});
   let warn="";if(i===t.days.length-1&&t.back.dep){const dep=new Date(t.back.dep);if(!isNaN(dep)){const m=dep.getHours()*60+dep.getMinutes();const lim=m-180;notes.push(`${hhmm(lim)} 前出發去機場（${t.back.no||"回程班機"} ${hhmm(m)} 起飛，建議提早 3 小時）`);if(cur>lim)warn=`這天行程會排到 ${hhmm(cur)}，晚於去機場的時間，建議刪減或移到前一天。`}}
   if(cur>23*60)warn=warn||`這天行程排到 ${hhmm(cur)}，有點太滿了。`;
-  const late=rows.find(r=>isDaytime(r.s.aid&&ATTR[r.s.aid])&&r.st>=17*60);if(late&&!warn)warn=T(`${late.s.name}排在 ${hhmm(late.st)}，這類景點通常傍晚就關門，建議往前移。`,`${late.s.name} starts at ${hhmm(late.st)}; places like this usually close by early evening. Move it earlier.`);
+  if(shut&&!warn)warn=shut;
+  const late=rows.find(r=>!openHours(r.s.aid&&ATTR[r.s.aid])&&isDaytime(r.s.aid&&ATTR[r.s.aid])&&r.st>=17*60);if(late&&!warn)warn=T(`${late.s.name}排在 ${hhmm(late.st)}，這類景點通常傍晚就關門，建議往前移。`,`${late.s.name} starts at ${hhmm(late.st)}; places like this usually close by early evening. Move it earlier.`);
   const bg=rows.find(r=>isBig(r.s.aid&&ATTR[r.s.aid])&&r.st>660);if(bg&&!warn)warn=T(`${bg.s.name}需要大半天以上，${hhmm(bg.st)} 才到會玩不完。建議改成當天第一站，或用「這天輕鬆一點」把其他地點移走。`,`${bg.s.name} needs most of the day; arriving at ${hhmm(bg.st)} is too late. Make it the first stop, or use “Make this day lighter” to move the others.`);
   return {rows,end:cur,notes,warn}}
 const ORIGINS=[["TPE","台北桃園","Taipei Taoyuan"],["TSA","台北松山","Taipei Songshan"],["KHH","高雄","Kaohsiung"],["RMQ","台中","Taichung"],["HKG","香港","Hong Kong"],["MFM","澳門","Macau"],["SIN","新加坡","Singapore"],["KUL","吉隆坡","Kuala Lumpur"],["BKK","曼谷","Bangkok"],["TYO","東京","Tokyo"],["OSA","大阪","Osaka"],["SEL","首爾","Seoul"],["SHA","上海","Shanghai"],["BJS","北京","Beijing"],["SYD","雪梨","Sydney"],["LON","倫敦","London"],["PAR","巴黎","Paris"],["NYC","紐約","New York"],["LAX","洛杉磯","Los Angeles"],["YVR","溫哥華","Vancouver"]];
@@ -1474,6 +1487,7 @@ function editorPage(id){const t=getTrip(id);if(!t)return notFound();if(edMapOpen
     <div class="panel"><h3>行程工具</h3><div class="acts" style="flex-direction:column">
      <button type="button" class="btn ghost" data-trip-share>產生分享連結</button>
      <button type="button" class="btn ghost" data-trip-ics>${T("加入行事曆（.ics）","Add to calendar (.ics)")}</button>
+     <button type="button" class="btn ghost" data-trip-img="my:${t.id}">${T("下載行程圖（PNG）","Download trip image (PNG)")}</button>
      <button type="button" class="btn ghost" data-trip-print>${T("列印／存成 PDF","Print / save as PDF")}</button>
      <button type="button" class="btn ghost" data-trip-copy>複製行程文字</button>
      <button type="button" class="btn ghost" data-trip-ai>交給 AI 補完空檔</button>
@@ -1482,6 +1496,49 @@ function editorPage(id){const t=getTrip(id);if(!t)return notFound();if(edMapOpen
    </aside></div></div>`}
 
 let edMapOpen=new Set();
+/* ---------- trip overview image (PNG) ---------- */
+function tripImgData(kind,id){const tx=x=>EN()&&typeof trText==="function"?trText(String(x)):String(x);
+  if(kind==="my"){const t=getTrip(id);if(!t)return null;const d=DEST[t.dest];const ph=d&&DPHOTO[d.id];
+    const wd=iso=>new Date(iso+"T00:00:00").toLocaleDateString(EN()?"en-US":"zh-TW",{month:"numeric",day:"numeric",weekday:"short"});
+    return {title:t.name,sub:[t.destName,T(`${t.start.replaceAll("-","/")} 出發・${t.days.length} 天・${t.pax||1} 人`,`From ${t.start} · ${t.days.length} days · ${t.pax||1} travellers`),t.hotel?T("住宿：","Stay: ")+t.hotel:""].filter(Boolean).join(T("・"," · ")),photo:ph&&ph.src,
+      days:t.days.map((day,i)=>{const sc=schedule(t,i);return {head:`DAY ${i+1}`,sub:wd(addDays(t.start,i)),rows:[...sc.notes.filter(n=>n.includes("抵達")).map(n=>["✈",tx(n)]),...sc.rows.map(r=>[hhmm(r.st),r.s.name]),...sc.notes.filter(n=>!n.includes("抵達")).map(n=>["✈",tx(n)])],pts:day.stops.map(s=>s.aid&&ATTR[s.aid]).filter(a=>a&&a.location)}})}}
+  const t=TRIPS.find(x=>x.id===id);if(!t)return null;const ph=DPHOTO[t.dests[0]];
+  return {title:t.title,sub:[t.country,t.city,T(`${t.days} 天`,`${t.days} days`)].filter(Boolean).join(T("・"," · ")),photo:ph&&ph.src,
+    days:t.plan.map(([h,items],i)=>({head:`DAY ${i+1}`,sub:h,rows:items.map(x=>["•",x]),pts:dayStops(t.dayPlans[i]).filter(a=>a.location)}))}}
+function imgWrap(ctx,text,w){const out=[];let line="";for(const ch of Array.from(String(text))){const nx=line+ch;if(ctx.measureText(nx).width>w&&line&&!/[，。、」』）》！？：；,.)!?:;]/.test(ch)){
+      const sp=/[^\s\u3000-\u9fff\uff00-\uffef]/.test(ch)&&/[^\s\u3000-\u9fff\uff00-\uffef]$/.test(line)?line.lastIndexOf(" "):-1;if(sp>0){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch.trim()?ch:""}}else line=nx}if(line)out.push(line);return out.length?out:[""]}
+async function tripImage(kind,id){const D=tripImgData(kind,id);if(!D)return;try{await document.fonts.ready}catch(e){}
+  const W=1080,P=48,G=24,cols=D.days.length>1?2:1,cw=(W-2*P-G*(cols-1))/cols,ip=22,tw=64;
+  const FB=getComputedStyle(document.body).fontFamily,FD=getComputedStyle(document.documentElement).getPropertyValue("--f-display")||FB,FM='"IBM Plex Mono",ui-monospace,monospace';
+  const C={bg:"#f7f4ee",card:"#ffffff",ink:"#1c2b2d",muted:"#6b7a7c",line:"#e3e0d8",acc:"#0f6e74",sun:"#e9a92b",soft:"#e3eeec"};
+  let photo=null;if(D.photo){photo=await new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=D.photo;setTimeout(()=>ok(null),4000)})}
+  const m=document.createElement("canvas").getContext("2d");
+  m.font=`700 50px ${FD}`;const tl=imgWrap(m,D.title,W-2*P);m.font=`400 24px ${FB}`;const sl=imgWrap(m,D.sub,W-2*P);
+  const HH=Math.max(photo?400:240,P+60+tl.length*62+sl.length*34+40);
+  const cards=D.days.map(d=>{m.font=`400 20px ${FB}`;const sub=imgWrap(m,d.sub,cw-2*ip-90);const tw2=d.rows.every(r=>r[0]==="•")?26:tw;const rows=d.rows.map(([a,b])=>({a,l:imgWrap(m,b,cw-2*ip-tw2)}));const mapH=d.pts.length>1?96:0;
+    const h=ip+30+sub.length*28+(mapH?mapH+14:0)+10+rows.reduce((s,r)=>s+r.l.length*29+8,0)+(rows.length?0:30)+ip;return {d,sub,rows,mapH,h,tw:tw2}});
+  const colY=Array(cols).fill(HH+G);cards.forEach(c=>{const k=colY.indexOf(Math.min(...colY));c.x=P+k*(cw+G);c.y=colY[k];colY[k]+=c.h+G});
+  const H=Math.max(...colY)+70;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+  if(photo){const r=Math.max(W/photo.width,HH/photo.height),pw=photo.width*r,ph=photo.height*r;x.save();x.beginPath();x.rect(0,0,W,HH);x.clip();x.drawImage(photo,(W-pw)/2,(HH-ph)/2,pw,ph);x.restore();const g=x.createLinearGradient(0,0,0,HH);g.addColorStop(0,"rgba(10,25,27,.15)");g.addColorStop(1,"rgba(10,25,27,.85)");x.fillStyle=g;x.fillRect(0,0,W,HH)}
+  else{x.fillStyle=C.acc;x.fillRect(0,0,W,HH)}
+  x.fillStyle="#fff";x.textBaseline="alphabetic";x.font=`700 22px ${FM}`;x.globalAlpha=.85;x.fillText(T("漫行圖・行程總覽","MANXING MAP · TRIP OVERVIEW"),P,P+24);x.globalAlpha=1;
+  let y=HH-34-tl.length*62+20-sl.length*34;x.font=`700 50px ${FD}`;tl.forEach(l=>{x.fillText(l,P,y);y+=62});x.font=`400 24px ${FB}`;x.globalAlpha=.92;y-=20;sl.forEach(l=>{y+=34;x.fillText(l,P,y)});x.globalAlpha=1;
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  cards.forEach(c=>{rr(c.x,c.y,cw,c.h,18);x.fillStyle=C.card;x.fill();x.strokeStyle=C.line;x.lineWidth=1.5;x.stroke();
+    let Y=c.y+ip+24;x.fillStyle=C.acc;x.font=`700 22px ${FM}`;x.fillText(c.d.head,c.x+ip,Y);x.fillStyle=C.ink;x.font=`700 20px ${FB}`;c.sub.forEach((l,i)=>x.fillText(l,c.x+ip+90,Y+i*28));Y+=(c.sub.length-1)*28+14;
+    if(c.mapH){const bx=c.x+ip,by=Y,bw=cw-2*ip,bh=c.mapH;rr(bx,by,bw,bh,10);x.fillStyle=C.soft;x.fill();const pts=c.d.pts,lat0=pts.reduce((s,a)=>s+a.location.lat,0)/pts.length,k=Math.cos(lat0*Math.PI/180);
+      const xs=pts.map(a=>a.location.lng*k),ys=pts.map(a=>-a.location.lat),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys),pd=18;const sc=Math.min((bw-2*pd)/Math.max(mxx-mnx,1e-4),(bh-2*pd)/Math.max(mxy-mny,1e-4));
+      const ox=bx+(bw-(mxx-mnx)*sc)/2,oy=by+(bh-(mxy-mny)*sc)/2;const pp=pts.map((a,i)=>[ox+(xs[i]-mnx)*sc,oy+(ys[i]-mny)*sc]);
+      x.strokeStyle="#1a73e8";x.lineWidth=3;x.beginPath();pp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
+      pp.forEach((q,i)=>{x.beginPath();x.arc(q[0],q[1],11,0,Math.PI*2);x.fillStyle="#EA4335";x.fill();x.fillStyle="#fff";x.font=`700 12px ${FB}`;x.textAlign="center";x.fillText(String(i+1),q[0],q[1]+4);x.textAlign="left"});Y+=c.mapH+14}
+    Y+=16;c.rows.forEach(r=>{Y+=22;x.fillStyle=r.a==="✈"?C.sun:C.muted;x.font=`500 18px ${FM}`;x.fillText(r.a,c.x+ip,Y);x.fillStyle=C.ink;x.font=`400 20px ${FB}`;r.l.forEach((l,i)=>x.fillText(l,c.x+ip+c.tw,Y+i*29));Y+=(r.l.length-1)*29+15});
+    if(!c.rows.length){x.fillStyle=C.muted;x.font=`400 20px ${FB}`;x.fillText(T("自由活動","Free time"),c.x+ip,Y+28)}});
+  x.fillStyle=C.muted;x.font=`400 18px ${FB}`;x.fillText(T("漫行圖 自由行","Manxing Map")+" · spickertop-afk.github.io/manxing-travel",P,H-30);x.textAlign="right";x.fillText(new Date().toLocaleDateString(EN()?"en-US":"zh-TW"),W-P,H-30);x.textAlign="left";
+  return cv}
+async function downloadTripImage(spec){const [kind,id]=spec.split(":");toast(T("正在產生行程圖…","Making your trip image…"));const cv=await tripImage(kind,id);if(!cv)return;
+  const D=tripImgData(kind,id);cv.toBlob(b=>{if(!b){toast(T("無法產生圖片","Couldn't make the image"));return}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${(D.title||"trip").replace(/[\\/:*?"<>|]/g,"")}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(T("已下載行程圖","Trip image downloaded"))},"image/png")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-trip-img]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();downloadTripImage(b.dataset.tripImg)},true);
 function legShort(km){if(km<.15)return T("步行 2 分","2 min walk");if(km<=1.5)return T(`步行 ${Math.max(3,Math.round(km/4.5*60/5)*5)} 分`,`${Math.max(3,Math.round(km/4.5*60/5)*5)} min walk`);if(km<=60)return T(`交通約 ${Math.round((km/22*60+10)/5)*5} 分`,`~${Math.round((km/22*60+10)/5)*5} min transit`);return T(`約 ${Math.round(km/70*10)/10} 小時`,`~${Math.round(km/70*10)/10} h`)}
 let lfP=null;
 function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve(window.L);if(lfP)return lfP;
