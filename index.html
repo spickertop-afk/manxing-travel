@@ -1515,9 +1515,17 @@ async function tripImage(kind,id){const D=tripImgData(kind,id);if(!D)return;try{
   const m=document.createElement("canvas").getContext("2d");
   m.font=`700 50px ${FD}`;const tl=imgWrap(m,D.title,W-2*P);m.font=`400 24px ${FB}`;const sl=imgWrap(m,D.sub,W-2*P);
   const HH=Math.max(photo?400:240,P+60+tl.length*62+sl.length*34+40);
-  const cards=D.days.map(d=>{m.font=`400 20px ${FB}`;const sub=imgWrap(m,d.sub,cw-2*ip-90);const tw2=d.rows.every(r=>r[0]==="•")?26:tw;const rows=d.rows.map(([a,b])=>({a,l:imgWrap(m,b,cw-2*ip-tw2)}));const mapH=d.pts.length>1?96:0;
+  const cards=D.days.map(d=>{m.font=`400 20px ${FB}`;const sub=imgWrap(m,d.sub,cw-2*ip-90);const tw2=d.rows.every(r=>r[0]==="•")?26:tw;const rows=d.rows.map(([a,b])=>({a,l:imgWrap(m,b,cw-2*ip-tw2)}));const mapH=d.pts.length?210:0;
     const h=ip+30+sub.length*28+(mapH?mapH+14:0)+10+rows.reduce((s,r)=>s+r.l.length*29+8,0)+(rows.length?0:30)+ip;return {d,sub,rows,mapH,h,tw:tw2}});
   const colY=Array(cols).fill(HH+G);cards.forEach(c=>{const k=colY.indexOf(Math.min(...colY));c.x=P+k*(cw+G);c.y=colY[k];colY[k]+=c.h+G});
+  const TS=256,wx=(lng,z)=>(lng+180)/360*TS*2**z,wy=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*TS*2**z};
+  const tiles=new Map();
+  cards.forEach(c=>{if(!c.mapH)return;const bw=cw-2*ip,bh=c.mapH,pd=30,pts=c.d.pts;let z=16;
+    if(pts.length>1){for(z=17;z>3;z--){const xs=pts.map(a=>wx(a.location.lng,z)),ys=pts.map(a=>wy(a.location.lat,z));if(Math.max(...xs)-Math.min(...xs)<=bw-2*pd&&Math.max(...ys)-Math.min(...ys)<=bh-2*pd)break}}
+    const xs=pts.map(a=>wx(a.location.lng,z)),ys=pts.map(a=>wy(a.location.lat,z));const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
+    c.mp={z,x0:cx-bw/2,y0:cy-bh/2,pp:pts.map((a,i)=>[xs[i]-(cx-bw/2),ys[i]-(cy-bh/2)]),tl:[]};const n=2**z;
+    for(let tx=Math.floor(c.mp.x0/TS);tx<=Math.floor((c.mp.x0+bw)/TS);tx++)for(let ty=Math.floor(c.mp.y0/TS);ty<=Math.floor((c.mp.y0+bh)/TS);ty++){if(ty<0||ty>=n)continue;const u=`https://tile.openstreetmap.org/${z}/${((tx%n)+n)%n}/${ty}.png`;c.mp.tl.push([tx,ty,u]);if(!tiles.has(u))tiles.set(u,null)}});
+  await Promise.all([...tiles.keys()].map(u=>new Promise(ok=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{tiles.set(u,im);ok()};im.onerror=()=>ok();im.src=u;setTimeout(ok,6000)})));
   const H=Math.max(...colY)+70;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
   x.fillStyle=C.bg;x.fillRect(0,0,W,H);
   if(photo){const r=Math.max(W/photo.width,HH/photo.height),pw=photo.width*r,ph=photo.height*r;x.save();x.beginPath();x.rect(0,0,W,HH);x.clip();x.drawImage(photo,(W-pw)/2,(HH-ph)/2,pw,ph);x.restore();const g=x.createLinearGradient(0,0,0,HH);g.addColorStop(0,"rgba(10,25,27,.15)");g.addColorStop(1,"rgba(10,25,27,.85)");x.fillStyle=g;x.fillRect(0,0,W,HH)}
@@ -1527,7 +1535,12 @@ async function tripImage(kind,id){const D=tripImgData(kind,id);if(!D)return;try{
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
   cards.forEach(c=>{rr(c.x,c.y,cw,c.h,18);x.fillStyle=C.card;x.fill();x.strokeStyle=C.line;x.lineWidth=1.5;x.stroke();
     let Y=c.y+ip+24;x.fillStyle=C.acc;x.font=`700 22px ${FM}`;x.fillText(c.d.head,c.x+ip,Y);x.fillStyle=C.ink;x.font=`700 20px ${FB}`;c.sub.forEach((l,i)=>x.fillText(l,c.x+ip+90,Y+i*28));Y+=(c.sub.length-1)*28+14;
-    if(c.mapH){const bx=c.x+ip,by=Y,bw=cw-2*ip,bh=c.mapH;rr(bx,by,bw,bh,10);x.fillStyle=C.soft;x.fill();const pts=c.d.pts,lat0=pts.reduce((s,a)=>s+a.location.lat,0)/pts.length,k=Math.cos(lat0*Math.PI/180);
+    if(c.mapH&&c.mp&&c.mp.tl.some(t=>tiles.get(t[2]))){const bx=c.x+ip,by=Y,bw=cw-2*ip,bh=c.mapH,mp=c.mp;x.save();rr(bx,by,bw,bh,10);x.fillStyle=C.soft;x.fill();x.clip();
+      mp.tl.forEach(([tx,ty,u])=>{const im=tiles.get(u);if(im)x.drawImage(im,bx+tx*TS-mp.x0,by+ty*TS-mp.y0,TS,TS)});
+      const pp=mp.pp.map(q=>[bx+q[0],by+q[1]]);if(pp.length>1){x.lineJoin="round";x.strokeStyle="#fff";x.lineWidth=7;x.beginPath();pp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.strokeStyle="#1a73e8";x.lineWidth=4;x.stroke()}
+      pp.forEach((q,i)=>{const px=q[0],py=q[1];x.beginPath();x.moveTo(px,py);x.bezierCurveTo(px-4,py-8,px-12,py-14,px-12,py-22);x.arc(px,py-22,12,Math.PI,0);x.bezierCurveTo(px+12,py-14,px+4,py-8,px,py);x.closePath();x.fillStyle="#EA4335";x.fill();x.strokeStyle="#B31412";x.lineWidth=1.2;x.stroke();x.fillStyle="#fff";x.font=`700 13px ${FB}`;x.textAlign="center";x.fillText(String(i+1),px,py-17);x.textAlign="left"});
+      x.font=`400 11px ${FB}`;const at="© OpenStreetMap";const aw=x.measureText(at).width+10;x.fillStyle="rgba(255,255,255,.85)";x.fillRect(bx+bw-aw,by+bh-16,aw,16);x.fillStyle="#555";x.fillText(at,bx+bw-aw+5,by+bh-4);x.restore();Y+=c.mapH+14}
+    else if(c.mapH&&c.d.pts.length>1){const bx=c.x+ip,by=Y,bw=cw-2*ip,bh=c.mapH;rr(bx,by,bw,bh,10);x.fillStyle=C.soft;x.fill();const pts=c.d.pts,lat0=pts.reduce((s,a)=>s+a.location.lat,0)/pts.length,k=Math.cos(lat0*Math.PI/180);
       const xs=pts.map(a=>a.location.lng*k),ys=pts.map(a=>-a.location.lat),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys),pd=18;const sc=Math.min((bw-2*pd)/Math.max(mxx-mnx,1e-4),(bh-2*pd)/Math.max(mxy-mny,1e-4));
       const ox=bx+(bw-(mxx-mnx)*sc)/2,oy=by+(bh-(mxy-mny)*sc)/2;const pp=pts.map((a,i)=>[ox+(xs[i]-mnx)*sc,oy+(ys[i]-mny)*sc]);
       x.strokeStyle="#1a73e8";x.lineWidth=3;x.beginPath();pp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
