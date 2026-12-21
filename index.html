@@ -1496,59 +1496,105 @@ function editorPage(id){const t=getTrip(id);if(!t)return notFound();if(edMapOpen
    </aside></div></div>`}
 
 let edMapOpen=new Set();
-/* ---------- trip overview image (PNG) ---------- */
-function tripImgData(kind,id){const tx=x=>EN()&&typeof trText==="function"?trText(String(x)):String(x);
-  if(kind==="my"){const t=getTrip(id);if(!t)return null;const d=DEST[t.dest];const ph=d&&DPHOTO[d.id];
-    const wd=iso=>new Date(iso+"T00:00:00").toLocaleDateString(EN()?"en-US":"zh-TW",{month:"numeric",day:"numeric",weekday:"short"});
-    return {title:t.name,sub:[t.destName,T(`${t.start.replaceAll("-","/")} 出發・${t.days.length} 天・${t.pax||1} 人`,`From ${t.start} · ${t.days.length} days · ${t.pax||1} travellers`),t.hotel?T("住宿：","Stay: ")+t.hotel:""].filter(Boolean).join(T("・"," · ")),photo:ph&&ph.src,
-      days:t.days.map((day,i)=>{const sc=schedule(t,i);return {head:`DAY ${i+1}`,sub:wd(addDays(t.start,i)),rows:[...sc.notes.filter(n=>n.includes("抵達")).map(n=>["✈",tx(n)]),...sc.rows.map(r=>[hhmm(r.st),r.s.name]),...sc.notes.filter(n=>!n.includes("抵達")).map(n=>["✈",tx(n)])],pts:day.stops.map(s=>s.aid&&ATTR[s.aid]).filter(a=>a&&a.location)}})}}
-  const t=TRIPS.find(x=>x.id===id);if(!t)return null;const ph=DPHOTO[t.dests[0]];
-  return {title:t.title,sub:[t.country,t.city,T(`${t.days} 天`,`${t.days} days`)].filter(Boolean).join(T("・"," · ")),photo:ph&&ph.src,
-    days:t.plan.map(([h,items],i)=>({head:`DAY ${i+1}`,sub:h,rows:items.map(x=>["•",x]),pts:dayStops(t.dayPlans[i]).filter(a=>a.location)}))}}
 function imgWrap(ctx,text,w){const out=[];let line="";for(const ch of Array.from(String(text))){const nx=line+ch;if(ctx.measureText(nx).width>w&&line&&!/[，。、」』）》！？：；,.)!?:;]/.test(ch)){
       const sp=/[^\s\u3000-\u9fff\uff00-\uffef]/.test(ch)&&/[^\s\u3000-\u9fff\uff00-\uffef]$/.test(line)?line.lastIndexOf(" "):-1;if(sp>0){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch.trim()?ch:""}}else line=nx}if(line)out.push(line);return out.length?out:[""]}
-async function tripImage(kind,id){const D=tripImgData(kind,id);if(!D)return;try{await document.fonts.ready}catch(e){}
-  const W=1080,P=48,G=24,cols=D.days.length>1?2:1,cw=(W-2*P-G*(cols-1))/cols,ip=22,tw=64;
-  const FB=getComputedStyle(document.body).fontFamily,FD=getComputedStyle(document.documentElement).getPropertyValue("--f-display")||FB,FM='"IBM Plex Mono",ui-monospace,monospace';
-  const C={bg:"#f7f4ee",card:"#ffffff",ink:"#1c2b2d",muted:"#6b7a7c",line:"#e3e0d8",acc:"#0f6e74",sun:"#e9a92b",soft:"#e3eeec"};
-  let photo=null;if(D.photo){photo=await new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=D.photo;setTimeout(()=>ok(null),4000)})}
+/* ---------- trip overview poster (layout after the Okinawa overview) ---------- */
+function posterData(kind,id){const tx=x=>EN()&&typeof trText==="function"?trText(String(x)):String(x);let t,themes=null,dated=true;
+  if(kind==="my"){t=getTrip(id);if(!t)return null}else{const rt=TRIPS.find(x=>x.id===id);if(!rt)return null;t=tripFromRecommended(rt);themes=rt.dayPlans.map(d=>L(d.title));dated=false;t.name=rt.title}
+  const wd=iso=>new Date(iso+"T00:00:00").toLocaleDateString(EN()?"en-US":"zh-TW",{month:"numeric",day:"numeric",weekday:"short"});
+  const d0=DEST[t.dest];const days=[],pts=[],notes=[],srcs=new Set(),hl=[];const seen=new Set();
+  t.days.forEach((day,i)=>{const sc=schedule(t,i);const date=addDays(t.start,i);const dow=new Date(date+"T00:00:00").getDay();const rows=[];
+    sc.notes.filter(n=>n.includes("抵達")).forEach(n=>{const m=/^(\d\d:\d\d)\s*(.*)$/.exec(n);rows.push({time:m?m[1]:"✈",name:T("抵達","Arrive")+(t.out.no?` ${t.out.no}`:""),sub:tx(m?m[2]:n),fl:1})});
+    sc.rows.forEach((r,j)=>{const a=r.s.aid&&ATTR[r.s.aid];const oh=a&&openHours(a,dow);const nx=sc.rows[j+1];
+      const sub=[T(`停留約 ${Math.round(r.s.dur/15)*15>=60?(Math.round(r.s.dur/15)*15/60).toFixed(r.s.dur%60?1:0)+" 小時":r.s.dur+" 分"}`,`~${r.s.dur>=60?(r.s.dur/60).toFixed(r.s.dur%60?1:0)+" h":r.s.dur+" min"}`),oh?T(`營業 ${hhmm(oh[0])}–${hhmm(oh[1])}`,`open ${hhmm(oh[0])}–${hhmm(oh[1])}`):"",nx?T(`到下一站約 ${nx.leg} 分`,`${nx.leg} min to next`):""].filter(Boolean).join(T("，",", "));
+      rows.push({time:hhmm(r.st),name:r.s.name,sub,big:isBig(a)});
+      if(a&&a.location)pts.push({lat:a.location.lat,lng:a.location.lng,day:i,time:hhmm(r.st),name:r.s.name});
+      if(a&&!seen.has(a.id)){seen.add(a.id);hl.push({name:L(a.name),sub:[CAT[a.category]||"",a.opening&&(a.opening.hours||(a.opening.closed_days||[]).length)?openText(a.opening):"",a.booking_required?T("需預約","Book ahead"):""].filter(Boolean).join(T("　","  ")),big:isBig(a)});
+        if(a.booking_required)notes.push(T(`${L(a.name)}需要事先預約。`,`Book ${L(a.name)} ahead.`));
+        if(dated&&(a.opening&&a.opening.closed_days||[]).includes(DOWK[dow]))notes.push(T(`${L(a.name)}${DAYN[DOWK[dow]]}休館，排在 ${date.slice(5).replace("-","/")} 要改日。`,`${L(a.name)} is closed on ${DAYN[DOWK[dow]]} (${date.slice(5)}).`));
+        (a.sources||[]).forEach(s=>{try{srcs.add(new URL(s.url).hostname.replace(/^www\./,""))}catch(e){}})}});
+    sc.notes.filter(n=>!n.includes("抵達")).forEach(n=>{const m=/^(\d\d:\d\d)\s*(.*)$/.exec(n);rows.push({time:m?m[1]:"✈",name:T("出發去機場","Leave for airport"),sub:tx(m?m[2]:n),fl:1})});
+    if(sc.warn)notes.push(tx(sc.warn));
+    const cut=v=>{v=String(v).replace(/[。.]$/,"");const n=/[\u3040-\u9fff]/.test(v)?12:24;return Array.from(v).length>n?Array.from(v).slice(0,n-1).join("").replace(/\s+\S*$/,"")+"…":v};const th=themes&&themes[i]?themes[i]:(day.stops.slice(0,2).map(s=>cut(s.name)).join(T("・"," · "))||T("自由活動","Free time"));
+    days.push({head:dated?wd(date):`DAY ${i+1}`,sub:th,rows})});
+  const fl=[];if(dated&&t.out&&t.out.arr)fl.push(T(`去程 ${t.out.arr.slice(5,10).replace("-","/")} ${t.out.arr.slice(11,16)} 抵達${t.out.no?"（"+t.out.no+"）":""}`,`Arrive ${t.out.arr.slice(5,10)} ${t.out.arr.slice(11,16)}${t.out.no?" ("+t.out.no+")":""}`));
+  if(dated&&t.back&&t.back.dep)fl.push(T(`回程 ${t.back.dep.slice(5,10).replace("-","/")} ${t.back.dep.slice(11,16)} 起飛${t.back.no?"（"+t.back.no+"）":""}`,`Depart ${t.back.dep.slice(5,10)} ${t.back.dep.slice(11,16)}${t.back.no?" ("+t.back.no+")":""}`));
+  if(!fl.length&&t.hotel)fl.push(T("住宿：","Stay: ")+t.hotel);
+  notes.push(T("營業時間、票價與交通時間為估算，出發前請再用 Google 地圖或官網確認。","Hours, prices and travel times are estimates. Check Google Maps or official sites before you go."));
+  const end=addDays(t.start,t.days.length-1);
+  const wk=iso=>new Date(iso+"T00:00:00").toLocaleDateString(EN()?"en-US":"zh-TW",{weekday:"short"});
+  return {title:t.name,range:dated?T(`${t.start.replaceAll("-","/")}（${wk(t.start)}）– ${end.slice(5).replace("-","/")}（${wk(end)}）`,`${t.start} (${wk(t.start)}) – ${end.slice(5)} (${wk(end)})`):T(`${t.days.length} 天`,`${t.days.length} days`),
+    dest:d0?L(d0.name):(t.destName||""),flights:fl,hl:hl.slice(0,10),days,pts,notes:[...new Set(notes)].slice(0,6),sources:[...srcs].slice(0,6)}}
+async function tripImage(kind,id){const D=posterData(kind,id);if(!D)return null;try{await document.fonts.ready}catch(e){}
+  const W=1800,M=60,G=22;const FB=getComputedStyle(document.body).fontFamily,FM='"IBM Plex Mono",ui-monospace,monospace';
+  const C={bg:"#f4efe6",card:"#fffdf9",ink:"#22302f",muted:"#7b8584",line:"#e6dfd2",acc:"#0f7b80",org:"#d9762b",tag:"#f8f3ea"};
+  const DC=["#0f7b80","#d9822b","#2e8b57","#7b4fb5","#5b6770","#c0392b","#2f6db5","#b5651d","#227c9d","#8e44ad"];
   const m=document.createElement("canvas").getContext("2d");
-  m.font=`700 50px ${FD}`;const tl=imgWrap(m,D.title,W-2*P);m.font=`400 24px ${FB}`;const sl=imgWrap(m,D.sub,W-2*P);
-  const HH=Math.max(photo?400:240,P+60+tl.length*62+sl.length*34+40);
-  const cards=D.days.map(d=>{m.font=`400 20px ${FB}`;const sub=imgWrap(m,d.sub,cw-2*ip-90);const tw2=d.rows.every(r=>r[0]==="•")?26:tw;const rows=d.rows.map(([a,b])=>({a,l:imgWrap(m,b,cw-2*ip-tw2)}));const mapH=d.pts.length?210:0;
-    const h=ip+30+sub.length*28+(mapH?mapH+14:0)+10+rows.reduce((s,r)=>s+r.l.length*29+8,0)+(rows.length?0:30)+ip;return {d,sub,rows,mapH,h,tw:tw2}});
-  const colY=Array(cols).fill(HH+G);cards.forEach(c=>{const k=colY.indexOf(Math.min(...colY));c.x=P+k*(cw+G);c.y=colY[k];colY[k]+=c.h+G});
+  /* layout: day columns */
+  const per=Math.min(5,Math.max(1,D.days.length)),cw=(W-2*M-(per-1)*G)/per,ip=20,tw=82;
+  const cols=D.days.map((d,i)=>{m.font=`700 24px ${FB}`;const ell=(a,k)=>{if(a.length<=k)return a;a=a.slice(0,k);a[k-1]=a[k-1].replace(/.$/,"")+"…";return a};const hs=ell(imgWrap(m,d.sub,cw-2*ip),2);const rows=d.rows.map(r=>{m.font=`700 23px ${FB}`;const nl=ell(imgWrap(m,r.name,cw-2*ip-tw),3);m.font=`400 18px ${FB}`;const sl=r.sub?imgWrap(m,r.sub,cw-2*ip-tw):[];return {r,nl,sl,h:nl.length*32+sl.length*26+28}});
+    return {d,i,hs,rows,hh:28+44+hs.length*32+16,bh:rows.reduce((s,x)=>s+x.h,0)+(rows.length?20:60)}});
+  /* top row */
+  const topH=Math.max(520,Math.ceil(Math.min(10,D.hl.length)/2)*92+110);
+  const headH=150;let y0=M+headH+30;const topY=y0;y0+=topH+34;
+  const rowsY=[];for(let k=0;k<cols.length;k+=per){const grp=cols.slice(k,k+per);const h=Math.max(...grp.map(c=>c.hh+c.bh));rowsY.push({grp,y:y0,h});y0+=h+G}
+  m.font=`400 22px ${FB}`;const nl=imgWrap(m,(T("要注意：","Note: "))+D.notes.join(" "),W-2*M-60);const noteH=nl.length*36+44;const noteY=y0+10;y0=noteY+noteH+30;const H=y0+50;
+  /* tiles for map */
+  const mapW=(W-2*M)*.4-G/2,mapX=W-M-mapW,mapIn={x:mapX+28,y:topY+76,w:mapW-56,h:topH-104};
   const TS=256,wx=(lng,z)=>(lng+180)/360*TS*2**z,wy=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*TS*2**z};
-  const tiles=new Map();
-  cards.forEach(c=>{if(!c.mapH)return;const bw=cw-2*ip,bh=c.mapH,pd=30,pts=c.d.pts;let z=16;
-    if(pts.length>1){for(z=17;z>3;z--){const xs=pts.map(a=>wx(a.location.lng,z)),ys=pts.map(a=>wy(a.location.lat,z));if(Math.max(...xs)-Math.min(...xs)<=bw-2*pd&&Math.max(...ys)-Math.min(...ys)<=bh-2*pd)break}}
-    const xs=pts.map(a=>wx(a.location.lng,z)),ys=pts.map(a=>wy(a.location.lat,z));const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
-    c.mp={z,x0:cx-bw/2,y0:cy-bh/2,pp:pts.map((a,i)=>[xs[i]-(cx-bw/2),ys[i]-(cy-bh/2)]),tl:[]};const n=2**z;
-    for(let tx=Math.floor(c.mp.x0/TS);tx<=Math.floor((c.mp.x0+bw)/TS);tx++)for(let ty=Math.floor(c.mp.y0/TS);ty<=Math.floor((c.mp.y0+bh)/TS);ty++){if(ty<0||ty>=n)continue;const u=`https://tile.openstreetmap.org/${z}/${((tx%n)+n)%n}/${ty}.png`;c.mp.tl.push([tx,ty,u]);if(!tiles.has(u))tiles.set(u,null)}});
-  await Promise.all([...tiles.keys()].map(u=>new Promise(ok=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{tiles.set(u,im);ok()};im.onerror=()=>ok();im.src=u;setTimeout(ok,6000)})));
-  const H=Math.max(...colY)+70;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
-  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
-  if(photo){const r=Math.max(W/photo.width,HH/photo.height),pw=photo.width*r,ph=photo.height*r;x.save();x.beginPath();x.rect(0,0,W,HH);x.clip();x.drawImage(photo,(W-pw)/2,(HH-ph)/2,pw,ph);x.restore();const g=x.createLinearGradient(0,0,0,HH);g.addColorStop(0,"rgba(10,25,27,.15)");g.addColorStop(1,"rgba(10,25,27,.85)");x.fillStyle=g;x.fillRect(0,0,W,HH)}
-  else{x.fillStyle=C.acc;x.fillRect(0,0,W,HH)}
-  x.fillStyle="#fff";x.textBaseline="alphabetic";x.font=`700 22px ${FM}`;x.globalAlpha=.85;x.fillText(T("漫行圖・行程總覽","MANXING MAP · TRIP OVERVIEW"),P,P+24);x.globalAlpha=1;
-  let y=HH-34-tl.length*62+20-sl.length*34;x.font=`700 50px ${FD}`;tl.forEach(l=>{x.fillText(l,P,y);y+=62});x.font=`400 24px ${FB}`;x.globalAlpha=.92;y-=20;sl.forEach(l=>{y+=34;x.fillText(l,P,y)});x.globalAlpha=1;
+  const tiles=new Map();let mp=null;
+  if(D.pts.length){let z=16;const pd=50;if(D.pts.length>1)for(z=17;z>3;z--){const xs=D.pts.map(a=>wx(a.lng,z)),ys=D.pts.map(a=>wy(a.lat,z));if(Math.max(...xs)-Math.min(...xs)<=mapIn.w-2*pd&&Math.max(...ys)-Math.min(...ys)<=mapIn.h-2*pd)break}
+    const xs=D.pts.map(a=>wx(a.lng,z)),ys=D.pts.map(a=>wy(a.lat,z));const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2;
+    mp={z,x0:cx-mapIn.w/2,y0:cy-mapIn.h/2,pp:D.pts.map((a,i)=>[xs[i]-(cx-mapIn.w/2),ys[i]-(cy-mapIn.h/2)]),tl:[]};const n=2**z;
+    for(let tx=Math.floor(mp.x0/TS);tx<=Math.floor((mp.x0+mapIn.w)/TS);tx++)for(let ty=Math.floor(mp.y0/TS);ty<=Math.floor((mp.y0+mapIn.h)/TS);ty++){if(ty<0||ty>=n)continue;const u=`https://tile.openstreetmap.org/${z}/${((tx%n)+n)%n}/${ty}.png`;mp.tl.push([tx,ty,u]);tiles.set(u,null)}
+    await Promise.all([...tiles.keys()].map(u=>new Promise(ok=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{tiles.set(u,im);ok()};im.onerror=()=>ok();im.src=u;setTimeout(ok,6000)})))}
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");x.textBaseline="alphabetic";
   const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
-  cards.forEach(c=>{rr(c.x,c.y,cw,c.h,18);x.fillStyle=C.card;x.fill();x.strokeStyle=C.line;x.lineWidth=1.5;x.stroke();
-    let Y=c.y+ip+24;x.fillStyle=C.acc;x.font=`700 22px ${FM}`;x.fillText(c.d.head,c.x+ip,Y);x.fillStyle=C.ink;x.font=`700 20px ${FB}`;c.sub.forEach((l,i)=>x.fillText(l,c.x+ip+90,Y+i*28));Y+=(c.sub.length-1)*28+14;
-    if(c.mapH&&c.mp&&c.mp.tl.some(t=>tiles.get(t[2]))){const bx=c.x+ip,by=Y,bw=cw-2*ip,bh=c.mapH,mp=c.mp;x.save();rr(bx,by,bw,bh,10);x.fillStyle=C.soft;x.fill();x.clip();
-      mp.tl.forEach(([tx,ty,u])=>{const im=tiles.get(u);if(im)x.drawImage(im,bx+tx*TS-mp.x0,by+ty*TS-mp.y0,TS,TS)});
-      const pp=mp.pp.map(q=>[bx+q[0],by+q[1]]);if(pp.length>1){x.lineJoin="round";x.strokeStyle="#fff";x.lineWidth=7;x.beginPath();pp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.strokeStyle="#1a73e8";x.lineWidth=4;x.stroke()}
-      pp.forEach((q,i)=>{const px=q[0],py=q[1];x.beginPath();x.moveTo(px,py);x.bezierCurveTo(px-4,py-8,px-12,py-14,px-12,py-22);x.arc(px,py-22,12,Math.PI,0);x.bezierCurveTo(px+12,py-14,px+4,py-8,px,py);x.closePath();x.fillStyle="#EA4335";x.fill();x.strokeStyle="#B31412";x.lineWidth=1.2;x.stroke();x.fillStyle="#fff";x.font=`700 13px ${FB}`;x.textAlign="center";x.fillText(String(i+1),px,py-17);x.textAlign="left"});
-      x.font=`400 11px ${FB}`;const at="© OpenStreetMap";const aw=x.measureText(at).width+10;x.fillStyle="rgba(255,255,255,.85)";x.fillRect(bx+bw-aw,by+bh-16,aw,16);x.fillStyle="#555";x.fillText(at,bx+bw-aw+5,by+bh-4);x.restore();Y+=c.mapH+14}
-    else if(c.mapH&&c.d.pts.length>1){const bx=c.x+ip,by=Y,bw=cw-2*ip,bh=c.mapH;rr(bx,by,bw,bh,10);x.fillStyle=C.soft;x.fill();const pts=c.d.pts,lat0=pts.reduce((s,a)=>s+a.location.lat,0)/pts.length,k=Math.cos(lat0*Math.PI/180);
-      const xs=pts.map(a=>a.location.lng*k),ys=pts.map(a=>-a.location.lat),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys),pd=18;const sc=Math.min((bw-2*pd)/Math.max(mxx-mnx,1e-4),(bh-2*pd)/Math.max(mxy-mny,1e-4));
-      const ox=bx+(bw-(mxx-mnx)*sc)/2,oy=by+(bh-(mxy-mny)*sc)/2;const pp=pts.map((a,i)=>[ox+(xs[i]-mnx)*sc,oy+(ys[i]-mny)*sc]);
-      x.strokeStyle="#1a73e8";x.lineWidth=3;x.beginPath();pp.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();
-      pp.forEach((q,i)=>{x.beginPath();x.arc(q[0],q[1],11,0,Math.PI*2);x.fillStyle="#EA4335";x.fill();x.fillStyle="#fff";x.font=`700 12px ${FB}`;x.textAlign="center";x.fillText(String(i+1),q[0],q[1]+4);x.textAlign="left"});Y+=c.mapH+14}
-    Y+=16;c.rows.forEach(r=>{Y+=22;x.fillStyle=r.a==="✈"?C.sun:C.muted;x.font=`500 18px ${FM}`;x.fillText(r.a,c.x+ip,Y);x.fillStyle=C.ink;x.font=`400 20px ${FB}`;r.l.forEach((l,i)=>x.fillText(l,c.x+ip+c.tw,Y+i*29));Y+=(r.l.length-1)*29+15});
-    if(!c.rows.length){x.fillStyle=C.muted;x.font=`400 20px ${FB}`;x.fillText(T("自由活動","Free time"),c.x+ip,Y+28)}});
-  x.fillStyle=C.muted;x.font=`400 18px ${FB}`;x.fillText(T("漫行圖 自由行","Manxing Map")+" · spickertop-afk.github.io/manxing-travel",P,H-30);x.textAlign="right";x.fillText(new Date().toLocaleDateString(EN()?"en-US":"zh-TW"),W-P,H-30);x.textAlign="left";
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+  /* header */
+  x.font=`500 30px ${FB}`;const flW=Math.max(0,...D.flights.map(f=>x.measureText(f).width));
+  x.font=`400 34px ${FB}`;const rW=x.measureText(D.range).width;let tf=78;x.font=`500 ${tf}px ${FB}`;const room=W-2*M-flW-60;
+  const one=()=>x.measureText(D.title).width+24+rW<=room;while(!one()&&tf>56){tf-=4;x.font=`500 ${tf}px ${FB}`}
+  if(one()){x.fillStyle=C.acc;x.fillText(D.title,M,M+100);const tW=x.measureText(D.title).width;x.font=`400 34px ${FB}`;x.fillStyle=C.org;x.fillText(D.range,M+tW+24,M+100)}
+  else{tf=60;x.font=`500 ${tf}px ${FB}`;while(x.measureText(D.title).width>room&&tf>40){tf-=4;x.font=`500 ${tf}px ${FB}`}let tt=D.title;while(x.measureText(tt).width>room&&tt.length>4)tt=tt.slice(0,-2);if(tt!==D.title)tt+="…";x.fillStyle=C.acc;x.fillText(tt,M,M+70);x.font=`400 32px ${FB}`;x.fillStyle=C.org;x.fillText(D.range,M,M+124)}
+  x.textAlign="right";x.font=`500 30px ${FB}`;x.fillStyle=C.ink;D.flights.forEach((f,i)=>x.fillText(f,W-M,M+52+i*46));if(!D.flights.length&&D.dest&&!D.title.includes(D.dest)){x.fillStyle=C.muted;x.fillText(D.dest,W-M,M+80)}x.textAlign="left";
+  x.fillStyle=C.acc;x.fillRect(M,M+headH-6,W-2*M,5);
+  /* highlights panel */
+  const hlW=(W-2*M)*.6-G/2;rr(M,topY,hlW,topH,26);x.fillStyle=C.card;x.fill();
+  x.fillStyle=C.acc;x.font=`500 32px ${FB}`;x.fillText(T("★ 這趟的景點","★ Places on this trip"),M+32,topY+56);
+  const hcw=(hlW-64-18)/2;D.hl.slice(0,10).forEach((h,i)=>{const cx=M+32+(i%2)*(hcw+18),cy=topY+84+Math.floor(i/2)*92;rr(cx,cy,hcw,80,10);x.fillStyle=C.tag;x.fill();x.fillStyle=h.big?C.org:C.org;x.fillRect(cx,cy,5,80);
+    x.fillStyle=C.ink;x.font=`500 26px ${FB}`;x.fillText(imgWrap(x,h.name,hcw-40)[0],cx+22,cy+34);x.fillStyle=C.muted;x.font=`400 19px ${FB}`;x.fillText(imgWrap(x,h.sub||"",hcw-40)[0]||"",cx+22,cy+64)});
+  if(!D.hl.length){x.fillStyle=C.muted;x.font=`400 22px ${FB}`;x.fillText(T("還沒有加入景點。","No places yet."),M+32,topY+110)}
+  /* map panel */
+  rr(mapX,topY,mapW,topH,26);x.fillStyle=C.card;x.fill();x.fillStyle=C.acc;x.font=`500 32px ${FB}`;x.fillText(T("路線地圖","Route map"),mapX+28,topY+56);
+  x.save();rr(mapIn.x,mapIn.y,mapIn.w,mapIn.h,12);x.fillStyle="#e8e4da";x.fill();x.clip();
+  if(mp){mp.tl.forEach(([tx,ty,u])=>{const im=tiles.get(u);if(im)x.drawImage(im,mapIn.x+tx*TS-mp.x0,mapIn.y+ty*TS-mp.y0,TS,TS)});
+    const P=mp.pp.map(q=>[mapIn.x+q[0],mapIn.y+q[1]]);
+    D.days.forEach((_,di)=>{const q=P.filter((_,k)=>D.pts[k].day===di);if(q.length<2)return;x.lineJoin="round";x.strokeStyle="#fff";x.lineWidth=8;x.beginPath();q.forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.strokeStyle=DC[di%DC.length];x.lineWidth=4.5;x.stroke()});
+    const boxes=[];P.forEach((p,k)=>{const a=D.pts[k],col=DC[a.day%DC.length];const px=p[0],py=p[1];
+      x.beginPath();x.moveTo(px,py);x.bezierCurveTo(px-4,py-8,px-13,py-15,px-13,py-24);x.arc(px,py-24,13,Math.PI,0);x.bezierCurveTo(px+13,py-15,px+4,py-8,px,py);x.closePath();x.fillStyle=col;x.fill();x.strokeStyle="#fff";x.lineWidth=2;x.stroke();
+      x.fillStyle="#fff";x.font=`700 14px ${FB}`;x.textAlign="center";x.fillText(String(a.day+1),px,py-19);x.textAlign="left";
+      x.font=`600 16px ${FM}`;const lb=`D${a.day+1} ${a.time}`;const lw=x.measureText(lb).width+12;let lx=px+14,ly=py-40;if(lx+lw>mapIn.x+mapIn.w)lx=px-14-lw;
+      const hit=()=>boxes.some(b=>lx<b[0]+b[2]&&lx+lw>b[0]&&ly<b[1]+22&&ly+22>b[1]);let tries=0;for(;tries<4&&hit();tries++)ly+=24;if(hit())return;boxes.push([lx,ly,lw]);
+      rr(lx,ly,lw,22,6);x.fillStyle="rgba(255,255,255,.93)";x.fill();x.strokeStyle=col;x.lineWidth=1.5;x.stroke();x.fillStyle=col;x.fillText(lb,lx+6,ly+16)});
+    x.font=`400 13px ${FB}`;const at="© OpenStreetMap";const aw=x.measureText(at).width+12;x.fillStyle="rgba(255,255,255,.85)";x.fillRect(mapIn.x+mapIn.w-aw,mapIn.y+mapIn.h-18,aw,18);x.fillStyle="#555";x.fillText(at,mapIn.x+mapIn.w-aw+6,mapIn.y+mapIn.h-5)}
+  else{x.fillStyle=C.muted;x.font=`400 22px ${FB}`;x.fillText(T("加入資料庫裡的景點後就會顯示地圖。","Add places from our database to see the map."),mapIn.x+20,mapIn.y+40)}
+  x.restore();
+  /* legend */
+  /* day columns */
+  rowsY.forEach(R=>R.grp.forEach((c,k)=>{const cx=M+k*(cw+G),cy=R.y,col=DC[c.i%DC.length];x.save();rr(cx,cy,cw,R.h,24);x.fillStyle=C.card;x.fill();x.clip();x.fillStyle=col;x.fillRect(cx,cy,cw,c.hh);x.restore();
+    x.fillStyle="#fff";x.font=`500 38px ${FB}`;x.fillText(c.d.head,cx+ip,cy+52);x.font=`500 24px ${FB}`;c.hs.forEach((l,i)=>x.fillText(l,cx+ip,cy+92+i*32));
+    let Y=cy+c.hh+14;c.rows.forEach((o,j)=>{const r=o.r;x.fillStyle=r.fl?C.org:col;x.font=`500 22px ${FM}`;x.fillText(r.time,cx+ip,Y+28);x.fillStyle=r.big||r.fl?C.org:C.ink;x.font=`700 23px ${FB}`;o.nl.forEach((l,i)=>x.fillText(l,cx+ip+tw,Y+28+i*32));
+      x.fillStyle=C.muted;x.font=`400 18px ${FB}`;o.sl.forEach((l,i)=>x.fillText(l,cx+ip+tw,Y+28+o.nl.length*32-4+i*26));Y+=o.h;
+      if(j<c.rows.length-1){x.strokeStyle=C.line;x.setLineDash([4,4]);x.lineWidth=1.2;x.beginPath();x.moveTo(cx+ip,Y+4);x.lineTo(cx+cw-ip,Y+4);x.stroke();x.setLineDash([])}});
+    if(!c.rows.length){x.fillStyle=C.muted;x.font=`400 22px ${FB}`;x.fillText(T("自由活動","Free time"),cx+ip,Y+34)}}));
+  /* notes */
+  rr(M,noteY,W-2*M,noteH,20);x.fillStyle="#fdf1e4";x.fill();x.font=`400 22px ${FB}`;nl.forEach((l,i)=>{const yy=noteY+44+i*36;if(i===0){const k=T("要注意：","Note: ");x.fillStyle=C.org;x.fillText(k,M+30,yy);x.fillStyle=C.ink;x.fillText(l.slice(k.length),M+30+x.measureText(k).width,yy)}else{x.fillStyle=C.ink;x.fillText(l,M+30,yy)}});
+  x.fillStyle=C.muted;x.font=`400 19px ${FB}`;x.fillText(T("資料來源：","Sources: ")+(D.sources.length?D.sources.join("、"):T("漫行圖景點資料庫","Manxing Map database"))+T(`（${new Date().toLocaleDateString("zh-TW")} 產生）`,` (made ${new Date().toLocaleDateString("en-US")})`)+(mp?"・© OpenStreetMap":""),M,H-34);
+  x.textAlign="right";x.fillText(T("漫行圖・行程總覽","Manxing Map · Trip overview"),W-M,H-34);x.textAlign="left";
   return cv}
+function tripImgData(kind,id){const D=posterData(kind,id);return D&&{title:D.title}}
+
 async function downloadTripImage(spec){const [kind,id]=spec.split(":");toast(T("正在產生行程圖…","Making your trip image…"));const cv=await tripImage(kind,id);if(!cv)return;
   const D=tripImgData(kind,id);cv.toBlob(b=>{if(!b){toast(T("無法產生圖片","Couldn't make the image"));return}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${(D.title||"trip").replace(/[\\/:*?"<>|]/g,"")}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(T("已下載行程圖","Trip image downloaded"))},"image/png")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-trip-img]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();downloadTripImage(b.dataset.tripImg)},true);
