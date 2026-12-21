@@ -357,6 +357,8 @@ details.gs summary{cursor:pointer;color:var(--accent);width:max-content}
 .ehint{font-size:.78rem;color:var(--muted);margin:4px 0 0}
 .slist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}.slist a{color:var(--accent);font-size:.88rem}.slist small{display:block;color:var(--muted);font-size:.75rem}
 .pronly{display:none}
+.flbox{display:grid;gap:10px}.fltype{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fltype .chip{display:inline-flex;gap:4px;align-items:center;cursor:pointer}.fltype .chip input{margin:0}.fltype select,.flbox input{font:inherit;font-size:.9rem;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.flod{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end}.fldt,.flpx{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.flbox label{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--muted)}.flswap{height:36px}.flgo{justify-self:start}.flbox label[hidden]{display:none}.flbox .fltype label.chip{flex-direction:row;font-size:.88rem;color:var(--ink);padding:6px 12px}.fltype select{width:auto;flex:0 0 auto}
 .lmap .lfmap{height:320px;border-radius:var(--r);border:1px solid var(--line);z-index:0}
 .lfnote{font-size:.75rem;color:var(--muted);margin:6px 0 0}
 .lfpin span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);font:600 12px/1 'IBM Plex Mono',monospace;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -1283,6 +1285,7 @@ function savedPage(){
 function toolsPage(){
   const opts=TRIPS.map(t=>`<option value="${t.id}">${t.city.split("、")[0]}（${t.country}）</option>`).join("");
   return `<div class="wrap"><div class="page-head"><p class="eyebrow">Travel tools</p><h1>旅行工具</h1><p>出發前與旅途中常用的小工具。</p></div>
+  <div class="panel" style="margin-bottom:20px" id="flights"><h3>${T("機票比價","Compare flights")}</h3>${flightBox(toolFl||(toolFl=flToolDefaults()),"tool")}</div>
   <div class="tools">
     <div class="panel"><h3>匯率換算</h3>
       <div class="row2"><div><label for="x-amt">金額</label><input id="x-amt" type="number" value="10000"></div>
@@ -1307,7 +1310,7 @@ function calcTools(){
 }
 
 /* ---------- my own trips: editor with flights, stops and fare comparison ---------- */
-const AIRPORT={tokyo:"TYO",kamakura:"TYO",kyoto:"OSA",nara:"OSA",seoul:"SEL",bangkok:"BKK","chiang-mai":"CNX",paris:"PAR",lisbon:"LIS",sintra:"LIS",porto:"OPO",lucerne:"ZRH",interlaken:"ZRH",zermatt:"ZRH",reykjavik:"KEF","south-iceland":"KEF","new-york":"NYC",cusco:"CUZ","sacred-valley":"CUZ","machu-picchu":"CUZ",christchurch:"CHC",queenstown:"ZQN",wanaka:"ZQN",tekapo:"CHC",aoraki:"CHC",fiordland:"ZQN",marrakech:"RAK",merzouga:"FEZ",fes:"FEZ"};
+const AIRPORT={"tokyo": "TYO", "kamakura": "TYO", "kyoto": "OSA", "nara": "OSA", "bangkok": "BKK", "chiang-mai": "CNX", "seoul": "SEL", "lisbon": "LIS", "sintra": "LIS", "porto": "OPO", "paris": "PAR", "lucerne": "ZRH", "interlaken": "ZRH", "zermatt": "ZRH", "reykjavik": "KEF", "south-iceland": "KEF", "new-york": "NYC", "cusco": "CUZ", "sacred-valley": "CUZ", "machu-picchu": "CUZ", "christchurch": "CHC", "tekapo": "CHC", "aoraki": "CHC", "wanaka": "ZQN", "queenstown": "ZQN", "fiordland": "ZQN", "marrakech": "RAK", "merzouga": "FEZ", "fes": "FEZ", "osaka": "OSA", "hokkaido-sapporo": "SPK", "okinawa": "OKA", "hiroshima": "HIJ", "fuji-five-lakes": "TYO", "taipei": "TPE", "jiufen": "TPE", "tainan": "TNN", "hualien": "HUN", "hong-kong": "HKG", "macau": "MFM", "beijing": "BJS", "shanghai": "SHA", "singapore": "SIN", "kuala-lumpur": "KUL", "penang": "PEN", "bali": "DPS", "hanoi": "HAN", "ha-long": "HAN", "hoi-an": "DAD", "ho-chi-minh": "SGN", "siem-reap": "SAI", "phuket": "HKT", "busan": "PUS", "jeju": "CJU", "cebu": "CEB", "delhi-agra": "DEL", "jaipur": "JAI", "maldives": "MLE", "dubai": "DXB", "istanbul": "IST", "cappadocia": "NAV", "london": "LON", "edinburgh": "EDI", "rome": "ROM", "florence": "FLR", "venice": "VCE", "amalfi": "NAP", "milan": "MIL", "barcelona": "BCN", "madrid": "MAD", "seville": "SVQ", "berlin": "BER", "munich": "MUC", "vienna": "VIE", "salzburg-hallstatt": "SZG", "prague": "PRG", "budapest": "BUD", "amsterdam": "AMS", "bruges-brussels": "BRU", "athens": "ATH", "santorini": "JTR", "dubrovnik": "DBV", "bergen-fjords": "BGO", "copenhagen": "CPH", "dublin": "DUB", "lapland": "RVN", "los-angeles": "LAX", "san-francisco": "SFO", "las-vegas-grand-canyon": "LAS", "honolulu": "HNL", "orlando": "ORL", "vancouver": "YVR", "banff": "YYC", "toronto-niagara": "YTO", "mexico-city": "MEX", "cancun": "CUN", "rio": "RIO", "buenos-aires": "BUE", "patagonia": "FTE", "iguazu": "IGR", "havana": "HAV", "sydney": "SYD", "melbourne": "MEL", "cairns": "CNS", "uluru": "AYQ", "auckland-rotorua": "AKL", "fiji": "NAN", "cairo-giza": "CAI", "luxor": "LXR", "petra-wadi-rum": "AMM", "cape-town": "CPT", "masai-mara": "NBO", "serengeti-zanzibar": "JRO", "alishan": "KHH", "sun-moon-lake": "RMQ", "kaohsiung": "KHH", "kenting": "KHH", "taichung": "RMQ", "krakow": "KRK", "stockholm": "STO", "kandy-sigiriya": "CMB", "kathmandu-pokhara": "KTM", "luang-prabang": "LPQ", "tbilisi": "TBS", "cartagena": "CTG", "galapagos": "GPS", "arenal": "SJO", "uyuni": "UYU", "lake-bled": "LJU", "malta": "MLA", "hakone": "TYO", "kanazawa": "KMQ", "takayama-shirakawago": "NGO", "xian": "XIY", "guilin-yangshuo": "KWL", "chengdu": "CTU", "krabi": "KBV", "nice-riviera": "NCE", "cinque-terre": "PSA"};
 const myTrips=()=>sget("mx-trips",[]);const saveTrips=l=>sset("mx-trips",l);
 const getTrip=id=>myTrips().find(t=>t.id===id);
 function putTrip(t){const l=myTrips();const i=l.findIndex(x=>x.id===t.id);i<0?l.unshift(t):l[i]=t;saveTrips(l)}
@@ -1350,13 +1353,44 @@ function schedule(t,i){const d=t.days[i];let cur=toMin(d.start)??540;const notes
   let warn="";if(i===t.days.length-1&&t.back.dep){const dep=new Date(t.back.dep);if(!isNaN(dep)){const m=dep.getHours()*60+dep.getMinutes();const lim=m-180;notes.push(`${hhmm(lim)} 前出發去機場（${t.back.no||"回程班機"} ${hhmm(m)} 起飛，建議提早 3 小時）`);if(cur>lim)warn=`這天行程會排到 ${hhmm(cur)}，晚於去機場的時間，建議刪減或移到前一天。`}}
   if(cur>23*60)warn=warn||`這天行程排到 ${hhmm(cur)}，有點太滿了。`;
   return {rows,end:cur,notes,warn}}
-function fareLinks(t){const to=AIRPORT[t.dest]||"";const o=(t.origin||"TPE").toUpperCase();const d1=t.start,d2=addDays(t.start,t.days.length-1);const yy=s=>s.slice(2).replaceAll("-","");const p=Math.max(1,+t.pax||1);
-  if(!to)return `<p class="note">先選目的地，才能帶入機場代碼比價。</p>`;
-  return `<div class="gsrow"><span>${o} ⇄ ${to}・${d1.slice(5).replace("-","/")}–${d2.slice(5).replace("-","/")}・${p} 人：</span>
-  <a href="https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from ${o} to ${to} on ${d1} through ${d2} ${p} adults`)}" target="_blank" rel="noopener">Google 航班</a>
-  <a href="https://www.skyscanner.com.tw/transport/flights/${o.toLowerCase()}/${to.toLowerCase()}/${yy(d1)}/${yy(d2)}/?adultsv2=${p}" target="_blank" rel="noopener">Skyscanner</a>
-  <a href="https://www.kayak.com/flights/${o}-${to}/${d1}/${d2}/${p}adults" target="_blank" rel="noopener">KAYAK</a>
-  <a href="${gsURL(`${o} ${to} 機票 ${d1} ${d2} 便宜`)}" target="_blank" rel="noopener">Google 搜尋機票</a></div>`}
+const ORIGINS=[["TPE","台北桃園","Taipei Taoyuan"],["TSA","台北松山","Taipei Songshan"],["KHH","高雄","Kaohsiung"],["RMQ","台中","Taichung"],["HKG","香港","Hong Kong"],["MFM","澳門","Macau"],["SIN","新加坡","Singapore"],["KUL","吉隆坡","Kuala Lumpur"],["BKK","曼谷","Bangkok"],["TYO","東京","Tokyo"],["OSA","大阪","Osaka"],["SEL","首爾","Seoul"],["SHA","上海","Shanghai"],["BJS","北京","Beijing"],["SYD","雪梨","Sydney"],["LON","倫敦","London"],["PAR","巴黎","Paris"],["NYC","紐約","New York"],["LAX","洛杉磯","Los Angeles"],["YVR","溫哥華","Vancouver"]];
+function apList(){const m=new Map();ORIGINS.forEach(([c,z,e])=>m.set(c,T(z,e)));DB.destinations.forEach(d=>{const c=AIRPORT[d.id];if(c&&!m.has(c))m.set(c,L(d.name))});return [...m.entries()]}
+function apCode(v){v=(v||"").trim();const m=/\b([A-Za-z]{3})\b/.exec(v);if(m&&(v.length===3||/[A-Z]{3}/.test(v)))return m[1].toUpperCase();const hit=apList().find(([c,n])=>n===v||v.includes(n));if(hit)return hit[0];const d=DB.destinations.find(x=>L(x.name)===v||x.name.en===v||x.name["zh-Hant"]===v);return d&&AIRPORT[d.id]||""}
+const CABIN={y:["經濟艙","Economy","economy","economy"],w:["豪華經濟艙","Premium economy","premium economy","premiumeconomy"],c:["商務艙","Business","business","business"],f:["頭等艙","First","first","first"]};
+function flUrls(f){const o=apCode(f.from),d=apCode(f.to);const ow=f.type==="ow";const ad=Math.max(1,+f.ad||1),ch=Math.max(0,+f.ch||0),inf=Math.max(0,+f.inf||0);const cb=CABIN[f.cab]||CABIN.y;
+  const who=`${ad} adult${ad>1?"s":""}${ch?` ${ch} child${ch>1?"ren":""}`:""}${inf?` ${inf} infant${inf>1?"s":""} on lap`:""}`;
+  const q=`Flights from ${o||f.from} to ${d||f.to} on ${f.d1}${ow?" one way":` through ${f.d2}`} ${cb[2]} class ${who}`;
+  const gf=`https://www.google.com/travel/flights?hl=${EN()?"en":"zh-TW"}&curr=${EN()?"USD":"TWD"}&q=${encodeURIComponent(q)}`;
+  if(!o||!d)return {gf,ok:false};const yy=x=>x.slice(2).replaceAll("-","");
+  const kids=[...Array(ch).fill(8),...Array(inf).fill(1)];
+  const sky=`https://www.skyscanner.com.tw/transport/flights/${o.toLowerCase()}/${d.toLowerCase()}/${yy(f.d1)}/${ow?"":yy(f.d2)+"/"}?adultsv2=${ad}${kids.length?"&childrenv2="+kids.join("%7C"):""}&cabinclass=${cb[3]}&rtn=${ow?0:1}`;
+  const kc=[...Array(ch).fill("11"),...Array(inf).fill("1L")];
+  const kay=`https://www.kayak.com/flights/${o}-${d}/${f.d1}${ow?"":"/"+f.d2}${f.cab&&f.cab!=="y"?"/"+cb[3]:""}/${ad}adults${kc.length?"/children-"+kc.join("-"):""}?sort=bestflight_a`;
+  return {gf,ok:true,o,d,sky,kay,gs:gsURL(`${o} ${d} 機票 ${f.d1}${ow?"":" "+f.d2} 便宜`)}}
+function flDefaults(t){const p=Math.max(1,+t.pax||1);return Object.assign({type:"rt",from:t.origin||"TPE",to:AIRPORT[t.dest]||t.destName||"",d1:t.start,d2:addDays(t.start,Math.max(0,t.days.length-1)),ad:p,ch:0,inf:0,cab:"y"},t.fl||{})}
+function flOut(f){const u=flUrls(f);return `<a class="btn flgo" href="${u.gf}" target="_blank" rel="noopener">${T("用 Google 航班搜尋","Search on Google Flights")}</a>
+   ${u.ok?`<div class="gsrow" style="margin-top:8px"><span>${T("也比一比：","Also compare: ")}${u.o} ⇄ ${u.d}</span><a href="${u.sky}" target="_blank" rel="noopener">Skyscanner</a><a href="${u.kay}" target="_blank" rel="noopener">KAYAK</a><a href="${u.gs}" target="_blank" rel="noopener">${T("Google 搜尋機票","Google flight search")}</a></div>`:`<p class="note" style="margin:8px 0 0">${T("輸入城市或三碼機場代碼（例如 TPE、NRT），就能同時帶入其他比價網站。","Type a city or 3-letter airport code (e.g. TPE, NRT) to fill in other comparison sites too.")}</p>`}`}
+function flightBox(f,ctx){const id=x=>`fl-${ctx}-${x}`;
+  return `<div class="flbox" data-flctx="${ctx}">
+   <div class="fltype" role="radiogroup" aria-label="${T("行程類型","Trip type")}">${[["rt",T("來回","Round trip")],["ow",T("單程","One way")]].map(([v,l])=>`<label class="chip"><input type="radio" name="${id("type")}" value="${v}" data-flk="type" ${f.type===v?"checked":""}>${l}</label>`).join("")}
+    <select data-flk="cab" aria-label="${T("艙等","Cabin")}">${Object.entries(CABIN).map(([k,v])=>`<option value="${k}" ${f.cab===k?"selected":""}>${T(v[0],v[1])}</option>`).join("")}</select></div>
+   <div class="flod"><label>${T("出發地","From")}<input data-flk="from" list="dl-ap" value="${esc(f.from)}" placeholder="${T("城市或機場代碼","City or airport code")}" autocomplete="off"></label>
+    <button type="button" class="mini-btn flswap" data-flswap aria-label="${T("對調出發地與目的地","Swap from and to")}">⇄</button>
+    <label>${T("目的地","To")}<input data-flk="to" list="dl-ap" value="${esc(f.to)}" placeholder="${T("城市或機場代碼","City or airport code")}" autocomplete="off"></label></div>
+   <div class="fldt"><label>${T("出發日期","Depart")}<input type="date" data-flk="d1" value="${f.d1}"></label><label class="fld2" ${f.type==="ow"?"hidden":""}>${T("回程日期","Return")}<input type="date" data-flk="d2" value="${f.d2}" min="${f.d1}"></label></div>
+   <div class="flpx">${[["ad",T("成人","Adults"),1],["ch",T("兒童 2–11 歲","Children 2–11"),0],["inf",T("嬰兒（坐大人腿上）","Infants on lap"),0]].map(([k,l,mn])=>`<label>${l}<input type="number" min="${mn}" max="9" data-flk="${k}" value="${f[k]}"></label>`).join("")}</div>
+   <div class="flout">${flOut(f)}</div>
+   <datalist id="dl-ap">${apList().map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join("")}</datalist>
+   <p class="note" style="margin:8px 0 0">${T("票價在各網站上即時查詢，本站不經手訂位與付款。","Prices are checked live on each site. We don't handle booking or payment.")}</p></div>`}
+function fareLinks(t){return flightBox(flDefaults(t),"ed")}
+let toolFl=null;
+function flApply(box,key,val){const ctx=box.dataset.flctx;const ed=$("#editor");
+  if(ctx==="ed"&&ed){const t=getTrip(ed.dataset.trip);const f=flDefaults(t);f[key]=val;if(key==="d1"&&f.d2<f.d1)f.d2=f.d1;t.fl=f;putTrip(t);return f}
+  toolFl=toolFl||flToolDefaults();toolFl[key]=val;if(key==="d1"&&toolFl.d2<toolFl.d1)toolFl.d2=toolFl.d1;sset("mx-fl",toolFl);return toolFl}
+function flToolDefaults(){return Object.assign({type:"rt",from:"TPE",to:"",d1:addDays(isoDay(Date.now()),30),d2:addDays(isoDay(Date.now()),35),ad:1,ch:0,inf:0,cab:"y"},sget("mx-fl",{}))}
+function flRepaint(box,f){if(!box.isConnected)return;box.querySelector(".flout").innerHTML=flOut(f);box.querySelector(".fld2").hidden=f.type==="ow";const set=(k,v)=>{const n=box.querySelector(`[data-flk="${k}"]`);if(n&&n.value!==String(v))n.value=v};["from","to","d1","d2","ad","ch","inf"].forEach(k=>set(k,f[k]));const d2=box.querySelector('[data-flk="d2"]');if(d2)d2.min=f.d1}
+document.addEventListener("change",e=>{const box=e.target.closest&&e.target.closest("[data-flctx]");if(!box||!e.target.dataset.flk||!box.isConnected)return;e.stopImmediatePropagation();const k=e.target.dataset.flk;let v=e.target.value;if(["ad","ch","inf"].includes(k))v=Math.max(k==="ad"?1:0,Math.min(9,+v||0));flRepaint(box,flApply(box,k,v))},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-flswap]");if(!b)return;e.stopImmediatePropagation();const box=b.closest("[data-flctx]");const fr=box.querySelector('[data-flk="from"]').value,to=box.querySelector('[data-flk="to"]').value;flApply(box,"from",to);flRepaint(box,flApply(box,"to",fr))},true);
 function myTripsSection(){const l=myTrips();return `<div class="acts" style="margin-bottom:12px"><button class="btn" type="button" data-new-trip>＋ 自己排一個新行程</button></div>
   ${l.length?`<div class="glist" style="margin-bottom:28px">${l.map(t=>`<a class="gitem" href="#edit-${t.id}"><span class="k">${t.start.replaceAll("-","/")} 出發・${t.days.length} 天・${t.days.reduce((a,d)=>a+d.stops.length,0)} 個行程點${t.out.no?"・去程 "+esc(t.out.no):""}</span><strong>${esc(t.name)}</strong><p>${esc(t.destName||"未選目的地")}</p></a>`).join("")}</div>`:`<p class="note" style="margin-bottom:24px">還沒有自己排的行程。可以從零開始，也可以在推薦行程或 AI 行程按「複製到我的行程自己改」。</p>`}`}
 function editorPage(id){const t=getTrip(id);if(!t)return notFound();if(edMapOpen.trip!==id){edMapOpen=new Set();edMapOpen.trip=id}const dests=DB.destinations.slice().sort((a,b)=>L(a.name).localeCompare(L(b.name),"zh-Hant"));
@@ -1399,7 +1433,6 @@ function editorPage(id){const t=getTrip(id);if(!t)return notFound();if(edMapOpen
       <label>起飛<input type="datetime-local" data-fl="${k}" data-ff="dep" value="${t[k].dep||""}"></label><label>抵達<input type="datetime-local" data-fl="${k}" data-ff="arr" value="${t[k].arr||""}"></label>
       ${t[k].no?`<a class="gsl1" href="${gsURL(t[k].no+" 航班 動態")}" target="_blank" rel="noopener">查 ${esc(t[k].no)} 航班動態</a>`:""}</fieldset>`).join("")}</div>
     <div class="panel"><h3>機票比價</h3>
-     <label class="lb">出發機場代碼<input data-f="origin" value="${esc(t.origin||"TPE")}" maxlength="3" style="text-transform:uppercase" placeholder="TPE"></label>
      ${fareLinks(t)}
      <p class="note" style="margin:6px 0 10px">比價網站的即時價格無法直接抓進本頁。看到合適的票價可以記在下面，自動排出最便宜的選項。</p>
      <form class="quote" id="quote-form"><input name="src" placeholder="來源，例如 Skyscanner" aria-label="來源"><input name="air" placeholder="航空公司／航班" aria-label="航空公司"><input name="price" type="number" min="0" placeholder="總價（TWD）" aria-label="總價"><button class="btn" type="submit">記下</button></form>
@@ -1508,7 +1541,7 @@ function tripPlainText(t){return [`${t.name}（${t.destName||""}）`,`出發：$
 function tripFromRecommended(rt){const t=newTrip({name:rt.title,dest:rt.dests[0]||"",destName:L((DEST[rt.dests[0]]||{}).name),daysArr:rt.dayPlans.map(d=>{const seen=new Set();const stops=[];d.items.forEach(x=>{const ids=(x.attraction_ids||[]).filter(id=>ATTR[id]&&!seen.has(id));if(ids.length)ids.forEach(id=>{seen.add(id);stops.push(mkStop(id))});else if(!(x.attraction_ids||[]).length)stops.push(mkStop(null,L(x.text),45))});return {start:"09:00",stops}})});return t}
 function tripFromAI(){const {it,p}=aiCur;const ds=matchDests(p.dest);return newTrip({name:it.title||p.dest,dest:ds[0]?ds[0].id:"",destName:ds[0]?L(ds[0].name):p.dest,daysArr:it.days.map(d=>({start:d.items[0]&&/^\d{1,2}:\d{2}/.test(d.items[0].time)?d.items[0].time.padStart(5,"0"):"09:00",stops:d.items.map(x=>{const s=mkStop(x.aid||null,x.name,(parseFloat(x.duration)||1)*(/分/.test(x.duration)?1:60));return s})}))})}
 function editorChange(e){const ed=$("#editor");if(!ed)return false;const t=getTrip(ed.dataset.trip);const f=e.target.dataset;
-  if(f.f){const v=e.target.value;if(f.f==="ndays"){const n=Math.min(30,Math.max(1,+v||1));while(t.days.length<n)t.days.push({start:"09:00",stops:[]});if(t.days.length>n){const extra=t.days.splice(n).flatMap(d=>d.stops);t.days[n-1].stops.push(...extra)}}
+  if(f.f){const v=e.target.value;if(t.fl){const dk={dest:["to"],start:["d1","d2"],ndays:["d2"],pax:["ad"]}[f.f];if(dk)dk.forEach(k=>delete t.fl[k])}if(f.f==="ndays"){const n=Math.min(30,Math.max(1,+v||1));while(t.days.length<n)t.days.push({start:"09:00",stops:[]});if(t.days.length>n){const extra=t.days.splice(n).flatMap(d=>d.stops);t.days[n-1].stops.push(...extra)}}
     else if(f.f==="dest"){t.dest=v;t.destName=v?L(DEST[v].name):"";if(t.name==="我的行程"&&v)t.name=`${t.destName} ${t.days.length} 天`}else if(f.f==="origin")t.origin=v.toUpperCase();else t[f.f]=v}
   else if(f.df){t.days[+f.day][f.df]=e.target.value}
   else if(f.sf){const d=t.days[+f.day];const s=d.stops.find(x=>x.id===f.stop);if(f.sf==="day"){d.stops=d.stops.filter(x=>x!==s);t.days[+e.target.value].stops.push(s)}else s[f.sf]=f.sf==="dur"?+e.target.value:e.target.value}
