@@ -933,7 +933,8 @@ const RULES=`【規劃原則】
 7. why 用一句話具體連結到旅客的興趣或習慣，不要空泛。
 8. 只推薦真實存在、你有把握的地點；需要預約或營業時間不固定的，在 desc 提醒。
 9. 出發月份若已知，考慮季節（花季、雨季、節慶）。
-10. 若有【可用景點清單】，優先從清單挑選並填入 attraction_id，並避開該景點的休館日；清單外的地點 attraction_id 填 null。`;
+10. 若有【可用景點清單】，優先從清單挑選並填入 attraction_id，並避開該景點的休館日；清單外的地點 attraction_id 填 null。
+11. 需要大半天以上的景點（主題樂園、國家公園、一日遊、建議停留 5 小時以上）要從早上開園就去，並單獨排一天，不要排在下午或傍晚；夜景、夜市、夜生活與表演排在晚餐後。`;
 function baseText(){const b=TRIPS.find(t=>t.id===baseTrip);if(!b)return "";return `\n【參考的推薦行程，可依問卷調整】\n${tripText(b)}\n`}
 const fullPrompt=p=>`你是資深自由行規劃師，為全球自由行旅客量身規劃行程。請根據下面的旅客問卷，規劃 ${p.days} 天的逐日行程，${LANG==="en"?"Write ALL output text (titles, descriptions, reasons, tips) in English.":"全部使用繁體中文"}。\n\n【旅客問卷】\n${profileText(p)}\n${baseText()}${catalogText(p.dest)}\n${RULES}\n\n【輸出格式】只回覆一個 JSON 物件，不要其他文字，days 陣列要剛好 ${p.days} 天：\n${FULL_SHAPE}`;
 const refinePrompt=(p,it,ask)=>`你是資深自由行規劃師。以下是旅客問卷和目前的行程，旅客想要調整。請依照修改要求調整，沒被要求改動的部分盡量保留，回傳完整的新行程。${LANG==="en"?"Write ALL output text (titles, descriptions, reasons, tips) in English.":"全部使用繁體中文"}。\n\n【旅客問卷】\n${profileText(p)}\n${catalogText(p.dest)}\n【目前行程 JSON】\n${JSON.stringify(it)}\n\n【旅客的修改要求】\n${ask}\n\n${RULES}\n\n【輸出格式】只回覆一個 JSON 物件，不要其他文字，格式同下：\n${FULL_SHAPE}`;
@@ -1016,6 +1017,8 @@ const CAT_INT={"temple-shrine":"history-culture","palace-castle":"history-cultur
 const R_TYPE={food:"美食",market:"美食",activity:"體驗",show:"體驗","transport-experience":"體驗"};
 const R_PER={"悠閒":3,"適中":4,"緊湊":5},R_NEAR_KM=120;
 const R_START={"早鳥":450,"一般":540,"晚起":630};
+const BIG_MIN=300;const DAYTIME_CAT=new Set(["temple-shrine","museum","palace-castle","park-garden","nature"]);const isDaytime=a=>!!a&&DAYTIME_CAT.has(a.category)&&!isNight(a);const isBig=a=>!!a&&(+a.duration_min||0)>=BIG_MIN;
+const isNight=a=>!!a&&((a.interests||[]).includes("nightlife")||a.category==="show"||((a.interests||[]).includes("night-view")&&!["temple-shrine","museum","palace-castle","park-garden","nature"].includes(a.category))||/觀星|星空|夜市|夜景/.test((a.name&&a.name["zh-Hant"])||"")||/stargaz|night market/i.test((a.name&&a.name.en)||""));
 function rIntIds(names){const s=new Set();names.forEach(n=>DB.taxonomy.interests.forEach(i=>{if(L(i.name)===n||(i.synonyms||[]).includes(n))s.add(i.id)}));return s}
 const rAmt=p=>p&&p.type==="paid"?Math.round(((+p.min||0)+(+(p.max||p.min)||0))/2):0;
 const rWords=s=>(s||"").split(/[、,，;；\s／/]+/).map(x=>x.trim()).filter(x=>x.length>=2);
@@ -1053,12 +1056,23 @@ function rTour(list,from){
   return out;
 }
 /* split sights into n days: each day starts from the best sight left and adds the nearest ones (25 km, then 60 km) */
+const R_CAP={"悠閒":330,"適中":420,"緊湊":510};
+/* split sights into n days: a day stays inside one city, sights within 25 km, and the day's visiting time fits the pace */
+function rGroup2(list,n,cap,per,easy){if(n<=0)return [];const dur=o=>isNight(o.a)?0:(+o.a.duration_min||90)*(easy?1.2:1)+25;
+  const cl={};list.forEach(o=>(cl[o.a.destination]=cl[o.a.destination]||[]).push(o));
+  const C=Object.values(cl).map(g=>({g,top:g.slice(0,per).reduce((s,o)=>s+Math.max(1,o.s),0),mins:g.reduce((s,o)=>s+dur(o),0),days:0}));
+  let used=0;while(used<n){let best=null,bv=0;C.forEach(c=>{const rem=c.mins-c.days*cap;if(c.days>0&&rem<cap*.35&&c.g.length/(c.days+1)<2.5)return;const v=c.top*(c.days?.85**c.days:1)*Math.min(1,rem/cap+.2);if(v>bv){bv=v;best=c}});if(!best)break;best.days++;used++}
+  const out=[];C.filter(c=>c.days).forEach(c=>{const left=c.g.slice();const all=DB.attractions.filter(a=>a.destination===c.g[0].a.destination&&a.location);let spread=0;if(all.length>1){const la=all.reduce((s,a)=>s+a.location.lat,0)/all.length,ln=all.reduce((s,a)=>s+a.location.lng,0)/all.length;spread=Math.max(...all.map(a=>hav({lat:la,lng:ln},a.location)))}const rad=spread>40?60:25;const tgt=Math.ceil(c.g.length/c.days),dcap=Math.min(cap,Math.max(cap*.6,c.mins/c.days*1.25));
+    for(let d=0;d<c.days&&left.length;d++){const g=[left.shift()];let mins=dur(g[0]);
+      while(g.length<Math.min(per,tgt+1)&&left.length){let b=-1,bk=1e9;left.forEach((o,i)=>{if(mins+dur(o)>dcap)return;const km=Math.min(...g.map(x=>rKm(x.a,o.a)));if(km<bk){bk=km;b=i}});if(b<0||bk>rad)break;const o=left.splice(b,1)[0];g.push(o);mins+=dur(o)+Math.max(0,rLeg(bk)-25)}
+      out.push(rTour(g))}});
+  while(out.length<n)out.push([]);return out}
 function rGroup(list,n){
   const left=list.slice(),out=[];let k=list.length;
   for(let d=0;d<n&&left.length;d++){const cap=Math.ceil(left.length/(n-d));const g=[left.shift()];
     for(const rad of [25,60])while(g.length<cap&&left.length){let b=-1,bk=1e9;left.forEach((o,i)=>{const km=Math.min(...g.map(x=>rKm(x.a,o.a)+(x.a.destination===o.a.destination?0:30)));if(km<bk){bk=km;b=i}});if(bk>rad)break;g.push(left.splice(b,1)[0])}
     out.push(rTour(g))}
-  left.forEach(o=>{let b=null,bk=1e9;out.forEach(g=>{if(g.length>=Math.ceil(list.length/n))return;const km=Math.min(...g.map(x=>rKm(x.a,o.a)));if(km<bk){bk=km;b=g}});(b||out.reduce((m,g)=>g.length<m.length?g:m,out[0])).push(o)});
+  left.forEach(o=>{let b=null,bk=1e9;const cap=Math.ceil(list.length/n)+1;out.forEach(g=>{const km=Math.min(...g.map(x=>rKm(x.a,o.a)+(x.a.destination===o.a.destination?0:30)))+(g.length>=cap?500:0);if(km<bk){bk=km;b=g}});(b||out[0]).push(o)});
   out.forEach((g,i)=>out[i]=rTour(g));
   if(out.length<2)return out;
   return rTour(out.map(g=>({a:g[0].a,g}))).map(o=>o.g);
@@ -1072,19 +1086,23 @@ function rWhy(o,p){
   const s=parts.join(T("，","; "));return EN()?s.charAt(0).toUpperCase()+s.slice(1)+".":s+"。";
 }
 function rSchedDay(list,p,no,base){
-  let t=R_START[p.rise]||540,lunch=false;const items=[],legs=[];let cost=0,prev=null;
+  if(list.some(o=>isBig(o.a))&&list.length>1)list=[list.find(o=>isBig(o.a))];
+  const night=list.filter(o=>isNight(o.a)&&!isBig(o.a));if(night.length&&night.length<list.length)list=[...list.filter(o=>!night.includes(o)),...night];
+  {const early=list.filter(o=>isDaytime(o.a)),mid=list.filter(o=>!isDaytime(o.a)&&!night.includes(o));if(early.length&&mid.length)list=[...early,...mid,...list.filter(o=>night.includes(o))]}
+  let t=list.length&&isBig(list[0].a)?Math.min(R_START[p.rise]||540,540):(R_START[p.rise]||540),lunch=false,dinner=false;const items=[],legs=[];let cost=0,prev=null;
   const meal=(nm,near)=>({time:hhmm(t),name:EN()?`${nm==="午餐"?"Lunch":"Dinner"} near ${near}`:`${nm}・${near}附近`,type:"美食",duration:T("1 小時","1 hour"),desc:T("先保留用餐時間，可用下方搜尋找附近餐廳。","Time kept free for a meal. Use the search below to find places nearby."),why:p.diet?T(`記得找符合「${p.diet}」的餐廳。`,`Look for places that suit: ${p.diet}.`):"",cost:0,aid:""});
   list.forEach(o=>{const a=o.a;
     if(prev){const km=rKm(prev,a);t+=rLeg(km);legs.push(`${L(prev.name)} → ${L(a.name)}${T("：",": ")}${legText(km)}`)}
     const near=a.access&&a.access.nearest_station?L(a.access.nearest_station):L(a.name);
     if(!lunch&&t>=705){items.push(meal("午餐",near));t+=60;lunch=true}
+    if(isNight(a)&&!isBig(a)&&!dinner&&items.some(i=>i.aid)){if(!lunch){t=Math.max(t,720);items.push(meal("午餐",near));t+=60;lunch=true}t=Math.max(t,1080);items.push(meal("晚餐",near));t=Math.max(t+60,1140);dinner=true}
     const d=Math.round((a.duration_min||90)*(p.easy?1.2:1));
     const cd=(a.opening&&a.opening.closed_days||[]).map(x=>DAYN[x]).join(JN());
-    items.push({time:hhmm(t),name:L(a.name),type:R_TYPE[a.category]||"景點",duration:rDur(d),desc:[a.tip?L(a.tip):"",cd?T(`${cd}休館。`,`Closed ${cd}.`):"",a.booking_required?T("需要事先預約。","Book ahead."):""].filter(Boolean).join(" "),why:rWhy(o,p),cost:rAmt(a.price),aid:a.id});
-    cost+=rAmt(a.price);t+=d+(p.easy?20:0);prev=a});
+    items.push({time:hhmm(t),name:L(a.name),type:R_TYPE[a.category]||"景點",duration:rDur(d),desc:[isBig(a)?T("需要大半天到一整天，建議一早開門就到，午餐在園區或景點內解決。","Needs most of the day. Arrive when it opens and have lunch there."):"",a.tip?L(a.tip):"",cd?T(`${cd}休館。`,`Closed ${cd}.`):"",a.booking_required?T("需要事先預約。","Book ahead."):""].filter(Boolean).join(" "),why:rWhy(o,p),cost:rAmt(a.price),aid:a.id});
+    cost+=rAmt(a.price);t+=d+(p.easy?20:0);if(isBig(a))lunch=true;prev=a});
   if(prev){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);
     if(!lunch&&list.length){t=Math.max(t,720);items.push(meal("午餐",near));t+=60}
-    t=Math.max(t,1080);items.push(meal("晚餐",near))}
+    if(!dinner){t=Math.max(t,1080);items.push(meal("晚餐",near))}}
   if(!list.length)items.push({time:hhmm(t),name:T("自由活動","Free time"),type:"休息",duration:"",desc:T("附近的景點已經都排進去了，這天可以逛街、補買伴手禮，或複製到我的行程自己加景點。","Every sight we have around here is already in your plan. Use this day for shopping or rest, or copy the trip to My trips and add your own."),why:"",cost:0,aid:""});
   const names=list.slice(0,2).map(o=>L(o.a.name));
   const st=list.length&&list[0].a.access&&list[0].a.access.nearest_station?L(list[0].a.access.nearest_station):"";
@@ -1113,8 +1131,9 @@ function ruleIt(p){
   const days=[];let n=0;
   blocks.forEach(bk=>{const pl=byD[bk.id];const m=Math.min(pl.length,bk.days*per);n+=m;
     /* fill each day with several sights close to each other; only when the list runs out does a day stay free */
-    const act=Math.min(bk.days,Math.max(1,Math.ceil(m/per),Math.round(m/minPer)));
-    const groups=rGroup(pl.slice(0,m),act);
+    const sel=pl.slice(0,m);const mustW=rWords(p.must);const isM=o=>mustW.some(w=>rHit(o.a,w));let bigs=[...sel.filter(o=>isBig(o.a)&&isM(o)),...sel.filter(o=>isBig(o.a)&&!isM(o)).slice(0,Math.floor(bk.days/3))].slice(0,Math.max(0,bk.days-(sel.some(o=>!isBig(o.a))?1:0)));if(!bigs.length&&sel.every(o=>isBig(o.a)))bigs=sel.slice(0,bk.days);
+    const rest=pl.filter(o=>!isBig(o.a));const left=bk.days-bigs.length;
+    const groups=[...rGroup2(rest,left,R_CAP[p.pace]||420,per,p.easy||p.who==="帶長輩"),...bigs.map(o=>[o])];groups.sort((x,y)=>(y.length?1:0)-(x.length?1:0));n+=groups.reduce((a,g)=>a+g.length,0)-m;
     for(let d=0;d<bk.days;d++)days.push(rSchedDay(groups[d]||[],p,days.length+1,bk.id))});
   const poolN=ids.reduce((s,id)=>s+byD[id].length,0);
   const nearUsed=[...new Set(days.flatMap(d=>d.items.filter(i=>i.aid).map(i=>ATTR[i.aid].destination)).filter(id=>r.near&&r.near[id]))];
@@ -1143,7 +1162,7 @@ function ruleRegenDay(n){
   let cand=r.pool.filter(o=>!usedElse.has(o.a.id)&&!mine.has(o.a.id));
   const dd=cur.items.find(i=>i.aid);if(dd){const b=ATTR[dd.aid];const bb=(r.pool.find(o=>o.a.id===b.id)||{}).base||b.destination;cand=cand.filter(o=>o.base===bb)}
   if(!cand.length){toast("這個城市資料庫裡的景點都已經排進行程了");return}
-  const seed=cand[0];cand=cand.sort((x,y)=>rKm(seed.a,x.a)-rKm(seed.a,y.a));
+  const seed=cand[0];if(isBig(seed.a)){aiCur.it.days=aiCur.it.days.map(d=>d.day===n?rSchedDay([seed],aiCur.p,n,seed.base):d);paintAI();toast(`第 ${n} 天已換成新的安排`);return}cand=cand.filter(o=>!isBig(o.a));cand=cand.sort((x,y)=>rKm(seed.a,x.a)-rKm(seed.a,y.a));
   const close=cand.filter(o=>rKm(seed.a,o.a)<=25);cand=(close.length>=Math.min(2,cand.length)?close:cand).slice(0,per);
   aiCur.it.days=aiCur.it.days.map(d=>d.day===n?rSchedDay(rTour(cand),aiCur.p,n,seed.base):d);paintAI();toast(`第 ${n} 天已換成新的安排`);
 }
@@ -1358,6 +1377,8 @@ function schedule(t,i){const d=t.days[i];let cur=toMin(d.start)??540;const notes
   const rows=d.stops.map((s,j)=>{if(j>0)cur+=legMin(d.stops[j-1],s);const fixed=toMin(s.time);if(fixed!=null)cur=Math.max(cur,fixed);const st=cur;cur+=+s.dur||60;return {s,st,en:cur,leg:j>0?legMin(d.stops[j-1],s):0}});
   let warn="";if(i===t.days.length-1&&t.back.dep){const dep=new Date(t.back.dep);if(!isNaN(dep)){const m=dep.getHours()*60+dep.getMinutes();const lim=m-180;notes.push(`${hhmm(lim)} 前出發去機場（${t.back.no||"回程班機"} ${hhmm(m)} 起飛，建議提早 3 小時）`);if(cur>lim)warn=`這天行程會排到 ${hhmm(cur)}，晚於去機場的時間，建議刪減或移到前一天。`}}
   if(cur>23*60)warn=warn||`這天行程排到 ${hhmm(cur)}，有點太滿了。`;
+  const late=rows.find(r=>isDaytime(r.s.aid&&ATTR[r.s.aid])&&r.st>=17*60);if(late&&!warn)warn=T(`${late.s.name}排在 ${hhmm(late.st)}，這類景點通常傍晚就關門，建議往前移。`,`${late.s.name} starts at ${hhmm(late.st)}; places like this usually close by early evening. Move it earlier.`);
+  const bg=rows.find(r=>isBig(r.s.aid&&ATTR[r.s.aid])&&r.st>660);if(bg&&!warn)warn=T(`${bg.s.name}需要大半天以上，${hhmm(bg.st)} 才到會玩不完。建議改成當天第一站，或用「這天輕鬆一點」把其他地點移走。`,`${bg.s.name} needs most of the day; arriving at ${hhmm(bg.st)} is too late. Make it the first stop, or use “Make this day lighter” to move the others.`);
   return {rows,end:cur,notes,warn}}
 const ORIGINS=[["TPE","台北桃園","Taipei Taoyuan"],["TSA","台北松山","Taipei Songshan"],["KHH","高雄","Kaohsiung"],["RMQ","台中","Taichung"],["HKG","香港","Hong Kong"],["MFM","澳門","Macau"],["SIN","新加坡","Singapore"],["KUL","吉隆坡","Kuala Lumpur"],["BKK","曼谷","Bangkok"],["TYO","東京","Tokyo"],["OSA","大阪","Osaka"],["SEL","首爾","Seoul"],["SHA","上海","Shanghai"],["BJS","北京","Beijing"],["SYD","雪梨","Sydney"],["LON","倫敦","London"],["PAR","巴黎","Paris"],["NYC","紐約","New York"],["LAX","洛杉磯","Los Angeles"],["YVR","溫哥華","Vancouver"]];
 function apList(){const m=new Map();ORIGINS.forEach(([c,z,e])=>m.set(c,T(z,e)));DB.destinations.forEach(d=>{const c=AIRPORT[d.id];if(c&&!m.has(c))m.set(c,L(d.name))});return [...m.entries()]}
@@ -1518,8 +1539,9 @@ function edPack(t){const items=edPackItems(t);const done=sget("mx-epack-"+t.id,[
    <div class="prog"><i style="width:${n/items.length*100}%"></i></div>
    <ul class="check">${items.map((x,i)=>`<li><label><input type="checkbox" id="ep-${i}" data-epack="${esc(x)}" ${done.includes(x)?"checked":""}><span>${esc(x)}</span></label></li>`).join("")}</ul>
    <p style="font-size:.78rem;color:var(--muted);margin:8px 0 0">${T("依目的地、班機、住宿和要預約的景點自動列出，勾選狀態記在這台裝置。","Built from your destination, flights, stay and sights that need booking. Ticks are saved on this device.")}</p></div>`}
-function lightenDay(t,i){const d=t.days[i];if(d.stops.length<2)return null;const keep=Math.max(1,Math.min(3,d.stops.length-1));const moved=[];
-  for(let j=d.stops.length-1;j>=0&&d.stops.length-moved.length>keep;j--){if(!d.stops[j].time)moved.unshift(d.stops[j])}
+function lightenDay(t,i){const d=t.days[i];if(d.stops.length<2)return null;const big=d.stops.find(s=>isBig(s.aid&&ATTR[s.aid]));const keep=big?1:Math.max(1,Math.min(3,d.stops.length-1));const moved=[];
+  if(big){d.stops=[big,...d.stops.filter(s=>s!==big)];d.stops.slice(1).forEach(s=>{if(!s.time)moved.push(s)})}
+  else for(let j=d.stops.length-1;j>=0&&d.stops.length-moved.length>keep;j--){if(!d.stops[j].time)moved.unshift(d.stops[j])}
   if(!moved.length)return null;d.stops=d.stops.filter(s=>!moved.includes(s));
   const load=x=>x.stops.reduce((a,s)=>a+(+s.dur||60),0);let k=-1;t.days.forEach((x,j)=>{if(j!==i&&(k<0||load(x)<load(t.days[k])))k=j});
   if(k<0||load(t.days[k])>=load(d)){if(t.days.length<30){t.days.splice(i+1,0,{start:"09:00",stops:[]});k=i+1}else if(k<0){d.stops.push(...moved);return null}}
@@ -1544,7 +1566,10 @@ document.addEventListener("drop",e=>{if(!dragS)return;const ol=e.target.closest&
 document.addEventListener("toggle",e=>{const m=e.target.dataset&&e.target.dataset.dmap;if(m==null)return;e.target.open?(edMapOpen.add(+m),initMaps()):edMapOpen.delete(+m)},true);
 function tripPlainText(t){return [`${t.name}（${t.destName||""}）`,`出發：${t.start}・${t.days.length} 天${t.hotel?"・住宿："+t.hotel:""}`,t.out.no?`去程：${t.out.no} ${t.out.dep.replace("T"," ")} → ${t.out.arr.replace("T"," ")}`:"",t.back.no?`回程：${t.back.no} ${t.back.dep.replace("T"," ")} → ${t.back.arr.replace("T"," ")}`:"",""]
   .concat(t.days.flatMap((d,i)=>{const sc=schedule(t,i);return [`【第 ${i+1} 天】${addDays(t.start,i)}`,...sc.notes.map(n=>"✈ "+n),...sc.rows.map(r=>`${hhmm(r.st)}  ${r.s.name}（${r.s.dur} 分）`),""]})).filter(x=>x!==null).join("\n")}
-function tripFromRecommended(rt){const t=newTrip({name:rt.title,dest:rt.dests[0]||"",destName:L((DEST[rt.dests[0]]||{}).name),daysArr:rt.dayPlans.map(d=>{const seen=new Set();const stops=[];d.items.forEach(x=>{const ids=(x.attraction_ids||[]).filter(id=>ATTR[id]&&!seen.has(id));if(ids.length)ids.forEach(id=>{seen.add(id);stops.push(mkStop(id))});else if(!(x.attraction_ids||[]).length)stops.push(mkStop(null,L(x.text),45))});return {start:"09:00",stops}})});return t}
+function tripFromRecommended(rt){const t=newTrip({name:rt.title,dest:rt.dests[0]||"",destName:L((DEST[rt.dests[0]]||{}).name),daysArr:rt.dayPlans.map(d=>{const seen=new Set();const stops=[];d.items.forEach(x=>{const ids=(x.attraction_ids||[]).filter(id=>ATTR[id]&&!seen.has(id));if(ids.length)ids.forEach(id=>{seen.add(id);stops.push(mkStop(id))});else if(!(x.attraction_ids||[]).length)stops.push(mkStop(null,L(x.text),45))});return {start:"09:00",stops}})});
+  const out=[];t.days.forEach(d=>{const big=d.stops.find(s=>isBig(s.aid&&ATTR[s.aid]));if(!big){out.push(d);return}const rest=d.stops.filter(s=>s!==big);
+    if(rest.reduce((a,s)=>a+(+s.dur||60),0)>180){out.push({start:"09:00",stops:rest});out.push({start:"08:30",stops:[big]})}else out.push({start:"08:30",stops:[big,...rest]})});
+  t.days=out;return t}
 function tripFromAI(){const {it,p}=aiCur;const ds=matchDests(p.dest);return newTrip({name:it.title||p.dest,dest:ds[0]?ds[0].id:"",destName:ds[0]?L(ds[0].name):p.dest,daysArr:it.days.map(d=>({start:d.items[0]&&/^\d{1,2}:\d{2}/.test(d.items[0].time)?d.items[0].time.padStart(5,"0"):"09:00",stops:d.items.map(x=>{const s=mkStop(x.aid||null,x.name,(parseFloat(x.duration)||1)*(/分/.test(x.duration)?1:60));return s})}))})}
 function editorChange(e){const ed=$("#editor");if(!ed)return false;const t=getTrip(ed.dataset.trip);const f=e.target.dataset;
   if(f.f){const v=e.target.value;if(t.fl){const dk={dest:["to"],start:["d1","d2"],ndays:["d2"],pax:["ad"]}[f.f];if(dk)dk.forEach(k=>delete t.fl[k])}if(f.f==="ndays"){const n=Math.min(30,Math.max(1,+v||1));while(t.days.length<n)t.days.push({start:"09:00",stops:[]});if(t.days.length>n){const extra=t.days.splice(n).flatMap(d=>d.stops);t.days[n-1].stops.push(...extra)}}
