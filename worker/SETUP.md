@@ -33,3 +33,12 @@
 - `PER_IP_DAILY`：每個人每天可用次數，預設 5。
 - `GLOBAL_DAILY`：全站每天上限，預設 100，超過就請使用者明天再來。
 - Anthropic 後台的每月花費上限是最後一道保險。
+
+## 「貼上就排」收新地點（同一個 Worker）
+網站的「貼上就排行程」遇到資料庫沒有的地點，會用 OpenStreetMap 找位置與營業時間，並送到這個 Worker 的 `/submit`。
+送來的資料先放在 KV（`sub:` 開頭，保留 90 天），**不會直接公開**，要審核後才併入資料庫。
+1. Worker 的 Settings → Variables and Secrets 再加一個 **Secret**：`ADMIN_TOKEN`，自己設一串長密碼。
+2. 審核：在電腦上執行
+   `WORKER_URL=https://manxing-ai.xxxx.workers.dev ADMIN_TOKEN=… python3 tools/review_submissions.py`
+   會列出新地點（已排除資料庫已有的），並輸出 `submissions-review.json` 給資料庫匯入。
+3. Google 地圖短網址（maps.app.goo.gl）也是透過這個 Worker 的 `/expand` 展開；沒設定 Worker 時，請使用者在網址前面附上地點名稱。

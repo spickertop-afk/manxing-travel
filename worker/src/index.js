@@ -13,7 +13,7 @@ function cors(origin, env) {
   const ok = allowed.includes(origin);
   return {
     "Access-Control-Allow-Origin": ok ? origin : allowed[0] || "",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
@@ -65,6 +65,12 @@ export default {
       return new Response(JSON.stringify({ sitekey: env.TURNSTILE_SITEKEY || "" }), {
         headers: { ...h, "Content-Type": "application/json" },
       });
+    // 「貼上就排」：展開 Google 地圖短網址（只接受 Google 的短網址，避免被拿來亂連）
+    if (request.method === "GET" && url.pathname === "/expand") return expand(url, h);
+    // 「貼上就排」：使用者貼的新地點與行程先進審核佇列，不會直接公開
+    if (request.method === "POST" && url.pathname === "/submit") return submit(request, env, h, origin);
+    // 站長讀取／刪除審核佇列：Authorization: Bearer <ADMIN_TOKEN>
+    if (url.pathname === "/submissions") return submissions(request, url, env, h);
     if (request.method !== "POST" || url.pathname !== "/plan") return err("not_found", 404, h);
     if (!h["Access-Control-Allow-Origin"] || h["Access-Control-Allow-Origin"] !== origin) return err("forbidden", 403, h);
 
@@ -116,3 +122,60 @@ export default {
     });
   },
 };
+
+const SHORT_HOSTS = new Set(["maps.app.goo.gl", "goo.gl"]);
+async function expand(url, h) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...h, "Content-Type": "application/json" } });
+  let u;
+  try { u = new URL(url.searchParams.get("u") || ""); } catch { return json({ code: "bad_request" }, 400); }
+  if (u.protocol !== "https:" || !SHORT_HOSTS.has(u.hostname)) return json({ code: "not_allowed" }, 400);
+  let cur = u.toString();
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(cur, { redirect: "manual" });
+    const loc = r.headers.get("Location");
+    if (!loc) break;
+    cur = new URL(loc, cur).toString();
+    const host = new URL(cur).hostname;
+    if (!SHORT_HOSTS.has(host)) {
+      if (!/(^|\.)google\.[a-z.]+$/.test(host)) return json({ code: "not_allowed" }, 400);
+      return json({ url: cur });
+    }
+  }
+  return json({ code: "not_found" }, 404);
+}
+
+async function submit(request, env, h, origin) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...h, "Content-Type": "application/json" } });
+  if (h["Access-Control-Allow-Origin"] !== origin) return json({ code: "forbidden" }, 403);
+  if (!env.RATE) return json({ code: "not_configured" }, 503);
+  const raw = await request.text();
+  if (raw.length > 60000) return json({ code: "too_large" }, 413);
+  let body;
+  try { body = JSON.parse(raw); } catch { return json({ code: "bad_request" }, 400); }
+  if (!body || !Array.isArray(body.places) || body.places.length > 60) return json({ code: "bad_request" }, 400);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const day = new Date().toISOString().slice(0, 10);
+  const k = `subip:${day}:${ip}`;
+  const n = +((await env.RATE.get(k)) || 0);
+  if (n >= +(env.SUBMIT_PER_IP_DAILY || 20)) return json({ code: "daily_limit" }, 429);
+  await env.RATE.put(k, String(n + 1), { expirationTtl: 60 * 60 * 48 });
+  const id = `sub:${new Date().toISOString()}:${crypto.randomUUID().slice(0, 8)}`;
+  await env.RATE.put(id, JSON.stringify({ at: new Date().toISOString(), country: request.cf && request.cf.country, ...body }), { expirationTtl: 60 * 60 * 24 * 90 });
+  return json({ ok: true });
+}
+
+async function submissions(request, url, env, h) {
+  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  const auth = request.headers.get("Authorization") || "";
+  if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) return json({ code: "forbidden" }, 403);
+  if (!env.RATE) return json({ code: "not_configured" }, 503);
+  if (request.method === "DELETE") {
+    const key = url.searchParams.get("key") || "";
+    if (!key.startsWith("sub:")) return json({ code: "bad_request" }, 400);
+    await env.RATE.delete(key);
+    return json({ ok: true });
+  }
+  const list = await env.RATE.list({ prefix: "sub:", cursor: url.searchParams.get("cursor") || undefined, limit: 200 });
+  const items = await Promise.all(list.keys.map(async (k) => ({ key: k.name, ...(JSON.parse((await env.RATE.get(k.name)) || "{}")) })));
+  return json({ items, cursor: list.list_complete ? null : list.cursor });
+}
