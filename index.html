@@ -435,6 +435,9 @@ details.faq{margin-bottom:8px}details.faq p{margin:8px 0 0}
 .flbox .fldt{grid-template-columns:repeat(2,minmax(0,1fr))}.flbox .flpx{grid-template-columns:repeat(3,minmax(0,1fr))}
 .flbox .fldt:has(.fld2[hidden]){grid-template-columns:minmax(0,1fr)}
 .flbox .fltype select{height:36px}
+.imgsheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.imgsheet .isb{background:var(--surface,#fff);color:var(--ink);border-radius:14px;padding:14px;max-width:900px;width:100%}
+.imgsheet .ish{display:flex;justify-content:space-between;align-items:center;gap:8px}.imgsheet img{width:100%;height:auto;border-radius:8px;display:block;margin:8px 0 12px;-webkit-touch-callout:default}
 </style>
 
 <header class="top">
@@ -1026,7 +1029,7 @@ function paintAI(){
   const tb=el("div","acts");const sv=el("button","btn ghost","收藏這份行程");sv.type="button";sv.onclick=()=>{const l=sget("mx-ai",[]);l.unshift({at:Date.now(),it:aiCur.it,p:aiCur.p,src:aiCur.src});sset("mx-ai",l.slice(0,20));toast("已存到我的收藏");0};
   const cp=el("button","btn ghost","複製行程文字");cp.type="button";cp.onclick=()=>{const txt=aiText();try{navigator.clipboard.writeText(txt).then(()=>toast("已複製行程文字"),()=>{const ta=el("textarea");ta.value=txt;tb.after(ta);ta.select()})}catch(e){}};
   const ce=el("button","btn ghost","複製到我的行程自己改");ce.type="button";ce.dataset.copyAi="1";
-  tb.append(sv,cp,ce);out.append(tb);
+  const ib=el("button","btn","🖼 "+T("下載行程總覽圖","Download trip overview image"));ib.type="button";ib.dataset.tripImg="ai:1";tb.append(ib,sv,cp,ce);out.append(tb);{const top=el("div","acts imgbar");top.style.margin="0 0 14px";const ib2=ib.cloneNode(true);top.append(ib2);out.prepend(top)}
 }
 /* ---------- rule-based planner: works without any AI or account ---------- */
 const CAT_INT={"temple-shrine":"history-culture","palace-castle":"history-culture","museum":"museum-art","nature":"nature","park-garden":"nature","viewpoint":"photography","market":"market","street-area":"local-life","food":"food","landmark":"landmark","show":"performance","activity":"adventure"};
@@ -1518,7 +1521,7 @@ function imgWrap(ctx,text,w){const out=[];let line="";for(const ch of Array.from
       const sp=/[^\s\u3000-\u9fff\uff00-\uffef]/.test(ch)&&/[^\s\u3000-\u9fff\uff00-\uffef]$/.test(line)?line.lastIndexOf(" "):-1;if(sp>0){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch.trim()?ch:""}}else line=nx}if(line)out.push(line);return out.length?out:[""]}
 /* ---------- trip overview poster (layout after the Okinawa overview) ---------- */
 function posterData(kind,id){const tx=x=>EN()&&typeof trText==="function"?trText(String(x)):String(x);let t,themes=null,dated=true;
-  if(kind==="my"){t=getTrip(id);if(!t)return null}else{const rt=TRIPS.find(x=>x.id===id);if(!rt)return null;t=tripFromRecommended(rt);themes=rt.dayPlans.map(d=>L(d.title));dated=false;t.name=rt.title}
+  if(kind==="ai"){if(typeof aiCur==="undefined"||!aiCur||!aiCur.it)return null;t=tripFromAI();t.days.forEach((d,i)=>{const it=aiCur.it.days[i];if(it)d.stops.forEach((st,j)=>{const m=it.items[j]&&/^(\d{1,2}):(\d{2})/.exec(it.items[j].time||"");if(m)st.time=m[1].padStart(2,"0")+":"+m[2]})});themes=aiCur.it.days.map(d=>d.theme||"");dated=false}else if(kind==="my"){t=getTrip(id);if(!t)return null}else{const rt=TRIPS.find(x=>x.id===id);if(!rt)return null;t=tripFromRecommended(rt);themes=rt.dayPlans.map(d=>L(d.title));dated=false;t.name=rt.title}
   const wd=iso=>new Date(iso+"T00:00:00").toLocaleDateString(EN()?"en-US":"zh-TW",{month:"numeric",day:"numeric",weekday:"short"});
   const d0=DEST[t.dest];const days=[],pts=[],notes=[],srcs=new Set(),hl=[];const seen=new Set();
   t.days.forEach((day,i)=>{const sc=schedule(t,i);const date=addDays(t.start,i);const dow=new Date(date+"T00:00:00").getDay();const rows=[];
@@ -1613,8 +1616,15 @@ async function tripImage(kind,id){const D=posterData(kind,id);if(!D)return null;
   return cv}
 function tripImgData(kind,id){const D=posterData(kind,id);return D&&{title:D.title}}
 
-async function downloadTripImage(spec){const [kind,id]=spec.split(":");toast(T("正在產生行程圖…","Making your trip image…"));const cv=await tripImage(kind,id);if(!cv)return;
-  const D=tripImgData(kind,id);cv.toBlob(b=>{if(!b){toast(T("無法產生圖片","Couldn't make the image"));return}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${(D.title||"trip").replace(/[\\/:*?"<>|]/g,"")}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(T("已下載行程圖","Trip image downloaded"))},"image/png")}
+const IS_TOUCH=()=>matchMedia("(pointer:coarse)").matches||/iPhone|iPad|Android/i.test(navigator.userAgent);
+function imgSheet(cv,name){document.querySelector(".imgsheet")?.remove();const url=cv.toDataURL("image/png");const w=document.createElement("div");w.className="imgsheet";w.setAttribute("role","dialog");
+  w.innerHTML=`<div class="isb"><div class="ish"><strong>${T("行程總覽圖","Trip overview image")}</strong><button type="button" class="mini-btn" data-isclose>${T("關閉","Close")}</button></div>
+  <p class="note">${T("長按圖片，選「加入照片」或「儲存影像」。","Press and hold the image, then choose Save to Photos.")}</p><img src="${url}" alt="${esc(name)}">
+  <div class="acts">${navigator.share?`<button type="button" class="btn" data-isshare>${T("分享／儲存","Share / save")}</button>`:""}<a class="btn ghost" href="${url}" download="${esc(name)}.png">${T("下載檔案","Download file")}</a></div></div>`;
+  document.body.append(w);w.addEventListener("click",async e=>{if(e.target===w||e.target.closest("[data-isclose]"))w.remove();if(e.target.closest("[data-isshare]")){try{const bl=await (await fetch(url)).blob();const f=new File([bl],name+".png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:name});else await navigator.share({title:name,url:location.href})}catch(err){}}})}
+async function downloadTripImage(spec){const [kind,id]=spec.split(":");toast(T("正在產生行程圖…","Making your trip image…"));const cv=await tripImage(kind,id);if(!cv){toast(T("無法產生圖片","Couldn't make the image"));return}
+  const D=tripImgData(kind,id);const name=(D.title||"trip").replace(/[\\/:*?"<>|]/g,"");if(IS_TOUCH()){imgSheet(cv,name);return}
+  cv.toBlob(b=>{if(!b){toast(T("無法產生圖片","Couldn't make the image"));return}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${name}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(T("已下載行程圖","Trip image downloaded"))},"image/png")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-trip-img]");if(!b)return;e.preventDefault();e.stopImmediatePropagation();downloadTripImage(b.dataset.tripImg)},true);
 function legShort(km){if(km<.15)return T("步行 2 分","2 min walk");if(km<=1.5)return T(`步行 ${Math.max(3,Math.round(km/4.5*60/5)*5)} 分`,`${Math.max(3,Math.round(km/4.5*60/5)*5)} min walk`);if(km<=60)return T(`交通約 ${Math.round((km/22*60+10)/5)*5} 分`,`~${Math.round((km/22*60+10)/5)*5} min transit`);return T(`約 ${Math.round(km/70*10)/10} 小時`,`~${Math.round(km/70*10)/10} h`)}
 let lfP=null;
