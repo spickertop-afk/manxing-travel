@@ -422,6 +422,19 @@ details.faq{margin-bottom:8px}details.faq p{margin:8px 0 0}
   .d-hero{height:200px}
 }
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+.flbox .flod{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);grid-template-areas:"l1 . l2" "i1 sw i2" "h1 . h2";column-gap:6px;row-gap:3px;align-items:center}
+.flbox .fll1{grid-area:l1}.flbox .fll2{grid-area:l2}.flbox .fli1{grid-area:i1}.flbox .fli2{grid-area:i2}.flbox .flh1{grid-area:h1}.flbox .flh2{grid-area:h2}
+.flbox .flod label{display:block;font-size:.8rem;color:var(--muted)}
+.flbox .flod small,.flbox .flpx small{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1em}
+.flbox .fltype .chip{white-space:nowrap}.flbox .fltype .chip input{width:auto!important;height:auto!important;margin:0!important}
+.flbox input:not([type=radio]){width:100%;min-width:0;box-sizing:border-box;height:40px;padding:0 10px!important;margin:0!important}
+.flbox input[list]::-webkit-calendar-picker-indicator{display:none!important}
+.flbox input[data-flk="from"],.flbox input[data-flk="to"]{font-weight:600;letter-spacing:.03em}
+.flbox .flswap{grid-area:sw;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1rem;line-height:1;justify-self:center}
+.flbox .flswap:hover{border-color:var(--accent,#1a73e8)}
+.flbox .fldt{grid-template-columns:repeat(2,minmax(0,1fr))}.flbox .flpx{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flbox .fldt:has(.fld2[hidden]){grid-template-columns:minmax(0,1fr)}
+.flbox .fltype select{height:36px}
 </style>
 
 <header class="top">
@@ -1395,6 +1408,7 @@ function schedule(t,i){const d=t.days[i];let cur=toMin(d.start)??540;const notes
   const bg=rows.find(r=>isBig(r.s.aid&&ATTR[r.s.aid])&&r.st>660);if(bg&&!warn)warn=T(`${bg.s.name}需要大半天以上，${hhmm(bg.st)} 才到會玩不完。建議改成當天第一站，或用「這天輕鬆一點」把其他地點移走。`,`${bg.s.name} needs most of the day; arriving at ${hhmm(bg.st)} is too late. Make it the first stop, or use “Make this day lighter” to move the others.`);
   return {rows,end:cur,notes,warn}}
 const ORIGINS=[["TPE","台北桃園","Taipei Taoyuan"],["TSA","台北松山","Taipei Songshan"],["KHH","高雄","Kaohsiung"],["RMQ","台中","Taichung"],["HKG","香港","Hong Kong"],["MFM","澳門","Macau"],["SIN","新加坡","Singapore"],["KUL","吉隆坡","Kuala Lumpur"],["BKK","曼谷","Bangkok"],["TYO","東京","Tokyo"],["OSA","大阪","Osaka"],["SEL","首爾","Seoul"],["SHA","上海","Shanghai"],["BJS","北京","Beijing"],["SYD","雪梨","Sydney"],["LON","倫敦","London"],["PAR","巴黎","Paris"],["NYC","紐約","New York"],["LAX","洛杉磯","Los Angeles"],["YVR","溫哥華","Vancouver"]];
+function apName(c){c=String(c||"").trim().toUpperCase();if(!c)return "";const h=apList().find(([k])=>k===c);return h?`${h[1]}（${c}）`:T("找不到這個機場代碼","Unknown airport code")}
 function apList(){const m=new Map();ORIGINS.forEach(([c,z,e])=>m.set(c,T(z,e)));DB.destinations.forEach(d=>{const c=AIRPORT[d.id];if(c&&!m.has(c))m.set(c,L(d.name))});return [...m.entries()]}
 function apCode(v){v=(v||"").trim();const m=/\b([A-Za-z]{3})\b/.exec(v);if(m&&(v.length===3||/[A-Z]{3}/.test(v)))return m[1].toUpperCase();const hit=apList().find(([c,n])=>n===v||v.includes(n));if(hit)return hit[0];const d=DB.destinations.find(x=>L(x.name)===v||x.name.en===v||x.name["zh-Hant"]===v);return d&&AIRPORT[d.id]||""}
 const CABIN={y:["經濟艙","Economy","economy","economy"],w:["豪華經濟艙","Premium economy","premium economy","premiumeconomy"],c:["商務艙","Business","business","business"],f:["頭等艙","First","first","first"]};
@@ -1421,11 +1435,13 @@ function flightBox(f,ctx){const id=x=>`fl-${ctx}-${x}`;
   return `<div class="flbox" data-flctx="${ctx}">
    <div class="fltype" role="radiogroup" aria-label="${T("行程類型","Trip type")}">${[["rt",T("來回","Round trip")],["ow",T("單程","One way")]].map(([v,l])=>`<label class="chip"><input type="radio" name="${id("type")}" value="${v}" data-flk="type" ${f.type===v?"checked":""}>${l}</label>`).join("")}
     <select data-flk="cab" aria-label="${T("艙等","Cabin")}">${Object.entries(CABIN).map(([k,v])=>`<option value="${k}" ${f.cab===k?"selected":""}>${T(v[0],v[1])}</option>`).join("")}</select></div>
-   <div class="flod"><label>${T("出發地","From")}<input data-flk="from" list="dl-ap" value="${esc(f.from)}" placeholder="${T("城市或機場代碼","City or airport code")}" autocomplete="off"></label>
-    <button type="button" class="mini-btn flswap" data-flswap aria-label="${T("對調出發地與目的地","Swap from and to")}">⇄</button>
-    <label>${T("目的地","To")}<input data-flk="to" list="dl-ap" value="${esc(f.to)}" placeholder="${T("城市或機場代碼","City or airport code")}" autocomplete="off"></label></div>
+   <div class="flod"><label class="fll1" for="${id("from")}">${T("出發地","From")}</label><label class="fll2" for="${id("to")}">${T("目的地","To")}</label>
+    <input class="fli1" id="${id("from")}" data-flk="from" list="dl-ap" value="${esc(f.from)}" placeholder="${T("城市或機場代碼","City or airport code")}" autocomplete="off">
+    <button type="button" class="flswap" data-flswap aria-label="${T("對調出發地與目的地","Swap from and to")}">⇄</button>
+    <input class="fli2" id="${id("to")}" data-flk="to" list="dl-ap" value="${esc(f.to)}" placeholder="${T("城市或機場代碼","City or airport code")}" autocomplete="off">
+    <small class="flh1" data-flh="from">${esc(apName(f.from))}</small><small class="flh2" data-flh="to">${esc(apName(f.to))}</small></div>
    <div class="fldt"><label>${T("出發日期","Depart")}<input type="date" data-flk="d1" value="${f.d1}"></label><label class="fld2" ${f.type==="ow"?"hidden":""}>${T("回程日期","Return")}<input type="date" data-flk="d2" value="${f.d2}" min="${f.d1}"></label></div>
-   <div class="flpx">${[["ad",T("成人","Adults"),1],["ch",T("兒童 2–11 歲","Children 2–11"),0],["inf",T("嬰兒（坐大人腿上）","Infants on lap"),0]].map(([k,l,mn])=>`<label>${l}<input type="number" min="${mn}" max="9" data-flk="${k}" value="${f[k]}"></label>`).join("")}</div>
+   <div class="flpx">${[["ad",T("成人","Adults"),1,T("12 歲以上","12+")],["ch",T("兒童","Children"),0,T("2–11 歲","2–11")],["inf",T("嬰兒","Infants"),0,T("坐大人腿上","On lap")]].map(([k,l,mn,h])=>`<label>${l}<input type="number" min="${mn}" max="9" data-flk="${k}" value="${f[k]}"><small>${h}</small></label>`).join("")}</div>
    <div class="flout">${flOut(f)}</div>
    <datalist id="dl-ap">${apList().map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join("")}</datalist>
    <p class="note" style="margin:8px 0 0">${T("票價在各網站上即時查詢，本站不經手訂位與付款。","Prices are checked live on each site. We don't handle booking or payment.")}</p></div>`}
@@ -1435,7 +1451,7 @@ function flApply(box,key,val){const ctx=box.dataset.flctx;const ed=$("#editor");
   if(ctx==="ed"&&ed){const t=getTrip(ed.dataset.trip);const f=flDefaults(t);f[key]=val;if(key==="d1"&&f.d2<f.d1)f.d2=f.d1;t.fl=f;putTrip(t);return f}
   toolFl=toolFl||flToolDefaults();toolFl[key]=val;if(key==="d1"&&toolFl.d2<toolFl.d1)toolFl.d2=toolFl.d1;sset("mx-fl",toolFl);return toolFl}
 function flToolDefaults(){return Object.assign({type:"rt",from:"TPE",to:"",d1:addDays(isoDay(Date.now()),30),d2:addDays(isoDay(Date.now()),35),ad:1,ch:0,inf:0,cab:"y"},sget("mx-fl",{}))}
-function flRepaint(box,f){if(!box.isConnected)return;box.querySelector(".flout").innerHTML=flOut(f);box.querySelector(".fld2").hidden=f.type==="ow";const set=(k,v)=>{const n=box.querySelector(`[data-flk="${k}"]`);if(n&&n.value!==String(v))n.value=v};["from","to","d1","d2","ad","ch","inf"].forEach(k=>set(k,f[k]));const d2=box.querySelector('[data-flk="d2"]');if(d2)d2.min=f.d1}
+function flRepaint(box,f){if(!box.isConnected)return;box.querySelector(".flout").innerHTML=flOut(f);box.querySelector(".fld2").hidden=f.type==="ow";const set=(k,v)=>{const n=box.querySelector(`[data-flk="${k}"]`);if(n&&n.value!==String(v))n.value=v};["from","to","d1","d2","ad","ch","inf"].forEach(k=>set(k,f[k]));const d2=box.querySelector('[data-flk="d2"]');if(d2)d2.min=f.d1;box.querySelectorAll("[data-flh]").forEach(n=>n.textContent=apName(f[n.dataset.flh]))}
 document.addEventListener("change",e=>{const box=e.target.closest&&e.target.closest("[data-flctx]");if(!box||!e.target.dataset.flk||!box.isConnected)return;e.stopImmediatePropagation();const k=e.target.dataset.flk;let v=e.target.value;if(["ad","ch","inf"].includes(k))v=Math.max(k==="ad"?1:0,Math.min(9,+v||0));flRepaint(box,flApply(box,k,v))},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-flswap]");if(!b)return;e.stopImmediatePropagation();const box=b.closest("[data-flctx]");const fr=box.querySelector('[data-flk="from"]').value,to=box.querySelector('[data-flk="to"]').value;flApply(box,"from",to);flRepaint(box,flApply(box,"to",fr))},true);
 function myTripsSection(){const l=myTrips();return `<div class="acts" style="margin-bottom:12px"><button class="btn" type="button" data-new-trip>＋ 自己排一個新行程</button></div>
