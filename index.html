@@ -2040,6 +2040,8 @@ async function quickSubmit(form){const f=new FormData(form);Object.assign(QP,{te
   if(!hint.length){const first=items.map(o=>qpMatch(o,[])).find(Boolean);if(first){hint=[first.destination];const L0=(DEST[first.destination]||{}).location;if(L0&&!box)box=[L0.lng-1.2,L0.lat+1.2,L0.lng+1.2,L0.lat-1.2]}}
   const setProg=(i,o)=>{const p=$("#qp-prog");if(p)p.textContent=T(`比對第 ${i+1}/${items.length} 個：${o.name||"連結"}`,`Matching ${i+1}/${items.length}: ${o.name||"link"}`)};
   let res;try{res=await qpResolve(items,hint,box,setProg)}catch(e){QP.busy=false;QP.prog=T("查地點時出錯了，請稍後再試。","Something went wrong looking up places. Please try again.");route();return}
+  {const L2=res.filter(x=>x.a&&x.a.location).map(x=>x.a.location);if(L2.length>=3){const md={lat:L2.map(l=>l.lat).sort((a,b)=>a-b)[L2.length>>1],lng:L2.map(l=>l.lng).sort((a,b)=>a-b)[L2.length>>1]};
+    res.forEach(x=>{if(x.src==="new"&&hav(md,x.a.location)>300){x.src="none";x.a=null;x.why=T("地圖找到的同名地點離其他地點太遠，可能不是同一個，請加上城市名稱再試","The map match is far from your other places and is probably a different one. Add the city name and try again")}})}}
   const keepDays=items.some(o=>o.day!=null);
   const tzOf=()=>{const d=res.find(x=>x.a&&DEST[x.a.destination]);return d?d.a.destination:""};const dest=tzOf();
   const toLocalMin=v=>{if(!v)return null;const m=/T(\d{2}):(\d{2})/.exec(v);return m?+m[1]*60+ +m[2]:null};
