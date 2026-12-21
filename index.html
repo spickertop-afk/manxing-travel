@@ -368,7 +368,7 @@ details.gs summary{cursor:pointer;color:var(--accent);width:max-content}
 .leaflet-popup-content a{color:var(--accent)}
 .lf{gap:8px}.lf input,.lf select{font:inherit;font-size:.88rem;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}.lf input{flex:1 1 220px}
 @media print{
- header.top,footer,.ed-side,.addstop,.sctl,.ops,.dayops,.eday .acts,.dmap,.toast,.crumb,.ehint,.ed-main>.panel:first-child,.page-head p{display:none!important}
+ header.top,footer,.imgbar,.ed-side,.addstop,.sctl,.ops,.dayops,.eday .acts,.dmap,.toast,.crumb,.ehint,.ed-main>.panel:first-child,.page-head p{display:none!important}
  .pronly{display:block;margin:0 0 12px;font-size:.9rem}
  .ed-grid{display:block}.eday{break-inside:avoid;border:1px solid #999;margin-bottom:10px}
  .titlein{border:0!important;font-size:1.6rem}
@@ -818,6 +818,7 @@ function detail(id){
       <p class="eyebrow">${esc(t.country)}・${esc(t.city)}</p>
       <h1>${esc(t.title)}｜${t.days} 天</h1>
       <div class="tags" style="margin:12px 0">${t.tags.map(g=>`<span class="tag">${g}</span>`).join("")}</div>
+      <div class="acts imgbar" style="margin:6px 0 16px"><button class="btn" type="button" data-trip-img="rec:${t.id}">🖼 ${T("下載行程總覽圖","Download trip overview image")}</button><span style="font-size:.85rem;color:var(--muted);align-self:center">${T("每天時間表＋地圖，一張圖看完","Daily times + map in one image")}</span></div>
       <p class="intro">${esc(t.intro)}</p>
       ${gsTrip(t.city.split("、")[0])}
       <h2>逐日路線</h2>
@@ -1446,6 +1447,7 @@ function editorPage(id){const t=getTrip(id);if(!t)return notFound();if(edMapOpen
   return `<div class="wrap" style="padding-bottom:48px" id="editor" data-trip="${t.id}"><p class="crumb"><a href="#saved">我的旅行</a> ／ 編輯行程</p>
   <div class="page-head" style="padding-top:12px"><h1><input class="titlein" data-f="name" value="${esc(t.name)}" aria-label="行程名稱"></h1><p>自己加景點、調整順序，時間會依停留與移動自動推算。資料存在這台裝置的瀏覽器。</p></div>
   <div class="pronly">${esc(t.destName||"")}・${T(`${t.start.replaceAll("-","/")} 出發・${t.days.length} 天・${t.pax||1} 人`,`From ${t.start} · ${t.days.length} days · ${t.pax||1} travellers`)}${t.hotel?"・"+esc(t.hotel):""}${t.out.no?`<br>✈ ${esc(t.out.no)} ${esc((t.out.dep||"").replace("T"," "))}`:""}${t.back.no?`<br>✈ ${esc(t.back.no)} ${esc((t.back.dep||"").replace("T"," "))}`:""}</div>
+  <div class="acts imgbar" style="margin:6px 0 16px"><button class="btn" type="button" data-trip-img="my:${t.id}">🖼 ${T("下載行程總覽圖","Download trip overview image")}</button><span style="font-size:.85rem;color:var(--muted);align-self:center">${T("每天時間表＋地圖，一張圖看完","Daily times + map in one image")}</span></div>
   <div class="ed-grid">
    <div class="ed-main">
     <div class="panel"><h3>基本設定</h3><div class="row3">
