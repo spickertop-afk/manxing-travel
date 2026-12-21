@@ -2112,6 +2112,7 @@ async function qpResolve(items,hint,box,onStep){const out=[];const made={};
     const qn=(name||"").replace(/[（(][^）)]*[)）]/g," ").trim()||name;
     let g=qn?await qpGeocode(qn,box,near):null;
     const jp=qn.replace(/霸/g,"覇").replace(/繩/g,"縄").replace(/國際/g,"国際");if(!g&&jp!==qn)g=await qpGeocode(jp,box,near);
+    if(!g&&box){const lat=(qn.match(/[A-Za-z][A-Za-z0-9&'.\- ]{3,}/g)||[]).map(x=>x.trim()).sort((x,y)=>y.length-x.length)[0];if(lat&&lat!==qn){g=await qpGeocode(lat,box,near);const w=lat.split(/\s+/);if(!g&&w.length>2)g=await qpGeocode(w.slice(0,2).join(" "),box,near)}}
     const tok=qn.split(/[\s　]+/)[0];if(!g&&!near&&tok&&tok.length>=2&&tok!==qn)g=await qpGeocode(tok,box,null);
     const loc=g?{lat:+g.lat,lng:+g.lon,precision:near?"exact":"geocoded"}:near?{lat:near.lat,lng:near.lng,precision:"exact"}:null;
     if(!loc){out.push({o,src:"none",why:T("地圖上找不到這個地點，可以換個寫法（例如加上城市或用當地語言）","Couldn't find this on the map. Try another spelling, add the city, or use the local name")});continue}
@@ -2138,7 +2139,7 @@ const qpIsMeal=a=>a&&a.category==="food"&&(+a.duration_min||60)>=50&&!isNight(a)
 const qpLoc=s=>{const a=s&&s.aid&&ATTR[s.aid];return a&&a.location?a:null};
 function legAt(stops,j){if(j<=0)return 0;const s=stops[j];if(s.meal)return 5;let k=j-1;while(k>=0&&stops[k].meal)k--;if(k<0)return 15;return legMin(stops[k],s)}
 /* order one day's places and put meals in; returns {stops,start,late:[places that don't fit]} */
-function qpDay(list,win,dow){const stops=[];let t=win.open,lunch=false,dinner=false,start=win.open;const late=[];const B=win.base;
+function qpDay1(list,win,dow,firstId){const stops=[];let t=win.open,lunch=false,dinner=false,start=win.open;const late=[];const B=win.base;
   const big=list.find(a=>isBig(a));let left=list.filter(a=>a!==big);const nights=left.filter(a=>isNight(a)&&!qpIsMeal(a));left=left.filter(a=>!nights.includes(a));
   const meals=left.filter(qpIsMeal);left=left.filter(a=>!meals.includes(a));
   const lastA=()=>{for(let k=stops.length-1;k>=0;k--){const a=qpLoc(stops[k]);if(a)return a}return null};
@@ -2150,7 +2151,7 @@ function qpDay(list,win,dow){const stops=[];let t=win.open,lunch=false,dinner=fa
   while(left.length){const here=lastA();
     if(!lunch&&t>=690&&t<=960&&(left.length||meals.length)){mealStop("l");lunch=true;continue}
     if(!dinner&&t>=1050&&t<=1200&&win.close>=19*60){mealStop("d");dinner=true;continue}
-    let b=-1,bs=1e9;left.forEach((a,i)=>{const leg=here?legMin({aid:here.id},{aid:a.id}):baseLeg(B,a);const oh=qpHours(a,dow);const st=Math.max(t+leg,oh[0]);const en=st+(+a.duration_min||60);if(en>oh[1]+10||en>win.close)return;const slack=oh[1]-en;const sc=leg+(st-t-leg)*.8+(slack<90?-25:0)+(DAYTIME_CAT.has(a.category)&&!openHours(a,dow)?-(t>=900?30:8):0);if(sc<bs){bs=sc;b=i}});
+    let b=-1,bs=1e9;left.forEach((a,i)=>{if(firstId&&!stops.length&&a.id!==firstId)return;const leg=here?legMin({aid:here.id},{aid:a.id}):baseLeg(B,a);const oh=qpHours(a,dow);const st=Math.max(t+leg,oh[0]);const en=st+(+a.duration_min||60);if(en>oh[1]+10||en>win.close)return;const slack=oh[1]-en;const sc=leg+(st-t-leg)*.8+(slack<90?-25:0)+(DAYTIME_CAT.has(a.category)&&!openHours(a,dow)?-(t>=900?30:8):0);if(sc<bs){bs=sc;b=i}});
     if(b<0)break;put(left.splice(b,1)[0])}
   late.push(...left);
   if(t<15*60)for(const a of nights.slice()){const oh=qpHours(a,dow);if(oh[0]<=t+60&&t<15*60){nights.splice(nights.indexOf(a),1);if(!lunch&&t>=690){mealStop("l");lunch=true}put(a)}}
@@ -2161,6 +2162,11 @@ function qpDay(list,win,dow){const stops=[];let t=win.open,lunch=false,dinner=fa
   meals.splice(0).forEach(a=>{if(t+(+a.duration_min||60)<=Math.min(win.close,qpHours(a,dow)[1]))put(a);else late.push(a)});
   nights.forEach(a=>{const here=lastA();const oh=qpHours(a,dow);const st=Math.max(t+(here?legMin({aid:here.id},{aid:a.id}):0),oh[0]);if(st+Math.min(+a.duration_min||60,90)<=Math.min(oh[1]+10,win.close+60))put(a);else late.push(a)});
   return {stops,late,start}}
+/* try a few orders and keep the one where the most places fit and the day ends earliest */
+function qpDay(list,win,dow){let best=qpDay1(list,win,dow);if(!best.late.length)return best;
+  const tries=list.filter(a=>!isBig(a)&&!isNight(a)&&!qpIsMeal(a)).slice(0,8);
+  for(const a of tries){const r=qpDay1(list,win,dow,a.id);if(r.late.length<best.late.length)best=r;if(!best.late.length)break}
+  return best}
 /* fixed day groups from the user's own text keep their order of days; otherwise we group by distance and opening days */
 function qpPlan(res,o){const places=[],fixed=[];const nd=o.days;const dows=Array.from({length:nd},(_,i)=>new Date(addDays(o.start,i)+"T00:00:00").getDay());
   const cap=QP_CAP[o.pace]||420;const wins=dows.map((_,i)=>{let open=QP_START[o.pace]||540,close=22*60;if(i===0&&o.arrMin!=null)open=Math.max(open,o.arrMin+90);if(i===nd-1&&o.depMin!=null)close=Math.min(close,o.depMin-180);if(i===0&&o.arrMin!=null&&o.arrMin+90<open)open=o.arrMin+90;return {open:Math.round(open/15)*15,close,early:i===0&&o.arrMin!=null?Math.round(open/15)*15:420,base:o.base}});
@@ -2185,9 +2191,9 @@ function qpPlan(res,o){const places=[],fixed=[];const nd=o.days;const dows=Array
   let out=D.map(d=>qpDay(d.list,d.w,d.dow));
   const late=[];out.forEach((r,i)=>r.late.forEach(a=>late.push([a,i])));
   late.forEach(([a,from])=>{if(o.keepDays&&fixed.some(r=>r.a===a)){out[from].stops.push(mkStop(a.id));return}const tryDays=D.filter(d=>d.i!==from&&fits(a,d)&&!d.big&&d.load+cost(a)<=d.cap*1.15).sort((x,y)=>x.load-y.load);
-    for(const d of tryDays){const r=qpDay([...d.list,a],d.w,d.dow);if(!r.late.includes(a)){d.list.push(a);d.load+=cost(a);out[d.i]=r;D[from].list=D[from].list.filter(x=>x!==a);out[from]=qpDay(D[from].list,D[from].w,D[from].dow);return}}
+    for(const d of tryDays){const r=qpDay([...d.list,a],d.w,d.dow);if(!r.late.length||(!r.late.includes(a)&&r.late.length<=out[d.i].late.length)){d.list.push(a);d.load+=cost(a);out[d.i]=r;D[from].list=D[from].list.filter(x=>x!==a);out[from]=qpDay(D[from].list,D[from].w,D[from].dow);return}}
     left.push(a)});
-  const uniqLeft=[...new Set(left)].filter(a=>!out.some(r=>r.stops.some(s=>s.aid===a.id)));
+  const uniqLeft=[...new Set([...left,...res.filter(r=>r.a).map(r=>r.a)])].filter(a=>!out.some(r=>r.stops.some(s=>s.aid===a.id)));
   /* user's fixed times stay */
   res.forEach(r=>{if(r.a&&r.o.time)out.forEach(x=>x.stops.forEach(s=>{if(s.aid===r.a.id)s.time=r.o.time}))});
   return {days:out.map((r,i)=>({start:hhmm(r.start??D[i].w.open),stops:r.stops})),left:uniqLeft,loads:D.map(d=>d.load)}}
