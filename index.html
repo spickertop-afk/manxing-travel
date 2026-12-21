@@ -1384,10 +1384,16 @@ const ORIGINS=[["TPE","台北桃園","Taipei Taoyuan"],["TSA","台北松山","Ta
 function apList(){const m=new Map();ORIGINS.forEach(([c,z,e])=>m.set(c,T(z,e)));DB.destinations.forEach(d=>{const c=AIRPORT[d.id];if(c&&!m.has(c))m.set(c,L(d.name))});return [...m.entries()]}
 function apCode(v){v=(v||"").trim();const m=/\b([A-Za-z]{3})\b/.exec(v);if(m&&(v.length===3||/[A-Z]{3}/.test(v)))return m[1].toUpperCase();const hit=apList().find(([c,n])=>n===v||v.includes(n));if(hit)return hit[0];const d=DB.destinations.find(x=>L(x.name)===v||x.name.en===v||x.name["zh-Hant"]===v);return d&&AIRPORT[d.id]||""}
 const CABIN={y:["經濟艙","Economy","economy","economy"],w:["豪華經濟艙","Premium economy","premium economy","premiumeconomy"],c:["商務艙","Business","business","business"],f:["頭等艙","First","first","first"]};
+/* Google Flights search link: tfs = base64url protobuf (legs, passengers, cabin, trip type) */
+function gfTfs(f,o,d){const v=n=>{const a=[];while(n>127){a.push(n&127|128);n>>>=7}a.push(n);return a};const fl=(no,wt,b)=>[...v(no<<3|wt),...b];
+  const st=(no,x)=>{const b=[...new TextEncoder().encode(x)];return fl(no,2,[...v(b.length),...b])},ms=(no,b)=>fl(no,2,[...v(b.length),...b]),nm=(no,n)=>fl(no,0,v(n));
+  const leg=(dt,a,b)=>[...st(2,dt),...ms(13,st(2,a)),...ms(14,st(2,b))];const ow=f.type==="ow";const b=[...ms(3,leg(f.d1,o,d))];if(!ow)b.push(...ms(3,leg(f.d2,d,o)));
+  const pax=[...Array(Math.max(1,+f.ad||1)).fill(1),...Array(Math.max(0,+f.ch||0)).fill(2),...Array(Math.max(0,+f.inf||0)).fill(4)];pax.forEach(x=>b.push(...nm(8,x)));
+  b.push(...nm(9,{y:1,w:2,c:3,f:4}[f.cab]||1));b.push(...nm(19,ow?2:1));return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function flUrls(f){const o=apCode(f.from),d=apCode(f.to);const ow=f.type==="ow";const ad=Math.max(1,+f.ad||1),ch=Math.max(0,+f.ch||0),inf=Math.max(0,+f.inf||0);const cb=CABIN[f.cab]||CABIN.y;
   const who=`${ad} adult${ad>1?"s":""}${ch?` ${ch} child${ch>1?"ren":""}`:""}${inf?` ${inf} infant${inf>1?"s":""} on lap`:""}`;
   const q=`Flights from ${o||f.from} to ${d||f.to} on ${f.d1}${ow?" one way":` through ${f.d2}`} ${cb[2]} class ${who}`;
-  const gf=`https://www.google.com/travel/flights?hl=${EN()?"en":"zh-TW"}&curr=${EN()?"USD":"TWD"}&q=${encodeURIComponent(q)}`;
+  const gl=`hl=${EN()?"en":"zh-TW"}&curr=${EN()?"USD":"TWD"}`;const gf=o&&d&&f.d1?`https://www.google.com/travel/flights/search?tfs=${gfTfs(f,o,d)}&${gl}`:`https://www.google.com/travel/flights?${gl}&q=${encodeURIComponent(`${f.cab&&f.cab!=="y"?cb[2].replace(/^./,c=>c.toUpperCase())+" class flights":"Flights"} to ${d||f.to} from ${o||f.from}${f.d1?` on ${f.d1}${ow?"":` through ${f.d2}`}`:""}`)}`;
   if(!o||!d)return {gf,ok:false};const yy=x=>x.slice(2).replaceAll("-","");
   const kids=[...Array(ch).fill(8),...Array(inf).fill(1)];
   const sky=`https://www.skyscanner.com.tw/transport/flights/${o.toLowerCase()}/${d.toLowerCase()}/${yy(f.d1)}/${ow?"":yy(f.d2)+"/"}?adultsv2=${ad}${kids.length?"&childrenv2="+kids.join("%7C"):""}&cabinclass=${cb[3]}&rtn=${ow?0:1}`;
