@@ -513,6 +513,82 @@ nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-wei
   .hero2 .hs-nav{display:none}
   .ai-band{padding:24px;border-radius:22px}
 }
+
+/* ===== 改版第二步：行程頁、手機底部導覽列、旅行工具 ===== */
+.tgal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:190px 190px;gap:8px;border-radius:22px;overflow:hidden;margin-top:20px}
+.tgal.one{grid-template-columns:1fr;grid-template-rows:340px}
+.tgal .big{grid-row:1/3;position:relative;min-height:0}
+.tgal.one .big{grid-row:auto}
+.tgal img,.tgal .big svg{width:100%;height:100%;object-fit:cover;display:block}
+.tgal>a{position:relative;display:block;min-height:0;overflow:hidden}
+.tgal>a span{position:absolute;left:8px;bottom:8px;background:rgb(0 0 0/.5);color:#fff;font-size:.75rem;padding:2px 8px;border-radius:6px}
+.tgal>a:hover img{transform:scale(1.04)}.tgal>a img{transition:transform .4s}
+.tgal .coord{position:absolute;left:14px;top:14px;bottom:auto;background:var(--surface);color:var(--ink);padding:4px 10px;border-radius:8px;font-size:.78rem}
+.thead{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;margin-top:26px}
+.thead h1{font-size:clamp(1.7rem,3.4vw,2.5rem);font-weight:900}
+.tacts{display:flex;gap:10px;flex:none}
+.tacts .btn{padding:11px 18px}
+.tacts .btn.ghost{background:var(--surface)}
+.tfacts{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.tfacts>div{padding:14px 20px;border-right:1px solid var(--line);min-width:0}
+.tfacts>div:last-child{border:0}
+.tfacts small{display:block;color:var(--muted);font-size:.8rem}
+.tfacts b{font-size:1.02rem}
+.routebox{margin:26px 0 0;padding:20px;border-radius:22px}
+.dtabs{position:sticky;top:var(--hdr,64px);z-index:4;display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin:0 0 14px;background:var(--surface);scrollbar-width:none}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs .chip{flex:none;display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:12px;font-size:.88rem}
+.dtabs .chip b{color:var(--sun);font-weight:500}
+.dtabs .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dtabs .chip[aria-pressed="true"] b{color:#ffcaa8}
+.routebox .rgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px}
+.routebox .rmapcol{order:2;position:sticky;top:calc(var(--hdr,64px) + 64px)}
+.routebox .lmap .lfmap{height:460px;border-radius:18px}
+.routebox .tl li.stop{gap:12px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:14px;align-items:center}
+.routebox .tl li.stop .n{background:var(--sun);color:#fff;font-weight:700}
+.routebox .tl .th{flex:none;width:84px;height:64px;border-radius:10px;overflow:hidden}
+.routebox .tl .th img{width:100%;height:100%;object-fit:cover;display:block}
+.routebox .tl .nm{text-decoration:none}.routebox .tl .nm:hover strong{color:var(--accent)}
+.routebox .tl .tp{font-style:normal;font-size:.8rem;color:var(--ink);opacity:.8;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.routebox .tl li.leg{margin:2px 0 2px 19px;padding:6px 0 6px 24px}
+.ttiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.ttiles a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 8px}
+.ttiles a:hover{border-color:var(--accent)}
+.ttiles i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:1.3rem;font-weight:700;background:color-mix(in srgb,var(--sun) 16%,var(--surface));color:var(--sun)}
+.ttiles a.t2 i{background:var(--soft);color:var(--accent)}
+.ttiles b{font-size:.95rem}.ttiles small{color:var(--muted);font-size:.75rem}
+.tabbar{display:none}
+@media (max-width:860px){
+  :root{--hdr:58px}
+  nav.main{display:none}
+  header.top .wrap{padding-block:10px;flex-wrap:nowrap}
+  header.top .btn.cta{margin-left:auto;padding:8px 14px;font-size:.88rem}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(68px + env(safe-area-inset-bottom,0px));padding:8px 4px env(safe-area-inset-bottom,0px);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);justify-content:space-around;align-items:flex-start}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;width:20%;font-size:.7rem;color:var(--muted);text-decoration:none;line-height:1.3}
+  .tabbar a[aria-current]{color:var(--accent);font-weight:700}
+  .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar .ai{margin-top:-22px}
+  .tabbar .ai i{width:52px;height:52px;border-radius:50%;background:var(--cta);color:#fff;display:grid;place-items:center;border:4px solid var(--bg);box-shadow:0 6px 16px rgb(232 112 74/.4)}
+  .tabbar .ai svg{fill:#fff;stroke:none}
+  body[data-page="trip"] .tabbar{display:none}
+  body[data-page="trip"] .tacts{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  body[data-page="trip"] .tacts .btn{padding:12px 12px;font-size:.88rem}
+  body[data-page="trip"] .tacts .btn.cta{flex:1;justify-content:center}
+  .thead{flex-direction:column;align-items:stretch;gap:14px;margin-top:18px}
+  .tgal{grid-template-columns:1fr 1fr;grid-template-rows:230px 110px;margin-inline:-16px;border-radius:0}
+  .tgal .big{grid-row:auto;grid-column:1/-1}
+  .tgal>a:nth-of-type(n+3){display:none}
+  .tfacts{grid-template-columns:1fr 1fr;gap:8px;background:none;border:0}
+  .tfacts>div{background:var(--surface);border:1px solid var(--line)!important;border-radius:14px;padding:10px 12px}
+  .tfacts>div:last-child{grid-column:1/-1}
+  .routebox{padding:14px;margin-inline:-6px}
+  .routebox .rgrid{grid-template-columns:1fr;gap:14px}
+  .routebox .rmapcol{order:0;position:static}
+  .routebox .lmap .lfmap{height:240px}
+  .routebox .sec-head .btn{display:none}
+  .ttiles{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 
 <header class="top">
@@ -527,6 +603,13 @@ nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-wei
 </header>
 
 <main id="app"></main>
+<nav class="tabbar" id="tabbar" aria-label="主要功能">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a>
+  <a href="#regions" data-tab="regions"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>找行程</a>
+  <a href="#ai-planner" data-tab="ai-planner" class="ai"><i><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></i>AI 排程</a>
+  <a href="#saved" data-tab="saved"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>我的旅行</a>
+  <a href="#tools" data-tab="tools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>工具</a>
+</nav>
 
 <footer><div class="wrap">漫行圖・示範網站。行程內容、預算與季節為參考範例，出發前請再次確認當地最新資訊。<a href="#photo-credits" style="color:var(--accent)">照片來源</a></div></footer>
 
@@ -631,10 +714,10 @@ function routeSection(t){
   const days=t.dayPlans.map(d=>({d,stops:dayStops(d)}));const first=Math.max(0,days.findIndex(x=>x.stops.length>1));
   return `<section class="routebox" id="routebox" data-trip="${t.id}"><div class="sec-head" style="margin:0 0 10px"><h2 style="margin:0">路線地圖與時間軸</h2>
   <a class="btn ghost" href="#ai-planner" data-base="${t.id}">用 AI 依我的興趣改寫這條路線</a></div>
-  <div class="filters" style="margin:0 0 12px">${days.map((x,i)=>`<button type="button" class="chip" data-rday="${i}" aria-pressed="${i===first}">D${i+1}</button>`).join("")}</div>
+  <div class="dtabs" role="tablist">${days.map((x,i)=>`<button type="button" class="chip" role="tab" data-rday="${i}" aria-pressed="${i===first}"><b class="mono">D${i+1}</b>${esc(String(L(x.d.title)||"").slice(0,EN()?28:12))}</button>`).join("")}</div>
   <div id="rview">${routeDay(t,first)}</div></section>`}
 function routeDay(t,i){const d=t.dayPlans[i];const stops=dayStops(d);
-  return `<div class="rgrid"><div>${routeSVG(stops)}</div><ol class="tl">${stops.map((a,j)=>`<li><span class="n mono">${j+1}</span><div><strong>${esc(L(a.name))}</strong><span>${a.duration_min?`停留約 ${Math.round(a.duration_min/15)*15} 分`:""}${a.access&&a.access.nearest_station?`・${esc(L(a.access.nearest_station))}`:""}</span></div></li>${j<stops.length-1?`<li class="leg">${legText(hav(a.location,stops[j+1].location))}</li>`:""}`).join("")||`<li>${esc(L(d.title))}</li>`}</ol></div>
+  return `<div class="rgrid"><div class="rmapcol">${routeSVG(stops)}</div><ol class="tl">${stops.map((a,j)=>`<li class="stop"><span class="n mono">${j+1}</span>${APHOTO[a.id]?`<a class="th" href="#spot-${a.id}"><img src="${APHOTO[a.id].src}" alt="" loading="lazy"></a>`:""}<div><a class="nm" href="#spot-${a.id}"><strong>${esc(L(a.name))}</strong></a> ${a.verified?vBadge(a):""}<span>${a.duration_min?`停留約 ${Math.round(a.duration_min/15)*15} 分`:""}${a.access&&a.access.nearest_station?`・${esc(L(a.access.nearest_station))}`:""}</span>${a.tip?`<em class="tp">${esc(L(a.tip))}</em>`:""}</div></li>${j<stops.length-1?`<li class="leg">${legText(hav(a.location,stops[j+1].location))}</li>`:""}`).join("")||`<li>${esc(L(d.title))}</li>`}</ol></div>
   <div class="acts" style="margin-top:10px">${gmBtn(dirURL(stops),stops.length>1?`在 Google 地圖開啟第 ${i+1} 天路線`:"在 Google 地圖查看")}</div>
   <p class="note">移動時間依直線距離估算，點上方按鈕可在 Google 地圖查看實際交通方式與時間。</p>`}
 
@@ -911,24 +994,42 @@ function renderList(){
   el.innerHTML=out.length?out.map(card).join(""):`<div class="empty" style="grid-column:1/-1">沒有符合條件的行程，試著少選一個主題或拉長天數。</div>`;
 }
 
+function tripGallery(t){const ids=[...new Set(t.dayPlans.flatMap(d=>d.items.flatMap(x=>x.attraction_ids||[])))].filter(id=>APHOTO[id]&&ATTR[id]);
+  const ph=PHOTOS[t.id];const hi=HERO_HI.includes(t.id)?`photos/hero/${t.id}.jpg`:"";const coverSrc=ph?ph.src:"";const sm=ids.filter(id=>APHOTO[id].src!==coverSrc).slice(0,4);
+  const big=ph?`<img src="${ph.src}"${hi?` srcset="${ph.src} 960w, ${hi} 1920w" sizes="(max-width:860px) 100vw, 60vw"`:""} alt="${esc(t.title)}">`:imgOr(t,11);
+  return `<div class="tgal${sm.length>=4?"":" one"}"><div class="big">${big}<span class="coord mono">${t.coord}・${t.tz}</span>${creditTag(t.id)}</div>${sm.length>=4?sm.map(id=>`<a href="#spot-${id}"><img src="${APHOTO[id].src}" alt="${esc(L(ATTR[id].name))}" loading="lazy"><span>${esc(L(ATTR[id].name))}</span></a>`).join(""):""}</div>`}
 function detail(id){
   const t=TRIPS.find(x=>x.id===id);if(!t)return notFound();
   const r=regionOf(t.region);
   const others=TRIPS.filter(x=>x.region===t.region&&x.id!==t.id).slice(0,3);
   return `<div class="wrap">
   <p class="crumb"><a href="#home">首頁</a> ／ <a href="#region-${r.id}">${r.name}</a> ／ ${t.dests.filter(d=>DB.attractions.some(a=>a.destination===d)).map(d=>`<a href="#dest-${d}">${esc(L(DEST[d].name))}攻略</a>`).join(JN())||esc(t.country)}</p>
-  <div class="d-hero">${imgOr(t,11)}<span class="coord mono">${t.coord}・${t.tz}</span>${creditTag(t.id)}</div>
-  ${phStrip(t.dayPlans.flatMap(d=>d.items.flatMap(x=>x.attraction_ids||[])))}
-  <div class="d-layout">
-    <article>
+  ${tripGallery(t)}
+  <div class="thead">
+    <div class="ttl">
       <p class="eyebrow">${esc(t.country)}・${esc(t.city)}</p>
       <h1>${esc(t.title)}｜${t.days} 天</h1>
-      <div class="tags" style="margin:12px 0">${t.tags.map(g=>`<span class="tag">${g}</span>`).join("")}</div>
-      <div class="acts imgbar" style="margin:6px 0 16px"><button class="btn" type="button" data-trip-img="rec:${t.id}">🖼 ${T("下載行程總覽圖","Download trip overview image")}</button><span style="font-size:.85rem;color:var(--muted);align-self:center">${T("每天時間表＋地圖，一張圖看完","Daily times + map in one image")}</span></div>
+      <div class="tags" style="margin:10px 0 0">${t.tags.map(g=>`<span class="tag">${g}</span>`).join("")}</div>
+    </div>
+    <div class="tacts">
+      <button class="btn ghost" type="button" data-save="${t.id}" data-heart="1" aria-pressed="${saved().includes(t.id)}">${saved().includes(t.id)?"♥ 已收藏":"♡ 收藏行程"}</button>
+      <button class="btn ghost" type="button" data-trip-img="rec:${t.id}">⤓ ${T("下載總覽圖","Overview image")}</button>
+      <button class="btn cta" type="button" data-copy-rec="${t.id}">✎ ${T("改成我的行程","Make it mine")}</button>
+    </div>
+  </div>
+  <div class="tfacts">
+    <div><small>天數</small><b class="mono">${t.days} 天 ${t.days-1} 夜</b></div>
+    <div><small>步調</small><b>${PACE[t.pace]}</b></div>
+    <div><small>不含住宿</small><b class="mono">${range(t.bExcl)}／人</b></div>
+    <div><small>最佳季節</small><b>${esc(String(t.season).split(/[（(]/)[0])}</b></div>
+    <div><small>時區</small><b class="mono">${t.tz}</b></div>
+  </div>
+  ${routeSection(t)}
+  <div class="d-layout">
+    <article>
       <p class="intro">${esc(t.intro)}</p>
       ${gsTrip(t.city.split("、")[0])}
       <h2>逐日路線</h2>
-      ${routeSection(t)}
       <ol class="route">${(()=>{const shown=new Set();return t.plan.map(([h,items],i)=>{const ids=[...new Set(t.dayPlans[i].items.flatMap(x=>x.attraction_ids||[]))].filter(id=>ATTR[id]&&!shown.has(id));ids.forEach(id=>shown.add(id));
         return `<li><span class="dn">D${i+1}</span><h3>${esc(h)}</h3><ul>${items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${phStrip(t.dayPlans[i].items.flatMap(x=>x.attraction_ids||[]),"sm")}${ids.length?`<details class="dayattr"><summary>這天的 ${ids.length} 個景點：營業時間、票價、交通</summary><div class="agrid">${ids.map(attrCard).join("")}</div></details>`:""}</li>`}).join("")})()}</ol>
       <h2>行前小提醒</h2>
@@ -1426,18 +1527,20 @@ function savedPage(){
 
 function toolsPage(){
   const opts=TRIPS.map(t=>`<option value="${t.id}">${t.city.split("、")[0]}（${t.country}）</option>`).join("");
+  const tl=[["t-flights","✈","機票比價","比 5 個網站"],["t-fx","¥","匯率換算",T("參考匯率","Indicative rates")],["t-time","◷","當地時間",T("時差一眼看","Time difference")],["t-sos","☏","緊急電話",T("各國號碼","By country")]];
   return `<div class="wrap"><div class="page-head"><p class="eyebrow">Travel tools</p><h1>旅行工具</h1><p>出發前與旅途中常用的小工具。</p></div>
-  <div class="panel" style="margin-bottom:20px" id="flights"><h3>${T("機票比價","Compare flights")}</h3>${flightBox(toolFl||(toolFl=flToolDefaults()),"tool")}</div>
+  <div class="ttiles">${tl.map(([id,ic,n,s],i)=>`<a href="#tools" data-jump="${id}" class="${i>1?"t2":""}"><i aria-hidden="true">${ic}</i><b>${n}</b><small>${s}</small></a>`).join("")}</div>
+  <div class="panel" style="margin-bottom:20px" id="flights"><span id="t-flights"></span><h3>${T("機票比價","Compare flights")}</h3>${flightBox(toolFl||(toolFl=flToolDefaults()),"tool")}</div>
   <div class="tools">
-    <div class="panel"><h3>匯率換算</h3>
+    <div class="panel" id="t-fx"><h3>匯率換算</h3>
       <div class="row2"><div><label for="x-amt">金額</label><input id="x-amt" type="number" value="10000"></div>
       <div><label for="x-from">從</label><select id="x-from">${Object.keys(RATES).map(c=>`<option value="${c}" ${c==="JPY"?"selected":""}>${CUR_NAME[c]} ${c}</option>`).join("")}</select></div></div>
       <div><label for="x-to">換成</label><select id="x-to">${Object.keys(RATES).map(c=>`<option value="${c}" ${c==="TWD"?"selected":""}>${CUR_NAME[c]} ${c}</option>`).join("")}</select></div>
       <p class="big" id="x-out" style="margin:12px 0 4px"></p><p style="font-size:.78rem;color:var(--muted);margin:0">參考匯率，非即時報價。正式版會串接即時匯率。</p></div>
-    <div class="panel"><h3>當地時間</h3>
+    <div class="panel" id="t-time"><h3>當地時間</h3>
       <label for="z-city">目的地</label><select id="z-city">${opts}</select>
       <p class="big" id="z-out" style="margin:12px 0 4px"></p><p id="z-diff" style="font-size:.85rem;color:var(--muted);margin:0"></p></div>
-    <div class="panel"><h3>緊急電話</h3>
+    <div class="panel" id="t-sos"><h3>緊急電話</h3>
       <table class="sos"><tr><th>國家</th><th>電話</th></tr>${Object.entries(SOS).map(([k,v])=>`<tr><td>${k}</td><td class="n">${v}</td></tr>`).join("")}</table>
       <p style="font-size:.78rem;color:var(--muted);margin:8px 0 0">出發前請再向外交部或當地官方確認，並記下駐外館處電話。</p></div>
   </div></div>`;
@@ -1906,7 +2009,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("[data-backup-out]"))
 document.addEventListener("click",e=>{
   if(editorClick(e))return;{const sp=e.target.closest("[data-spot-plan]");if(sp){const a=ATTR[sp.dataset.spotPlan];baseTrip="";aiCur=null;Object.assign(pf,{dest:L(DEST[a.destination].name),days:3,must:L(a.name)});autoGen=true;location.hash="ai-planner";return}}if(e.target.closest("[data-ai-gen]")){aiGenerate();return}
   const lt=e.target.closest("[data-list-trip]");if(lt){const d=lt.dataset.listTrip;const ids=planA().filter(id=>ATTR[id]&&ATTR[id].destination===d);const n=Math.max(1,Math.ceil(ids.length/4));const t=newTrip({name:`${L(DEST[d].name)} ${n} 天`,dest:d,destName:L(DEST[d].name),daysArr:Array.from({length:n},(_,i)=>({start:"09:00",stops:ids.slice(i*4,i*4+4).map(x=>mkStop(x))}))});putTrip(t);location.hash="edit-"+t.id;return}
-  const sv=e.target.closest("[data-save]");if(sv){const on=toggleSave(sv.dataset.save);sv.setAttribute("aria-pressed",on);sv.textContent=on?"已收藏":"收藏行程";toast(on?"已加入我的旅行":"已從收藏移除");paintNav()}
+  const sv=e.target.closest("[data-save]");if(sv){const on=toggleSave(sv.dataset.save);document.querySelectorAll(`[data-save="${sv.dataset.save}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);if(!b.classList.contains("ico-only"))b.textContent=(b.dataset.heart?(on?"♥ ":"♡ "):"")+(on?"已收藏":"收藏行程")});toast(on?"已加入我的旅行":"已從收藏移除");paintNav()}
   const fa=e.target.closest("[data-fav-attr]");if(fa){const id=fa.dataset.favAttr;const on=toggleList("mx-fav-attr",id);document.querySelectorAll(`[data-fav-attr="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.textContent=on?"♥ 已收藏":"♡ 收藏"});toast(on?"已收藏景點":"已取消收藏")}
   const ad=e.target.closest("[data-add-attr]");if(ad){const id=ad.dataset.addAttr;const on=toggleList("mx-plan",id);if(location.hash==="#saved"){route();return}document.querySelectorAll(`[data-add-attr="${id}"]`).forEach(b=>{b.setAttribute("aria-pressed",on);b.textContent=on?"✓ 已加入行程":"＋ 加入我的行程"});toast(on?"已加入我的行程清單":"已從行程清單移除");paintNav()}
   const mv=e.target.closest("[data-mv]");if(mv){const l=planA(),i=l.indexOf(mv.dataset.mv),j=i+(+mv.dataset.dir);const d=ATTR[l[i]].destination;let k=j;while(k>=0&&k<l.length&&ATTR[l[k]].destination!==d)k+=+mv.dataset.dir;if(k>=0&&k<l.length){[l[i],l[k]]=[l[k],l[i]];sset("mx-plan",l);route()}}
@@ -1946,6 +2049,8 @@ let autoGen=false;
 const NAV={"zh-Hant":[["regions","找行程"],["cities","目的地"],["guides","旅遊情報"],["tools","旅行工具"],["saved","我的旅行"]],en:[["regions","Trips"],["cities","Destinations"],["guides","Guides"],["tools","Tools"],["saved","My travel"]]};
 let navCur="";
 function paintNav(cur){if(cur!==undefined)navCur=cur;const n=saved().length+planA().length;
+  const tb=$("#tabbar");if(tb){const k=["dest","cities","top-spots"].some(x=>navCur===x)?"regions":navCur;tb.querySelectorAll("[data-tab]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.tab===(k==="guides"?"home":k)))}
+  document.body.dataset.page=(location.hash.slice(1).split("-")[0]||"home");
   $("#nav").innerHTML=(NAV[LANG]||NAV["zh-Hant"]).map(([k,v])=>`<a href="#${k}" ${k===navCur?'aria-current="page"':""}>${v}${k==="saved"&&n?` (${n})`:""}</a>`).join("")+`<button type="button" class="langbtn" data-lang="${LANG==="en"?"zh-Hant":"en"}" title="${LANG==="en"?"切換成中文":"Switch to English (beta)"}">${LANG==="en"?"中文":"EN"}</button>`}
 function creditsPage(){const ps=(DB.photos||[]);return `<div class="wrap" style="padding-bottom:48px"><div class="page-head"><h1>照片來源</h1><p>本站照片來自 Wikimedia Commons，依各自授權使用。</p></div>
   ${ps.length?`<table class="sos"><tr><th>主題</th><th>作者</th><th>授權</th></tr>${ps.map(p=>`<tr><td><a href="${p.page_url}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(L(p.alt)||p.subject_id)}</a></td><td>${esc(p.author)}</td><td><a href="${p.license_url}" target="_blank" rel="noopener">${esc(p.license)}</a></td></tr>`).join("")}</table>`:`<p class="empty">照片整理中。</p>`}</div>`}
