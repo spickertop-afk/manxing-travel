@@ -3,6 +3,7 @@
 a{color:var(--accent)}header,main,footer{max-width:880px;margin:0 auto;padding:16px 20px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header .brand{font-weight:900;font-size:1.3rem;text-decoration:none;color:var(--ink)}
+header .brand::before{content:"";display:inline-block;width:39px;height:27px;margin-right:8px;vertical-align:-5px;background:url(logo.svg) center/contain no-repeat}
 nav.crumb{font-size:.9rem;color:var(--muted)}nav.crumb a{color:var(--muted)}
 h1{font-size:1.8rem;line-height:1.3;margin:.3em 0}.en{color:var(--muted);font-size:1rem;font-weight:400}
 figure{margin:16px 0}figure img{width:100%;height:auto;border-radius:12px;display:block}figcaption{font-size:.75rem;color:var(--muted);margin-top:4px}

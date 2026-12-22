@@ -12,8 +12,8 @@
 4. 這兩組是密碼，只貼到下一步的 Cloudflare，不要貼到聊天或 GitHub。
 
 ## 2. 部署到 Cloudflare
-1. Cloudflare 後台 → Workers & Pages → Create → Import a repository，選 `spickertop-afk/manxing-travel`。
-2. 專案名稱填 `manxing-line`，**Root directory 填 `line-bot`**，部署指令保持 `npx wrangler deploy`，按部署。儲存空間（KV）應會自動建立；第 3 步的設定頁會檢查，沒建立的話到 Storage & Databases → KV 手動建一個，再到 Worker 的 Settings → Bindings 以 `STORE` 綁定。
+1. Cloudflare 後台 → 運算 → Workers 和 Pages → 建立應用程式 → GitHub，選 `spickertop-afk/manxing-travel`。
+2. 專案名稱填 `manxing-line`（要和 `wrangler.toml` 的 name 一致），**根目錄填 `line-bot`**（在進階設定裡），組建命令留空，部署命令保持 `npx wrangler deploy`，按部署。已經建好但填錯的，到這個 Worker 的「設定」改名稱和「組建」裡的根目錄即可。儲存空間（KV）應會自動建立；第 3 步的設定頁會檢查，沒建立的話到 Storage & Databases → KV 手動建一個，再到 Worker 的 Settings → Bindings 以 `STORE` 綁定。
 3. 部署好後到這個 Worker 的 Settings → Variables and Secrets，新增兩個 **Secret**：
    `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`。
 
@@ -29,6 +29,9 @@
 ## 費用
 - LINE：小幫手只用「回覆訊息」，不計入每月訊息則數，免費方案就能用。之後要主動群發才會用到則數。
 - Cloudflare：Workers 免費方案每天 10 萬次請求，但每次只有 10 毫秒運算時間；地點貼很多時可能超過，建議用付費方案。
+
+## 使用說明圖
+旅客加好友或傳「說明」時，會收到 `assets/help.jpg`。要換圖就換掉這個檔案（JPEG、1 MB 以內），並把 `src/index.js` 裡 `help.jpg?v=1` 的數字加 1。
 
 ## 資料
 - 儲存空間只放行程內容：行程連結 180 天、貼上的地點 30 天、上一份行程的設定 1 天（以雜湊代碼對應，不存 LINE 使用者 ID）、地圖查詢結果 30 天。

@@ -25,7 +25,8 @@ function check(messages) {
       assert.ok(m.contents.contents.length <= 12);
       assert.ok(Buffer.byteLength(JSON.stringify(m.contents)) <= 50000);
       for (const b of m.contents.contents) assert.ok(Buffer.byteLength(JSON.stringify(b)) <= 30000);
-    } else assert.ok(m.text.length <= 5000);
+    } else if (m.type === "image") assert.match(m.originalContentUrl, /^https:/);
+    else assert.ok(m.text.length <= 5000);
     const items = m.quickReply ? m.quickReply.items : [];
     assert.ok(items.length <= 13);
     JSON.stringify(m, (k, v) => {
@@ -166,6 +167,22 @@ test("webhook：簽章、群組規則、短網址轉址", async () => {
     // 儲存的內容不含使用者 id
     assert.doesNotMatch(JSON.stringify([...env.STORE.m]), /"U1"|U1[^\w]/);
   } finally { globalThis.fetch = old; }
+});
+test("加好友和「說明」會先傳使用說明圖", async () => {
+  const env = mkEnv(), old = globalThis.fetch, calls = [], jobs = [];
+  globalThis.fetch = async (u, o) => { calls.push(JSON.parse(o.body)); return Response.json({}); };
+  try {
+    const body = JSON.stringify({ events: [{ type: "follow", replyToken: "rt", source: { type: "user", userId: "U1" } }] });
+    await worker.fetch(new Request("https://bot.test/webhook", { method: "POST", body, headers: { "x-line-signature": createHmac("sha256", "s3cret").update(body).digest("base64") } }), env, { waitUntil: (p) => jobs.push(p) });
+    await Promise.all(jobs);
+  } finally { globalThis.fetch = old; }
+  const [img, txt] = calls[0].messages;
+  assert.equal(img.type, "image");
+  assert.match(img.originalContentUrl, /^https:\/\/bot\.test\/help\.jpg/);
+  assert.ok(txt.quickReply.items.length);
+  assert.equal((await say("說明")).messages[0].type, "image");
+  const r = await worker.fetch(new Request(img.originalContentUrl), env, {});
+  assert.equal(r.headers.get("Content-Type"), "image/jpeg");
 });
 test("圖文選單範圍蓋滿整張圖", () => {
   const m = richMenu(mkEnv());

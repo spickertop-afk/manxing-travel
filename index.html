@@ -9,6 +9,9 @@
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://spickertop-afk.github.io/manxing-travel/">
 <noscript><p><a href="explore/">瀏覽全部城市、景點與推薦行程</a>・<a href="en/explore/">Explore all cities and trips</a></p></noscript>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <title>漫行圖 自由行</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +48,7 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.3;margin:0
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:20px;padding-block:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--f-display);font-weight:900;font-size:1.25rem}
-.brand svg{width:26px;height:26px}
+.brand svg{width:39px;height:27px;flex:none}
 nav.main{display:flex;gap:4px;flex-wrap:wrap;flex:1}
 nav.main a{text-decoration:none;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:.95rem}
 nav.main a:hover,nav.main a[aria-current="page"]{color:var(--ink);background:var(--soft)}
@@ -246,8 +249,6 @@ textarea{width:100%;font:inherit;font-size:.85rem;border:1px solid var(--line);b
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .form .l,.form span.l{display:block;font-size:.85rem;color:var(--muted)}
 .status{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .9s linear infinite;flex:none}
-@keyframes sp{to{transform:rotate(360deg)}}
 .err{background:color-mix(in srgb,#d0693a 15%,var(--surface));color:var(--ink);border-radius:8px;padding:10px 14px;font-size:.92rem}
 .busy{opacity:.5;pointer-events:none}
 .ai-hero{display:flex;flex-direction:column;gap:8px}
@@ -276,7 +277,6 @@ details.panel summary{cursor:pointer;font-weight:700}
 .aiitems .why b{color:var(--ink);font-weight:500}
 .tag.food{background:color-mix(in srgb,var(--sun) 25%,var(--surface))}
 .aiday .tr{padding:10px 16px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted);background:var(--bg)}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 
 .art img,.hero-art img,.d-hero img,.mini img,.rank .th img{width:100%;height:100%;object-fit:cover;display:block}
 .hero-art img{position:absolute;inset:0}
@@ -451,7 +451,7 @@ body{margin:0}
 .btn.cta{background:var(--cta);color:var(--cta-ink)}
 header.top{background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(8px)}
 header.top .wrap{gap:28px}
-.brand{font-size:1.4rem}.brand svg{width:30px;height:30px}
+.brand{font-size:1.4rem;white-space:nowrap}.brand svg{width:46px;height:32px}
 nav.main{gap:6px}nav.main a{font-size:.98rem;font-weight:500;padding:6px 12px}
 nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
 .card{border-radius:var(--r)}
@@ -567,7 +567,8 @@ nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-wei
 @media (max-width:860px){
   :root{--hdr:58px}
   nav.main{display:none}
-  header.top .wrap{padding-block:10px;flex-wrap:nowrap}
+  header.top .wrap{padding-block:10px;flex-wrap:nowrap;gap:14px}
+  .brand{font-size:1.25rem}.brand svg{width:40px;height:28px}
   header.top .btn.cta{margin-left:auto;padding:8px 14px;font-size:.88rem}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(68px + env(safe-area-inset-bottom,0px));padding:8px 4px env(safe-area-inset-bottom,0px);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);justify-content:space-around;align-items:flex-start}
@@ -595,12 +596,39 @@ nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-wei
   .routebox .sec-head .btn{display:none}
   .ttiles{grid-template-columns:repeat(2,1fr)}
 }
+/* 載入動畫：蝸牛沿路線往前爬，殼像輪子一樣滾（.snail 也用在 AI 排行程的等待列） */
+.ld{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-block:24px;animation:ld-in .35s .12s both}
+.ld-scene{position:relative;width:min(440px,100%);height:172px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.ld-far{position:absolute;left:0;bottom:21px;width:960px;height:120px;color:color-mix(in srgb,var(--accent) 24%,var(--bg));animation:ld-far 20s linear infinite}
+.ld-road{position:absolute;left:0;right:-18px;bottom:17px;height:4px;background:radial-gradient(circle,var(--muted) 1.7px,transparent 2.2px) 0 0/18px 4px repeat-x;animation:ld-road .24s linear infinite}
+.ld-trail{position:absolute;left:0;width:calc(50% - 62px);bottom:17px;height:4px;border-radius:2px;background:#e8704a}
+.snail{display:block;overflow:visible;flex:none}
+.ld .snail{position:absolute;left:50%;bottom:18px;width:156px;height:108px;margin-left:-78px}
+.snail *{transform-box:fill-box}
+.sn-body{transform-origin:0 100%;animation:sn-crawl 1.2s ease-in-out infinite alternate}
+.sn-shell{animation:sn-bob 1.2s ease-in-out infinite alternate}
+.sn-roll{transform-origin:center;animation:sn-roll 3.8s linear infinite}
+.sn-a1,.sn-a2{transform-origin:50% 100%;animation:sn-ant 1.2s ease-in-out infinite alternate}
+.sn-a2{animation-duration:.95s}
+.sn-eye{transform-origin:center;animation:sn-blink 3.4s infinite}
+.ld-t{font-family:var(--f-display);font-weight:900;font-size:1.3rem;margin:14px 0 2px}
+.ld-s{color:var(--muted);font-size:.95rem;margin:0}
+.status .snail{width:58px;height:40px}
+@keyframes ld-in{from{opacity:0}}
+@keyframes ld-far{to{transform:translateX(-480px)}}
+@keyframes ld-road{to{transform:translateX(-18px)}}
+@keyframes sn-crawl{to{transform:scaleX(1.05)}}
+@keyframes sn-bob{to{transform:translate(9px,-3px)}}
+@keyframes sn-roll{to{transform:rotate(360deg)}}
+@keyframes sn-ant{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes sn-blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.ld,.ld *,.snail *{animation:none!important}}
 </style>
 
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#home" aria-label="漫行圖 首頁">
-      <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="var(--accent)"/><path d="M6 17c3-6 6 2 9-4s4-3 5-4" stroke="var(--sun)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray="2 3"/></svg>
+      <svg viewBox="95 138 480 332" aria-hidden="true"><path d="M112 452C170 452 190 400 250 396H400C446 396 450 350 450 300C450 254 476 230 506 230C540 230 556 258 552 296C544 390 500 452 420 452Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="18" stroke-linejoin="round"/><path d="M492 240L474 174M526 240L550 178" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"/><circle cx="473" cy="170" r="18" fill="var(--accent)"/><circle cx="551" cy="174" r="18" fill="var(--accent)"/><circle cx="516" cy="284" r="14" fill="var(--surface)"/><circle cx="292" cy="278" r="146" fill="#e8704a" stroke="var(--surface)" stroke-width="16"/><path d="M292 386L274 383L256 377L241 368L227 357L216 343L207 328L201 312L198 296L198 279L200 263L205 248L213 235L223 223L234 213L247 205L261 200L275 197L289 197L303 199L316 204L328 210L338 219L346 229L353 239L357 251L359 263L359 275L357 286L354 297L348 307L341 315L333 322L324 327L315 330L305 332L295 332L286 330L278 327L270 322L264 317L259 310L255 303L252 296L251 288L252 281L253 274L256 268L259 263L264 258L269 255L274 252L279 251L284 251L289 251L294 253L298 255L301 257L304 261L306 264L307 267" fill="none" stroke="var(--surface)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>
       漫行圖
     </a>
     <nav class="main" id="nav"></nav>
@@ -608,7 +636,11 @@ nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-wei
   </div>
 </header>
 
-<main id="app"></main>
+<main id="app"><div class="wrap ld" role="status">
+  <div class="ld-scene" aria-hidden="true"><svg class="ld-far" viewBox="0 0 960 120"><g id="ld-sights" fill="currentColor"><path d="M6 120 58 46 84 82 100 62 140 120Z"/><path d="M168 58q36 9 72 0v9q-9 2-13 2l4 51h-8l-2-33h-34l-2 33h-8l4-51q-4 0-13-2zm20 12-1 9h34l-1-9z"/><path d="M296 26h4l3 34 7 26 14 34h-12q-14-22-28 0h-12l14-34 7-26z"/><path d="M372 120V84h8V70h8V58l8-16 8 16v12h8v14h8v36h-17V104q-7-10-14 0v16z"/><path d="M446 120q6-34 0-62-14-6-22 8 0-16 16-16-8-10-20-4 10-14 26 0 8-16 24-6-12 0-18 8 16-2 18 14-8-10-18-6 8 30 4 64z"/></g><use href="#ld-sights" x="480"/></svg><i class="ld-road"></i><i class="ld-trail"></i><svg class="snail" viewBox="95 138 480 332" aria-hidden="true"><g class="sn-body"><path d="M112 452C170 452 190 400 250 396H400C446 396 450 350 450 300C450 254 476 230 506 230C540 230 556 258 552 296C544 390 500 452 420 452Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="18" stroke-linejoin="round"/><g class="sn-a1"><path d="M492 240L474 174" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"/><circle cx="473" cy="170" r="18" fill="var(--accent)"/></g><g class="sn-a2"><path d="M526 240L550 178" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"/><circle cx="551" cy="174" r="18" fill="var(--accent)"/></g><circle class="sn-eye" cx="516" cy="284" r="14" fill="var(--bg)"/></g><g class="sn-shell"><g class="sn-roll"><circle cx="292" cy="278" r="146" fill="#e8704a" stroke="var(--bg)" stroke-width="16"/><path d="M292 386L274 383L256 377L241 368L227 357L216 343L207 328L201 312L198 296L198 279L200 263L205 248L213 235L223 223L234 213L247 205L261 200L275 197L289 197L303 199L316 204L328 210L338 219L346 229L353 239L357 251L359 263L359 275L357 286L354 297L348 307L341 315L333 322L324 327L315 330L305 332L295 332L286 330L278 327L270 322L264 317L259 310L255 303L252 296L251 288L252 281L253 274L256 268L259 263L264 258L269 255L274 252L279 251L284 251L289 251L294 253L298 255L301 257L304 261L306 264L307 267" fill="none" stroke="var(--bg)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg></div>
+  <p class="ld-t" id="ld-t">正在載入行程資料…</p><p class="ld-s" id="ld-s">慢慢走，沿路都是風景</p>
+  <noscript><style>.ld-scene,.ld-t,.ld-s{display:none}</style><a href="explore/">瀏覽全部城市、景點與推薦行程</a></noscript>
+</div></main>
 <nav class="tabbar" id="tabbar" aria-label="主要功能">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a>
   <a href="#regions" data-tab="regions"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>找行程</a>
@@ -1162,7 +1194,8 @@ function normDay(d,no){d=d&&typeof d==="object"?d:{};return {day:num(d.day)||no,
 function normIt(o){o=o&&typeof o==="object"?o:{};const days=(Array.isArray(o.days)?o.days:[]).map((d,i)=>normDay(d,i+1));if(!days.length)throw {code:"invalid_json"};return {title:str(o.title),summary:str(o.summary),currency:str(o.currency).slice(0,6),assumptions:(Array.isArray(o.assumptions)?o.assumptions:[]).map(str),tips:(Array.isArray(o.tips)?o.tips:[]).map(str),days}}
 const cm=(n,c)=>n?`${c?c+" ":""}${n.toLocaleString("en-US")}`:"免費";
 async function ask(prompt,onP){const s=sampleFn!==undefined?sampleFn:await samplePromise;if(!s)throw {code:"not_declared"};aiCtl=new AbortController();return s.json(prompt,{signal:aiCtl.signal,cache:false,onText:({text})=>onP&&onP(text)})}
-function statusBox(label){const box=el("div","status");box.append(el("div","spin"));const t=el("div",null,label);t.style.flex="1";const stop=el("button","btn ghost","停止");stop.type="button";stop.onclick=()=>aiCtl&&aiCtl.abort();box.append(t,stop);return {box,set:s=>t.textContent=s}}
+const SNAIL=$("#app .snail").outerHTML.replaceAll("var(--bg)","var(--surface)");
+function statusBox(label){const box=el("div","status");box.insertAdjacentHTML("beforeend",SNAIL);const t=el("div",null,label);t.style.flex="1";const stop=el("button","btn ghost","停止");stop.type="button";stop.onclick=()=>aiCtl&&aiCtl.abort();box.append(t,stop);return {box,set:s=>t.textContent=s}}
 const dayCount=t=>(t.match(/"day"\s*:/g)||[]).length;
 async function aiGenerate(){
   const p=readPF();if(!p.dest){$("#p-dest").focus();$("#p-dest").placeholder="請先填目的地";return}
@@ -1247,7 +1280,7 @@ const rWords=s=>(s||"").split(/[、,，;；\s／/]+/).map(x=>x.trim()).filter(x=
 const rHit=(a,w)=>[L(a.name),a.name.en||"",...(a.aliases||[])].some(x=>x&&(x.includes(w)||w.includes(x)));
 const rDur=m=>EN()?(m<60?`${m} min`:`${+(m/60).toFixed(1)} h`):(m<60?`${m} 分鐘`:`${+(m/60).toFixed(1)} 小時`);
 function rKm(a,b){return a&&b&&a.location&&b.location?hav(a.location,b.location):5}
-function rLeg(km){return km<.15?5:km<=1.5?Math.round(km/4.5*60):km<=60?Math.round(km/22*60+10):Math.round(km/70*60)}
+function rLeg(km){return legKm(km)}
 function rulePool(p){
   const ds=matchDests(p.dest).map(d=>d.id);if(!ds.length)return null;
   /* nearby cities (day-trip range) so small cities still get full days */
@@ -1280,7 +1313,7 @@ function rTour(list,from){
 /* split sights into n days: each day starts from the best sight left and adds the nearest ones (25 km, then 60 km) */
 const R_CAP={"悠閒":330,"適中":420,"緊湊":510};
 /* split sights into n days: a day stays inside one city, sights within 25 km, and the day's visiting time fits the pace */
-function rGroup2(list,n,cap,per,easy){if(n<=0)return [];const dur=o=>isNight(o.a)?0:(+o.a.duration_min||90)*(easy?1.2:1)+25;
+function rGroup2(list,n,cap,per,easy){if(n<=0)return [];const dur=o=>isNight(o.a)?Math.max(0,(+o.a.duration_min||90)-90):(+o.a.duration_min||90)*(easy?1.2:1)+25;
   const cl={};list.forEach(o=>(cl[o.a.destination]=cl[o.a.destination]||[]).push(o));
   const C=Object.values(cl).map(g=>({g,top:g.slice(0,per).reduce((s,o)=>s+Math.max(1,o.s),0),mins:g.reduce((s,o)=>s+dur(o),0),days:0}));
   let used=0;while(used<n){let best=null,bv=0;C.forEach(c=>{const rem=c.mins-c.days*cap;if(c.days>0&&rem<cap*.35&&c.g.length/(c.days+1)<2.5)return;const v=c.top*(c.days?.85**c.days:1)*Math.min(1,rem/cap+.2);if(v>bv){bv=v;best=c}});if(!best)break;best.days++;used++}
@@ -1310,29 +1343,40 @@ function rWhy(o,p){
 function rSchedDay(list,p,no,base){
   if(list.some(o=>isBig(o.a))&&list.length>1)list=[list.find(o=>isBig(o.a))];
   const night=list.filter(o=>isNight(o.a)&&!isBig(o.a));if(night.length&&night.length<list.length)list=[...list.filter(o=>!night.includes(o)),...night];
-  {const early=list.filter(o=>isDaytime(o.a)),mid=list.filter(o=>!isDaytime(o.a)&&!night.includes(o));if(early.length&&mid.length)list=[...early,...mid,...list.filter(o=>night.includes(o))]}
-  let t=list.length&&isBig(list[0].a)?Math.min(R_START[p.rise]||540,540):(R_START[p.rise]||540),lunch=false,dinner=false;const items=[],legs=[];let cost=0,prev=null;
+  {const early=list.filter(o=>isDaytime(o.a)),mid=list.filter(o=>!isDaytime(o.a)&&!night.includes(o));let est=(R_START[p.rise]||540)+60,late=false;list.forEach(o=>{if(night.includes(o))return;if(isDaytime(o.a)&&est>=15*60)late=true;est+=(+o.a.duration_min||90)+20});if(late&&early.length&&mid.length)list=[...early,...mid,...list.filter(o=>night.includes(o))]}
+  let t=list.length&&isBig(list[0].a)?Math.min(R_START[p.rise]||540,540):(R_START[p.rise]||540),lunch=false,dinner=false,idle=0;const items=[],legs=[];let cost=0,prev=null;
+  const home=base&&DEST[base]&&DEST[base].location,homeN=base&&DEST[base]?L(DEST[base].name):"";
+  const trip=(nm,m)=>({time:hhmm(t),name:nm,type:"交通",duration:rDur(m),desc:"",why:"",cost:0,aid:""});
+  const go=list.length?baseLeg(home,list[0].a):0;
+  const freeR=()=>{if(1080-t>=120)items.push({time:hhmm(t),name:T("自由時間（逛街或回住宿休息）","Free time (shop around or rest at your stay)"),type:"休息",duration:rDur(1080-t),desc:"",why:"",cost:0,aid:""})};
+  const dawn=list.length&&/日出|sunrise/i.test(L(list[0].a.name)+" "+(list[0].a.name.en||""));if(dawn)t=Math.max(210,Math.floor((330-go)/15)*15);
+  if(go>=30){if(dawn){}else if(isBig(list[0].a)){const oh0=(openHours(list[0].a)||[540])[0];t=Math.max(390,Math.min(t,Math.floor((oh0-go)/15)*15))}else if(go>=75)t=Math.max(420,t-Math.min(60,go-45));
+    if(list[0].a.destination!==base||go>=60){const to=list[0].a.destination!==base?L((DEST[list[0].a.destination]||{name:list[0].a.name}).name):L(list[0].a.name);items.push(trip(list[0].a.destination!==base?T(`從${homeN}出發前往${to}`,`Leave ${homeN} for ${to}`):T(`從住宿出發前往${to}`,`Leave your stay for ${to}`),go))}legs.push(T(`${homeN} → ${L(list[0].a.name)}：約 ${rDur(go)}`,`${homeN} → ${L(list[0].a.name)}: about ${rDur(go)}`));t+=go}
   const meal=(nm,near)=>({time:hhmm(t),name:EN()?`${nm==="午餐"?"Lunch":"Dinner"} near ${near}`:`${nm}・${near}附近`,type:"美食",duration:T("1 小時","1 hour"),desc:T("先保留用餐時間，可用下方搜尋找附近餐廳。","Time kept free for a meal. Use the search below to find places nearby."),why:p.diet?T(`記得找符合「${p.diet}」的餐廳。`,`Look for places that suit: ${p.diet}.`):"",cost:0,aid:""});
   list.forEach(o=>{const a=o.a;
     if(prev){const km=rKm(prev,a);t+=rLeg(km);legs.push(`${L(prev.name)} → ${L(a.name)}${T("：",": ")}${legText(km)}`)}
     const near=a.access&&a.access.nearest_station?L(a.access.nearest_station):L(a.name);
     if(!lunch&&t>=705){items.push(meal("午餐",near));t+=60;lunch=true}
-    if(isNight(a)&&!isBig(a)&&!dinner&&items.some(i=>i.aid)){if(!lunch){t=Math.max(t,720);items.push(meal("午餐",near));t+=60;lunch=true}t=Math.max(t,1080);items.push(meal("晚餐",near));t=Math.max(t+60,1140);dinner=true}
-    const oh=openHours(a);if(oh&&t<oh[0])t=oh[0];
-    const d=Math.round((a.duration_min||90)*(p.easy?1.2:1));if(oh&&t+Math.min(d,oh[1]-oh[0])>oh[1]+10){return}
+    if(isNight(a)&&!isBig(a)&&!dinner&&items.some(i=>i.aid)){if(!lunch){t=Math.max(t,720);items.push(meal("午餐",near));t+=60;lunch=true}idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",near));t=Math.max(t+60,1140);dinner=true}
+    const oh=openHours(a);if(oh&&t<oh[0])t=oh[0];if(isNight(a)&&!isBig(a)&&prev&&t>21*60+30)return;
+    let d=Math.round((a.duration_min||90)*(p.easy?1.2:1));if(isBig(a)&&!prev&&go>=120&&d>=480)d=Math.max(180,d-2*go);if(isBig(a)&&oh)d=Math.max(60,Math.min(d,oh[1]-t));
+    /* evenings end by about 23:00, including the trip back from a day trip */
+    if(isNight(a)&&!isBig(a)&&prev){const lim=23*60-baseLeg(home,a);if(lim-t<60)return;d=Math.min(d,lim-t)}if(oh&&t+Math.min(d,oh[1]-oh[0])>oh[1]+10){return}
     if(isEvening(a)&&d>=240)dinner=true;if(oh&&oh[0]>=900&&!items.some(i=>i.aid))lunch=true;
     const cd=(a.opening&&a.opening.closed_days||[]).map(x=>DAYN[x]).join(JN());
     items.push({time:hhmm(t),name:L(a.name),type:R_TYPE[a.category]||"景點",duration:rDur(d),desc:[isBig(a)?T("需要大半天到一整天，建議一早開門就到，午餐在園區或景點內解決。","Needs most of the day. Arrive when it opens and have lunch there."):"",a.tip?L(a.tip):"",cd?T(`${cd}休館。`,`Closed ${cd}.`):"",a.booking_required?T("需要事先預約。","Book ahead."):""].filter(Boolean).join(" "),why:rWhy(o,p),cost:rAmt(a.price),aid:a.id});
-    cost+=rAmt(a.price);t+=d+(p.easy?20:0);if(isBig(a))lunch=true;prev=a});
+    if(d>=150&&t<=750&&t+d>=780)lunch=true;cost+=rAmt(a.price);t+=d+(p.easy?20:0);if(isBig(a))lunch=true;prev=a});
   if(prev){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);
     if(!lunch&&list.length&&t<=900){t=Math.max(t,720);items.push(meal("午餐",near));t+=60}
-    if(!dinner){t=Math.max(t,1080);items.push(meal("晚餐",near))}}
+    const back=baseLeg(home,prev);if(back>=30&&!lunch&&t>=660&&t<=900){items.push(meal("午餐",near));t+=60;lunch=true}const goHome=()=>{if(prev.destination!==base||back>=60)items.push(trip(T(`返回${homeN}`,`Back to ${homeN}`),back));t+=back;if(!lunch&&t<=930){t=Math.max(t,690);items.push(meal("午餐",homeN));t+=60;lunch=true}};
+    if(back>=30&&!dinner&&t+back<=1110){goHome();idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",homeN))}
+    else{if(!dinner){idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",near));t+=60}if(back>=30&&(prev.destination!==base||back>=60))goHome()}}
   if(!list.length)items.push({time:hhmm(t),name:T("自由活動","Free time"),type:"休息",duration:"",desc:T("附近的景點已經都排進去了，這天可以逛街、補買伴手禮，或複製到我的行程自己加景點。","Every sight we have around here is already in your plan. Use this day for shopping or rest, or copy the trip to My trips and add your own."),why:"",cost:0,aid:""});
   const names=list.slice(0,2).map(o=>L(o.a.name));
   const st=list.length&&list[0].a.access&&list[0].a.access.nearest_station?L(list[0].a.access.nearest_station):"";
   const bd=list.length?list[0].a.destination:base;
   return {day:no,theme:names.length?`${names.join(EN()?" & ":"、")}${list.length>2?T("一帶"," area"):""}`:T("自由安排","Free day"),area:[bd&&DEST[bd]?L(DEST[bd].name):"",st].filter(Boolean).join("・"),
-    transport:legs.length?legs.join(T("；","; ")):"",dailyCost:cost,items};
+    transport:legs.length?legs.join(T("；","; ")):"",dailyCost:cost,items,idle};
 }
 function ruleIt(p){
   const r=rulePool(p);if(!r||!r.pool.length)return null;
@@ -1358,7 +1402,13 @@ function ruleIt(p){
     const sel=pl.slice(0,m);const mustW=rWords(p.must);const isM=o=>mustW.some(w=>rHit(o.a,w));let bigs=[...sel.filter(o=>isBig(o.a)&&isM(o)),...sel.filter(o=>isBig(o.a)&&!isM(o)).slice(0,Math.floor(bk.days/3))].slice(0,Math.max(0,bk.days-(sel.some(o=>!isBig(o.a))?1:0)));if(!bigs.length&&sel.every(o=>isBig(o.a)))bigs=sel.slice(0,bk.days);
     const rest=pl.filter(o=>!isBig(o.a));const left=bk.days-bigs.length;
     const groups=[...rGroup2(rest,left,R_CAP[p.pace]||420,per,p.easy||p.who==="帶長輩"),...bigs.map(o=>[o])];groups.sort((x,y)=>(y.length?1:0)-(x.length?1:0));n+=groups.reduce((a,g)=>a+g.length,0)-m;
-    for(let d=0;d<bk.days;d++)days.push(rSchedDay(groups[d]||[],p,days.length+1,bk.id))});
+    const usedIds=new Set(groups.flat().map(o=>o.a.id));
+    for(let d=0;d<bk.days;d++){let g=groups[d]||[];let day=rSchedDay(g,p,days.length+1,bk.id);
+      for(let k=0;k<3&&g.length&&day.idle>=120&&!g.some(o=>isBig(o.a));k++){const dayA=g.filter(o=>!isNight(o.a)).map(o=>o.a);if(!dayA.length)break;
+        const lastA=dayA[dayA.length-1],nightA=(g.find(o=>isNight(o.a))||{}).a;const extra=a=>rKm(lastA,a)+(nightA?rKm(a,nightA)-rKm(lastA,nightA):0);
+        const c=pl.filter(o=>!usedIds.has(o.a.id)&&!isBig(o.a)&&!isNight(o.a)&&(+o.a.duration_min||90)+25<=day.idle&&extra(o.a)<=(day.idle>=180?15:8)).sort((x,y)=>extra(x.a)-extra(y.a))[0];
+        if(!c)break;usedIds.add(c.a.id);n++;const ni=g.findIndex(o=>isNight(o.a));g=ni<0?[...g,c]:[...g.slice(0,ni),c,...g.slice(ni)];day=rSchedDay(g,p,days.length+1,bk.id)}
+      days.push(day)}});
   const poolN=ids.reduce((s,id)=>s+byD[id].length,0);
   const nearUsed=[...new Set(days.flatMap(d=>d.items.filter(i=>i.aid).map(i=>ATTR[i.aid].destination)).filter(id=>r.near&&r.near[id]))];
   const used=days.flatMap(d=>d.items.filter(i=>i.aid).map(i=>ATTR[i.aid]));
@@ -1600,7 +1650,8 @@ function newTrip(o={}){const start=o.start||addDays(isoDay(Date.now()),30);const
   return Object.assign({id:"t"+uid(),name:"我的行程",dest:"",destName:"",start,origin:"TPE",pax:1,hotel:"",
     out:{no:"",dep:"",arr:""},back:{no:"",dep:"",arr:""},quotes:[],days:Array.from({length:n},()=>({start:"09:00",stops:[]}))},o,{days:o.daysArr||Array.from({length:n},()=>({start:"09:00",stops:[]}))})}
 function mkStop(aid,name,dur){const a=aid&&ATTR[aid];return {id:uid(),aid:a?aid:null,name:a?L(a.name):name,dur:dur||(a&&a.duration_min)||60,time:""}}
-const legKm=km=>km<.15?5:km<=1.5?Math.round(km/4.5*60):km<=60?Math.round(km/22*60+10):Math.round(km/45*60+15);
+/* walking, city transit, suburban train, regional train or bus, long-distance */
+const legKm=km=>km<.15?5:km<=1.5?Math.round(km/4.5*60):km<=8?Math.round(km/18*60+10):km<=60?Math.round(km/40*60+20):km<=150?Math.round(km/55*60+20):Math.round(km/80*60+20);
 function legMin(a,b){const A=a.aid&&ATTR[a.aid],B=b.aid&&ATTR[b.aid];if(!A||!B||!A.location||!B.location)return 20;return legKm(hav(A.location,B.location))}
 /* where each day starts from: the stay saved with the trip, else the city centre */
 const tripBase=t=>t.base&&isFinite(t.base.lat)?t.base:(DEST[t.dest]&&DEST[t.dest].location)||null;
@@ -1924,14 +1975,44 @@ document.addEventListener("drop",e=>{if(!dragS)return;const ol=e.target.closest&
 document.addEventListener("toggle",e=>{const m=e.target.dataset&&e.target.dataset.dmap;if(m==null)return;e.target.open?(edMapOpen.add(+m),initMaps()):edMapOpen.delete(+m)},true);
 function tripPlainText(t){return [`${t.name}（${t.destName||""}）`,`出發：${t.start}・${t.days.length} 天${t.hotel?"・住宿："+t.hotel:""}`,t.out.no?`去程：${t.out.no} ${t.out.dep.replace("T"," ")} → ${t.out.arr.replace("T"," ")}`:"",t.back.no?`回程：${t.back.no} ${t.back.dep.replace("T"," ")} → ${t.back.arr.replace("T"," ")}`:"",""]
   .concat(t.days.flatMap((d,i)=>{const sc=schedule(t,i);return [`【第 ${i+1} 天】${addDays(t.start,i)}`,...sc.notes.map(n=>"✈ "+n),...sc.rows.map(r=>`${hhmm(r.st)}  ${r.s.name}（${r.s.dur} 分）`),""]})).filter(x=>x!==null).join("\n")}
-function tripFromRecommended(rt){const t=newTrip({name:rt.title,dest:rt.dests[0]||"",destName:L((DEST[rt.dests[0]]||{}).name),daysArr:rt.dayPlans.map(d=>{const seen=new Set();const stops=[];d.items.forEach(x=>{const ids=(x.attraction_ids||[]).filter(id=>ATTR[id]&&!seen.has(id));if(ids.length)ids.forEach(id=>{seen.add(id);stops.push(mkStop(id))});else if(!(x.attraction_ids||[]).length)stops.push(mkStop(null,L(x.text),45))});return {start:"09:00",stops}})});
-  const out=[];t.days.forEach(d=>{const big=d.stops.find(s=>isBig(s.aid&&ATTR[s.aid]));if(!big){out.push(d);return}const rest=d.stops.filter(s=>s!==big);
-    if(rest.reduce((a,s)=>a+(+s.dur||60),0)>180){out.push({start:"09:00",stops:rest});out.push({start:"08:30",stops:[big]})}else out.push({start:"08:30",stops:[big,...rest]})});
-  t.days=out;return t}
-function tripFromAI(){const {it,p}=aiCur;const ds=matchDests(p.dest);return newTrip({name:it.title||p.dest,dest:ds[0]?ds[0].id:"",destName:ds[0]?L(ds[0].name):p.dest,daysArr:it.days.map(d=>({start:d.items[0]&&/^\d{1,2}:\d{2}/.test(d.items[0].time)?d.items[0].time.padStart(5,"0"):"09:00",stops:d.items.map(x=>{const s=mkStop(x.aid||null,x.name,(parseFloat(x.duration)||1)*(/分/.test(x.duration)?1:60));return s})}))})}
+function tripFromRecommended(rt){const start=addDays(isoDay(Date.now()),30);const homes=(rt.dests||[]).map(id=>DEST[id]).filter(d=>d&&d.location);
+  /* collect each day's sights and notes; a full-day sight with a lot else that day gets its own day (as before) */
+  const groups=[];rt.dayPlans.forEach(d=>{const seen=new Set(),atts=[],notes=[];d.items.forEach(x=>{const ids=(x.attraction_ids||[]).filter(id=>ATTR[id]&&!seen.has(id));if(ids.length)ids.forEach(id=>{seen.add(id);atts.push(ATTR[id])});else if(!(x.attraction_ids||[]).length)notes.push(L(x.text))});
+    const big=atts.find(a=>isBig(a)),rest=atts.filter(a=>a!==big&&!isNight(a));
+    if(big&&rest.reduce((m,a)=>m+(+a.duration_min||60),0)>180){groups.push({atts:atts.filter(a=>a!==big),notes});groups.push({atts:[big],notes:[]})}else groups.push({atts,notes})});
+  const daysArr=groups.map(({atts,notes},i)=>{
+    if(!atts.length)return {start:"09:00",stops:notes.map(n=>mkStop(null,n,45))};
+    const loc=atts.find(a=>a.location);const home=loc&&homes.length?homes.slice().sort((x,y)=>hav(x.location,loc.location)-hav(y.location,loc.location))[0]:DEST[rt.dests[0]];const base=home&&home.location||null;
+    const win={open:540,close:1320,early:420,base},dow=new Date(addDays(start,i)+"T00:00:00").getDay();let r=qpDay(atts,win,dow);
+    /* a sight that doesn't fit today moves to a neighbouring day of the same city when that day has room */
+    r.late.slice().forEach(a=>{for(const k of [i+1,i-1,i+2,i-2]){const g=groups[k];if(!g||!g.atts.length||g.atts.some(x=>isBig(x))||g.atts[0].destination!==a.destination)continue;const rr=qpDay([...g.atts,a],win,new Date(addDays(start,k)+"T00:00:00").getDay());if(!rr.late.length){g.atts.push(a);r.late.splice(r.late.indexOf(a),1);break}}});
+    const stops=r.stops.concat(r.late.map(a=>mkStop(a.id)));
+    /* the itinerary's own meal notes name the generic meal slots */
+    stops.forEach(s=>{if(!s.meal)return;const lunch=/午餐|Lunch/.test(s.name);const k=notes.findIndex(n=>lunch?/午餐|午飯|lunch/i.test(n):/晚餐|晚飯|dinner/i.test(n));if(k>=0){s.name=notes[k].replace(/[。.]$/,"");notes.splice(k,1)}});
+    const keep=notes.filter(n=>!/機場|airport|入住|check.?in|休息|返回|回市區|回到|下山|前往|搭.{0,6}(車|鐵|船)/i.test(n)),em=/日出|清晨|早上|sunrise|morning/i;
+    const mk=n=>{const s=mkStop(null,n,60);if(/晚餐|晚飯|dinner/i.test(n)){s.meal=1;s.time="18:00"}else if(/午餐|午飯|lunch/i.test(n)){s.meal=1;s.time="12:00"}return s};
+    const early=keep.filter(n=>em.test(n)).map(mk),rest=keep.filter(n=>!em.test(n)).map(mk);
+    const day={start:hhmm(early.length?Math.min(r.start,480):r.start),stops:[...early,...stops,...rest]};if(home&&home.id!==rt.dests[0])day.base=home.id;return day});
+  return fixClosedDays(newTrip({name:rt.title,dest:rt.dests[0]||"",destName:L((DEST[rt.dests[0]]||{}).name),start,daysArr}))}
+function tripFromAI(){const {it,p}=aiCur;const ds=matchDests(p.dest);const hm=x=>/^\d{1,2}:\d{2}/.test(x||"")?x.slice(0,5).padStart(5,"0"):"";
+  const t=newTrip({name:it.title||p.dest,dest:ds[0]?ds[0].id:"",destName:ds[0]?L(ds[0].name):p.dest,daysArr:it.days.map(d=>({start:hm(d.items[0]&&d.items[0].time)||"09:00",
+    stops:d.items.filter((x,k)=>x.aid||!/^(交通|休息|transport|rest)$/i.test(x.type||"")||(k>0&&/^(交通|transport)$/i.test(x.type||""))).map(x=>{const dm=/(\d+(?:\.\d+)?)\s*(分|min|小時|hour|h)/i.exec(x.duration||"");const dur=dm?Math.round(+dm[1]*(/分|min/i.test(dm[2])?1:60)):60;const s=mkStop(x.aid||null,x.name,dur);
+      const a=x.aid&&ATTR[x.aid];const meal=!x.aid&&(/午餐|晚餐|早餐|lunch|dinner|breakfast/i.test(x.name)||/^(交通|transport)$/i.test(x.type||""));if(meal)s.meal=1;
+      if((meal||(a&&(isNight(a)||isBig(a))))&&hm(x.time))s.time=hm(x.time);return s})}))});
+  /* the planner's first time already includes getting there from the stay; the editor adds that leg itself */
+  t.days.forEach((d,i)=>{const f=d.stops[0];const a=f&&f.aid&&ATTR[f.aid];const x0=it.days[i]&&it.days[i].items[0];if(!a||f.time||(x0&&!x0.aid&&/^(交通|transport)$/i.test(x0.type||"")))return;const bl=baseLeg(d.base&&DEST[d.base]?DEST[d.base].location:tripBase(t),a);if(bl)d.start=hhmm(Math.max(0,toMin(d.start)-bl))});
+  return fixClosedDays(t)}
+/* swap days (inside the same city) so sights don't land on their closing day */
+function dayClosed(t,i,stops){const dow=new Date(addDays(t.start,i)+"T00:00:00").getDay();return stops.filter(s=>{const a=s.aid&&ATTR[s.aid];return a&&!qpOpen(a,dow)}).length}
+function dayCity(d){const c={};d.stops.forEach(s=>{const a=s.aid&&ATTR[s.aid];if(a)c[a.destination]=(c[a.destination]||0)+1});return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]||""}
+function fixClosedDays(t){const n=t.days.length;for(let pass=0;pass<3;pass++){let moved=false;
+  for(let i=0;i<n;i++){if(!dayClosed(t,i,t.days[i].stops))continue;for(let j=0;j<n;j++){if(i===j||dayCity(t.days[i])!==dayCity(t.days[j]))continue;
+    const before=dayClosed(t,i,t.days[i].stops)+dayClosed(t,j,t.days[j].stops),after=dayClosed(t,i,t.days[j].stops)+dayClosed(t,j,t.days[i].stops);
+    if(after<before){[t.days[i],t.days[j]]=[t.days[j],t.days[i]];moved=true;break}}}
+  if(!moved)break}return t}
 function editorChange(e){const ed=$("#editor");if(!ed)return false;const t=getTrip(ed.dataset.trip);const f=e.target.dataset;
   if(f.f){const v=e.target.value;if(t.fl){const dk={dest:["to"],start:["d1","d2"],ndays:["d2"],pax:["ad"]}[f.f];if(dk)dk.forEach(k=>delete t.fl[k])}if(f.f==="ndays"){const n=Math.min(30,Math.max(1,+v||1));while(t.days.length<n)t.days.push({start:"09:00",stops:[]});if(t.days.length>n){const extra=t.days.splice(n).flatMap(d=>d.stops);t.days[n-1].stops.push(...extra)}}
-    else if(f.f==="dest"){t.dest=v;t.destName=v?L(DEST[v].name):"";if(t.name==="我的行程"&&v)t.name=`${t.destName} ${t.days.length} 天`}else if(f.f==="origin")t.origin=v.toUpperCase();else t[f.f]=v}
+    else if(f.f==="dest"){t.dest=v;t.destName=v?L(DEST[v].name):"";if(t.name==="我的行程"&&v)t.name=`${t.destName} ${t.days.length} 天`}else if(f.f==="origin")t.origin=v.toUpperCase();else if(f.f==="start"){t.start=v;const was=t.days.slice();fixClosedDays(t);if(t.days.some((d,i)=>d!==was[i]))toast(T("已調換幾天的順序，避開景點公休日","Swapped some days so sights aren't on their closing day"))}else t[f.f]=v}
   else if(f.df){t.days[+f.day][f.df]=e.target.value}
   else if(f.sf){const d=t.days[+f.day];const s=d.stops.find(x=>x.id===f.stop);if(f.sf==="day"){d.stops=d.stops.filter(x=>x!==s);t.days[+e.target.value].stops.push(s)}else s[f.sf]=f.sf==="dur"?+e.target.value:e.target.value}
   else if(f.fl){t[f.fl][f.ff]=e.target.value;if(f.fl==="out"&&f.ff==="dep"&&e.target.value){t.start=e.target.value.slice(0,10)}}
@@ -2145,9 +2226,10 @@ function qpDay1(list,win,dow,firstId){const stops=[];let t=win.open,lunch=false,
   const lastA=()=>{for(let k=stops.length-1;k>=0;k--){const a=qpLoc(stops[k]);if(a)return a}return null};
   const put=(a,fixed)=>{const s=mkStop(a.id);if(fixed)s.time=fixed;const first=!stops.length;stops.push(s);t+=first?baseLeg(B,a):legAt(stops,stops.length-1);const oh=qpHours(a,dow);
     if(t<oh[0]&&!openHours(a,dow)){if(first)start=Math.max(start,Math.ceil((oh[0]-baseLeg(B,a))/15)*15);else if(!s.time)s.time=hhmm(oh[0])}if(t<oh[0])t=oh[0];const st=t;t+=+s.dur||60;if(a.category!=="food"&&+s.dur>=150&&st<=750&&t>=780)lunch=true};
-  const mealStop=(nm)=>{const pick=meals.length?(()=>{const last=lastA();let b=0;meals.forEach((m,i)=>{if(last&&rKm(last,m)<rKm(last,meals[b]))b=i});return meals.splice(b,1)[0]})():null;
-    if(pick){put(pick,nm==="d"&&t>=1020?hhmm(t):"")}else{const s={id:uid(),aid:null,time:nm==="d"?hhmm(Math.round(t/15)*15):"",name:nm==="l"?T("午餐（在附近找餐廳）","Lunch (somewhere nearby)"):T("晚餐（在附近找餐廳）","Dinner (somewhere nearby)"),dur:60,meal:1};stops.push(s);t+=5+60}};
-  if(big){const oh=qpHours(big,dow);const bl=baseLeg(B,big);start=Math.max(win.early,Math.floor((oh[0]-bl)/15)*15);t=Math.max(start+bl,oh[0]);const s=mkStop(big.id);stops.push(s);t+=+s.dur||480;lunch=true}
+  const freeUntil=(m)=>{if(m-t>=120){stops.push({id:uid(),aid:null,time:"",name:T("自由時間（逛街或回住宿休息）","Free time (shop around or rest at your stay)"),dur:Math.round((m-t-10)/15)*15,meal:1,free:1});t=m}};
+  const mealStop=(nm,fx)=>{const pick=meals.length?(()=>{const last=lastA();let b=0;meals.forEach((m,i)=>{if(last&&rKm(last,m)<rKm(last,meals[b]))b=i});return meals.splice(b,1)[0]})():null;
+    if(pick){put(pick,nm==="d"&&t>=1020?hhmm(t):"")}else{const s={id:uid(),aid:null,time:nm==="d"?hhmm(Math.round(t/15)*15):fx||"",name:nm==="l"?T("午餐（在附近找餐廳）","Lunch (somewhere nearby)"):T("晚餐（在附近找餐廳）","Dinner (somewhere nearby)"),dur:60,meal:1};stops.push(s);t+=5+60}};
+  if(big){const oh=qpHours(big,dow);const bl=baseLeg(B,big);start=Math.max(win.early,Math.floor((oh[0]-bl)/15)*15);t=Math.max(start+bl,oh[0]);const s=mkStop(big.id);if(openHours(big,dow))s.dur=Math.max(60,Math.min(+s.dur||480,oh[1]-t));stops.push(s);t+=+s.dur||480;lunch=true}
   while(left.length){const here=lastA();
     if(!lunch&&t>=690&&t<=960&&(left.length||meals.length)){mealStop("l");lunch=true;continue}
     if(!dinner&&t>=1050&&t<=1200&&win.close>=19*60){mealStop("d");dinner=true;continue}
@@ -2155,10 +2237,12 @@ function qpDay1(list,win,dow,firstId){const stops=[];let t=win.open,lunch=false,
     if(b<0)break;put(left.splice(b,1)[0])}
   late.push(...left);
   if(t<15*60)for(const a of nights.slice()){const oh=qpHours(a,dow);if(oh[0]<=t+60&&t<15*60){nights.splice(nights.indexOf(a),1);if(!lunch&&t>=690){mealStop("l");lunch=true}put(a)}}
-  if(!lunch&&!meals.length&&stops.length&&t>=720&&t<=900&&!nights.length){mealStop("l");lunch=true}
+  if(!lunch&&!meals.length&&stops.length&&t<=900&&(t>=720||nights.length)){const w=t<690;t=Math.max(t,690);mealStop("l",w?hhmm(t):"");lunch=true}
+  /* long evening tours (desert safari, dinner cruise) start when they open and include dinner */
+  for(const a of nights.filter(x=>isEvening(x)&&+x.duration_min>=240)){const oh=qpHours(a,dow);if(t>oh[0]+60)continue;nights.splice(nights.indexOf(a),1);freeUntil(oh[0]-30);put(a,hhmm(oh[0]));const s=stops[stops.length-1];s.dur=Math.max(60,Math.min(+s.dur,oh[1]-oh[0]));t=oh[0]+s.dur;dinner=true}
   if(!lunch&&meals.length&&t<=900){t=Math.max(t,690);mealStop("l");lunch=true}
   const goingLate=nights.length||meals.length;
-  if(!dinner&&(goingLate||t>=17*60)&&t<=20*60&&win.close>=19*60){t=Math.max(t,17*60+30);mealStop("d");dinner=true}
+  if(!dinner&&(goingLate||t>=17*60)&&t<=20*60&&win.close>=19*60){freeUntil(17*60+20);t=Math.max(t,17*60+30);mealStop("d");dinner=true}
   meals.splice(0).forEach(a=>{if(t+(+a.duration_min||60)<=Math.min(win.close,qpHours(a,dow)[1]))put(a);else late.push(a)});
   nights.forEach(a=>{const here=lastA();const oh=qpHours(a,dow);const st=Math.max(t+(here?legMin({aid:here.id},{aid:a.id}):0),oh[0]);if(st+Math.min(+a.duration_min||60,90)<=Math.min(oh[1]+10,win.close+60))put(a);else late.push(a)});
   return {stops,late,start}}
@@ -2342,6 +2426,8 @@ function paintNav(cur){if(cur!==undefined)navCur=cur;const n=saved().length+plan
   $("#nav").innerHTML=(NAV[LANG]||NAV["zh-Hant"]).map(([k,v])=>`<a href="#${k}" ${k===navCur?'aria-current="page"':""}>${v}${k==="saved"&&n?` (${n})`:""}</a>`).join("")+`<button type="button" class="langbtn" data-lang="${LANG==="en"?"zh-Hant":"en"}" title="${LANG==="en"?"切換成中文":"Switch to English (beta)"}">${LANG==="en"?"中文":"EN"}</button>`}
 function creditsPage(){const ps=(DB.photos||[]);return `<div class="wrap" style="padding-bottom:48px"><div class="page-head"><h1>照片來源</h1><p>本站照片來自 Wikimedia Commons，依各自授權使用。</p></div>
   ${ps.length?`<table class="sos"><tr><th>主題</th><th>作者</th><th>授權</th></tr>${ps.map(p=>`<tr><td><a href="${p.page_url}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(L(p.alt)||p.subject_id)}</a></td><td>${esc(p.author)}</td><td><a href="${p.license_url}" target="_blank" rel="noopener">${esc(p.license)}</a></td></tr>`).join("")}</table>`:`<p class="empty">照片整理中。</p>`}</div>`}
-$("#app").innerHTML=`<div class="wrap"><div class="page-head"><p class="eyebrow">Loading</p><h1>正在載入行程資料…</h1></div></div>`;
+/* 載入畫面寫在 <main> 裡，資料到了由 route() 換掉；太久才提示網路慢 */
+if(LANG==="en"){$("#ld-t").textContent="Loading your trips…";$("#ld-s").textContent="Take it slow and enjoy the view"}
+setTimeout(()=>{const s=$("#ld-s");if(s)s.textContent=T("網路有點慢，蝸牛還在路上…","Slow connection. The snail is still on its way…")},8000);
 loadDB().then(()=>{AI_INTERESTS=DB.taxonomy.interests.map(i=>L(i.name));pf.interests=pf.interests.map(n=>{const i=DB.taxonomy.interests.find(x=>x.name["zh-Hant"]===n||(x.synonyms||[]).includes(n));return i?L(i.name):n});route();trStart()}).catch(err=>{$("#app").innerHTML=`<div class="wrap"><div class="page-head"><h1>行程資料載入失敗</h1><p>請重新整理頁面再試一次。</p></div></div>`;console.error(err)});
 </script>
