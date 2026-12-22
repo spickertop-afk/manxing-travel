@@ -1,6 +1,1491 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-22",
  "guides": [
+  {
+   "id": "day-kamakura-enoshima",
+   "cat": "daytrip",
+   "region": "asia",
+   "date": "2026-12-22",
+   "dests": [
+    "kamakura",
+    "tokyo"
+   ],
+   "photo": "a-kamakura-enoshima",
+   "title": {
+    "zh-Hant": "鎌倉、江之島一日遊：東京出發的交通、時間表與看夕陽順序",
+    "en": "Kamakura and Enoshima day trip from Tokyo: transport, timetable and where to catch the sunset"
+   },
+   "sum": {
+    "zh-Hant": "上午先逛鎌倉的神社與大佛，下午搭江之電到江之島，傍晚登上海蠟燭看夕陽。寺院下午 5 點前後關門，海蠟燭開到晚上，所以這個順序最順。",
+    "en": "See Kamakura's shrine and Great Buddha in the morning, ride the Enoden to Enoshima after lunch, and end at the Sea Candle for sunset. Temples close around 5pm while the Sea Candle stays open into the evening, so this order works best."
+   },
+   "table": {
+    "title": {
+     "zh-Hant": "從新宿怎麼去",
+     "en": "Getting there from Shinjuku"
+    },
+    "head": [
+     {
+      "zh-Hant": "搭法",
+      "en": "Option"
+     },
+     {
+      "zh-Hant": "車程",
+      "en": "Time"
+     },
+     {
+      "zh-Hant": "單程票價",
+      "en": "One-way fare"
+     },
+     {
+      "zh-Hant": "適合誰",
+      "en": "Best for"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "zh-Hant": "JR 湘南新宿線直達鎌倉",
+       "en": "JR Shonan-Shinjuku Line direct to Kamakura"
+      },
+      {
+       "zh-Hant": "約 1 小時，約 30 分鐘一班",
+       "en": "About 1 hour, roughly every 30 min"
+      },
+      {
+       "zh-Hant": "1,034 日圓（IC 卡）",
+       "en": "¥1,034 (IC card)"
+      },
+      {
+       "zh-Hant": "想早點到鎌倉",
+       "en": "Reaching Kamakura early"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "小田急線到藤澤，再轉江之電",
+       "en": "Odakyu Line to Fujisawa, then the Enoden"
+      },
+      {
+       "zh-Hant": "到藤澤約 1 小時多，再搭江之電",
+       "en": "A little over 1 hour to Fujisawa, then the Enoden"
+      },
+      {
+       "zh-Hant": "到藤澤 610 日圓，江之電另計",
+       "en": "¥610 to Fujisawa, Enoden extra"
+      },
+      {
+       "zh-Hant": "搭配周遊券省錢",
+       "en": "Saving money with the pass"
+      }
+     ]
+    ]
+   },
+   "time": [
+    {
+     "t": "08:00",
+     "h": {
+      "zh-Hant": "從新宿出發",
+      "en": "Leave Shinjuku"
+     },
+     "p": {
+      "zh-Hant": "搭 JR 湘南新宿線直達鎌倉站。",
+      "en": "Take the JR Shonan-Shinjuku Line straight to Kamakura."
+     },
+     "mv": 1
+    },
+    {
+     "t": "09:15",
+     "h": {
+      "zh-Hant": "鶴岡八幡宮",
+      "en": "Tsurugaoka Hachimangu"
+     },
+     "p": {
+      "zh-Hant": "從鎌倉站沿參道走過去，全年 6:00 到 20:00 開放，早上人比較少。",
+      "en": "Walk up the approach from Kamakura Station. The gates are open 6:00–20:00 all year, and mornings are quieter."
+     },
+     "aid": "kamakura-hachimangu",
+     "dur": 60
+    },
+    {
+     "t": "10:30",
+     "h": {
+      "zh-Hant": "小町通與提早午餐",
+      "en": "Komachi-dori and an early lunch"
+     },
+     "p": {
+      "zh-Hant": "邊走邊看小店，11 點左右先吃午餐，避開 12 點的排隊人潮。",
+      "en": "Browse the shops, then eat around 11am to beat the midday queues."
+     },
+     "aid": "kamakura-komachi",
+     "dur": 75
+    },
+    {
+     "t": "12:10",
+     "h": {
+      "zh-Hant": "鎌倉大佛（高德院）",
+      "en": "Great Buddha (Kotoku-in)"
+     },
+     "p": {
+      "zh-Hant": "從鎌倉站搭江之電到長谷站再步行。門票 300 日圓，進大佛裡面另付 50 日圓。",
+      "en": "Ride the Enoden to Hase Station and walk. Entry is ¥300, plus ¥50 to go inside the Buddha."
+     },
+     "aid": "kamakura-daibutsu",
+     "dur": 40
+    },
+    {
+     "t": "13:00",
+     "h": {
+      "zh-Hant": "長谷寺",
+      "en": "Hasedera"
+     },
+     "p": {
+      "zh-Hant": "看海的觀景台和庭園都在寺裡。門票 400 日圓，平時 16:30 停止入場。",
+      "en": "The temple has gardens and a terrace over the sea. Entry is ¥400, and last admission is normally 16:30."
+     },
+     "aid": "kamakura-hasedera",
+     "dur": 60
+    },
+    {
+     "t": "14:20",
+     "h": {
+      "zh-Hant": "鎌倉高校前站平交道",
+      "en": "Kamakura-Koko-Mae crossing"
+     },
+     "p": {
+      "zh-Hant": "電車與海同框的拍照點，停 20 分鐘就夠。請站在人行道上，不要擋車。",
+      "en": "The photo spot with the train and the sea. Twenty minutes is enough. Stay on the pavement and keep clear of traffic."
+     },
+     "aid": "kamakura-koko-mae",
+     "dur": 20
+    },
+    {
+     "t": "15:00",
+     "h": {
+      "zh-Hant": "江之島與海蠟燭",
+      "en": "Enoshima and the Sea Candle"
+     },
+     "p": {
+      "zh-Hant": "過橋上島，沿參道走到江島神社，再登上海蠟燭看夕陽。冬天約 4 點半天黑，要先上去。",
+      "en": "Cross the bridge, follow the shrine approach uphill, then climb the Sea Candle for sunset. In winter the sun sets around 4:30pm, so go up first."
+     },
+     "aid": "kamakura-enoshima",
+     "dur": 150
+    },
+    {
+     "t": "17:45",
+     "h": {
+      "zh-Hant": "返回東京",
+      "en": "Back to Tokyo"
+     },
+     "p": {
+      "zh-Hant": "從片瀨江之島站搭小田急線回新宿，中途可能要在藤澤換車。",
+      "en": "Take the Odakyu Line from Katase-Enoshima to Shinjuku. You may need to change at Fujisawa."
+     },
+     "mv": 1
+    }
+   ],
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "周遊券划算嗎",
+      "en": "Is the pass worth it?"
+     },
+     "p": {
+      "zh-Hant": "小田急「江之島・鎌倉周遊券」從新宿出發，大人 1,640 日圓、兒童 430 日圓，包含新宿到藤澤來回一次，以及藤澤到片瀨江之島、江之電全線一日不限次數。新宿到藤澤來回就要 1,220 日圓，江之電鎌倉到江之島單程 260 日圓，搭兩三段就接近票價。用這張票的話，要改搭小田急線經藤澤去鎌倉，JR 不能用。",
+      "en": "The Odakyu Enoshima-Kamakura Freepass costs ¥1,640 for adults and ¥430 for children from Shinjuku. It covers one round trip between Shinjuku and Fujisawa, plus unlimited rides between Fujisawa and Katase-Enoshima and on the whole Enoden for a day. Shinjuku–Fujisawa return alone is ¥1,220 and Kamakura–Enoshima on the Enoden is ¥260 one way, so a few rides nearly cover it. With this pass you travel via Fujisawa on the Odakyu Line. JR trains are not included."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "江之島上怎麼買票",
+      "en": "Tickets on Enoshima"
+     },
+     "p": {
+      "zh-Hant": "海蠟燭 800 日圓，付費電扶梯 Escar 全程 500 日圓，兩樣都要用就買 1,100 日圓的套票。海蠟燭平常 9:00 到 20:00，最後入場 19:30，活動期間會調整。2026 年 12 月 1 日到 2027 年 2 月 28 日有冬季點燈，17 點後進庭園要另外付費。",
+      "en": "The Sea Candle is ¥800 and the Escar escalators are ¥500 for all three sections. If you want both, the ¥1,100 set is cheaper. The Sea Candle normally opens 9:00–20:00 with last entry at 19:30, and hours change during events. Winter illuminations run from 1 December 2026 to 28 February 2027, and the garden charges an extra fee after 17:00."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "時間不夠先刪哪一站",
+      "en": "What to drop if you're short on time"
+     },
+     "p": {
+      "zh-Hant": "先刪平交道，再刪長谷寺。想去江之島岩屋（500 日圓）的人，建議提早一小時上島，因為岩屋關門時間隨季節變動，冬天會比較早。",
+      "en": "Drop the crossing first, then Hasedera. If you want to see the Iwaya Caves (¥500), reach the island an hour earlier, because closing time changes with the season."
+     }
+    }
+   ],
+   "faq": [
+    {
+     "q": {
+      "zh-Hant": "先去鎌倉還是先去江之島？",
+      "en": "Kamakura or Enoshima first?"
+     },
+     "a": {
+      "zh-Hant": "先去鎌倉。大佛 17:00 前後關門，江之島的海蠟燭平常開到 20:00，傍晚還能看夕陽。",
+      "en": "Kamakura first. The Great Buddha closes around 17:00, while the Sea Candle is normally open until 20:00 and is ideal at sunset."
+     }
+    },
+    {
+     "q": {
+      "zh-Hant": "帶長輩或推嬰兒車適合嗎？",
+      "en": "Is it suitable for older travellers or strollers?"
+     },
+     "a": {
+      "zh-Hant": "鎌倉市區還算平坦，江之島階梯多。Escar 電扶梯只有上行，下山仍要走路，可以只走到江島神社邊津宮就折返。",
+      "en": "Central Kamakura is fairly flat, but Enoshima has many steps. The Escar only goes up, so you still walk down. You can turn back at Hetsunomiya, the first shrine."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": {
+      "zh-Hant": "小田急：江之島・鎌倉周遊券",
+      "en": "Odakyu: Enoshima-Kamakura Freepass"
+     },
+     "url": "https://www.odakyu-freepass.jp/enokama/buy.html"
+    },
+    {
+     "name": {
+      "zh-Hant": "江之島海蠟燭：票價",
+      "en": "Enoshima Sea Candle: tickets"
+     },
+     "url": "https://enoshima-seacandle.com/tickets/"
+    },
+    {
+     "name": {
+      "zh-Hant": "江之島海蠟燭：營業時間",
+      "en": "Enoshima Sea Candle: hours"
+     },
+     "url": "https://enoshima-seacandle.com/"
+    },
+    {
+     "name": {
+      "zh-Hant": "高德院",
+      "en": "Kotoku-in"
+     },
+     "url": "https://www.kotoku-in.jp/"
+    },
+    {
+     "name": {
+      "zh-Hant": "長谷寺",
+      "en": "Hasedera"
+     },
+     "url": "https://www.hasedera.jp/guide/"
+    },
+    {
+     "name": {
+      "zh-Hant": "鶴岡八幡宮",
+      "en": "Tsurugaoka Hachimangu"
+     },
+     "url": "https://www.hachimangu.or.jp/"
+    },
+    {
+     "name": {
+      "zh-Hant": "藤澤市觀光：江之島岩屋",
+      "en": "Fujisawa Tourism: Enoshima Iwaya Caves"
+     },
+     "url": "https://www.fujisawa-kanko.jp/spot/enoshima/17.html"
+    },
+    {
+     "name": {
+      "zh-Hant": "駅探：新宿到藤澤",
+      "en": "Ekitan: Shinjuku to Fujisawa"
+     },
+     "url": "https://ekitan.com/transit/fare/sf-2334/st-2950"
+    },
+    {
+     "name": {
+      "zh-Hant": "GOOD LUCK TRIP：鎌倉交通",
+      "en": "GOOD LUCK TRIP: getting to Kamakura"
+     },
+     "url": "https://www.gltjp.com/ja/article/item/21143/"
+    }
+   ]
+  },
+  {
+   "id": "day-kawaguchiko",
+   "cat": "daytrip",
+   "region": "asia",
+   "date": "2026-12-22",
+   "dests": [
+    "fuji-five-lakes",
+    "tokyo"
+   ],
+   "photo": "a-fuji-kawaguchiko",
+   "title": {
+    "zh-Hant": "河口湖一日遊：新宿出發看富士山，特急和高速巴士怎麼選",
+    "en": "Kawaguchiko day trip from Shinjuku: seeing Mt Fuji, and train or bus?"
+   },
+   "sum": {
+    "zh-Hant": "搭直達特急約兩小時到河口湖，上午搭纜車、下午逛大石公園，最後去新倉山看五重塔與富士山。富士山常被雲遮住，出發前一晚看過天氣再決定。",
+    "en": "The direct limited express takes about two hours. Ride the ropeway in the morning, visit Oishi Park after lunch, and finish at Arakurayama for the pagoda view. Mt Fuji often hides in cloud, so check the forecast the night before."
+   },
+   "table": {
+    "title": {
+     "zh-Hant": "從新宿怎麼去",
+     "en": "Getting there from Shinjuku"
+    },
+    "head": [
+     {
+      "zh-Hant": "搭法",
+      "en": "Option"
+     },
+     {
+      "zh-Hant": "車程",
+      "en": "Time"
+     },
+     {
+      "zh-Hant": "單程票價",
+      "en": "One-way fare"
+     },
+     {
+      "zh-Hant": "適合誰",
+      "en": "Best for"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "zh-Hant": "特急「富士回遊」直達",
+       "en": "Fuji Excursion limited express, direct"
+      },
+      {
+       "zh-Hant": "約 1 小時 53 分起",
+       "en": "From about 1 h 53 min"
+      },
+      {
+       "zh-Hant": "4,200 日圓",
+       "en": "¥4,200"
+      },
+      {
+       "zh-Hant": "怕塞車、想準時",
+       "en": "Avoiding traffic and keeping to time"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "高速巴士（Busta 新宿）",
+       "en": "Highway bus from Busta Shinjuku"
+      },
+      {
+       "zh-Hant": "約 1 小時 45 分，會塞車",
+       "en": "About 1 h 45 min, longer in traffic"
+      },
+      {
+       "zh-Hant": "2,200 日圓，網路付款 2,000 日圓",
+       "en": "¥2,200, or ¥2,000 paid online"
+      },
+      {
+       "zh-Hant": "想省錢",
+       "en": "Saving money"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "JR 普通車轉富士急行",
+       "en": "Local JR trains, then the Fujikyu Railway"
+      },
+      {
+       "zh-Hant": "約 2 小時 55 分",
+       "en": "About 2 h 55 min"
+      },
+      {
+       "zh-Hant": "2,580 日圓",
+       "en": "¥2,580"
+      },
+      {
+       "zh-Hant": "訂不到特急和巴士時",
+       "en": "When both are sold out"
+      }
+     ]
+    ]
+   },
+   "time": [
+    {
+     "t": "08:30",
+     "h": {
+      "zh-Hant": "從新宿出發",
+      "en": "Leave Shinjuku"
+     },
+     "p": {
+      "zh-Hant": "搭富士回遊 7 號，平日 10:26 抵達河口湖站。假日時刻可能不同。",
+      "en": "Take Fuji Excursion 7, which reaches Kawaguchiko at 10:26 on weekdays. Weekend times may differ."
+     },
+     "mv": 1
+    },
+    {
+     "t": "10:50",
+     "h": {
+      "zh-Hant": "河口湖纜車",
+      "en": "Mt Fuji Panoramic Ropeway"
+     },
+     "p": {
+      "zh-Hant": "從車站走到湖邊的纜車站，天氣好就先上山看富士山。來回 1,200 日圓。",
+      "en": "Walk from the station to the lakeside ropeway. If the sky is clear, go up for the view first. Return tickets are ¥1,200."
+     },
+     "aid": "fuji-kachikachi",
+     "dur": 75
+    },
+    {
+     "t": "12:10",
+     "h": {
+      "zh-Hant": "午餐",
+      "en": "Lunch"
+     },
+     "p": {
+      "zh-Hant": "在河口湖站到湖邊一帶吃，可以試山梨的餺飥麵。",
+      "en": "Eat between the station and the lake. Try hoto, Yamanashi's flat noodles in miso broth."
+     },
+     "dur": 55,
+     "meal": 1
+    },
+    {
+     "t": "13:40",
+     "h": {
+      "zh-Hant": "大石公園",
+      "en": "Oishi Park"
+     },
+     "p": {
+      "zh-Hant": "從河口湖站搭周遊巴士紅線，約 30 分鐘一班，車程約 30 分鐘。這裡是隔著湖看富士山的位置。",
+      "en": "Take the Red Line loop bus from Kawaguchiko Station. It runs about every 30 minutes and takes about 30 minutes. You look across the lake to Mt Fuji."
+     },
+     "aid": "fuji-kawaguchiko",
+     "dur": 60
+    },
+    {
+     "t": "15:50",
+     "h": {
+      "zh-Hant": "新倉山淺間公園",
+      "en": "Arakurayama Sengen Park"
+     },
+     "p": {
+      "zh-Hant": "回河口湖站搭富士急行到下吉田站，13 分鐘、310 日圓，再走 10 到 15 分鐘。上觀景台有 398 階，也有緩坡。",
+      "en": "Return to Kawaguchiko Station and ride the Fujikyu Railway to Shimoyoshida (13 min, ¥310), then walk 10–15 minutes. It is 398 steps to the deck, or take the gentler slope."
+     },
+     "aid": "fuji-chureito",
+     "dur": 50
+    },
+    {
+     "t": "17:41",
+     "h": {
+      "zh-Hant": "返回新宿",
+      "en": "Back to Shinjuku"
+     },
+     "p": {
+      "zh-Hant": "回河口湖站搭富士回遊 48 號，平日 19:48 抵達。這是當天最後一班直達特急。",
+      "en": "From Kawaguchiko Station, Fuji Excursion 48 reaches Shinjuku at 19:48 on weekdays. It is the last direct train of the day."
+     },
+     "mv": 1
+    }
+   ],
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "票要多早訂",
+      "en": "How early to book"
+     },
+     "p": {
+      "zh-Hant": "富士回遊全車對號，一天只有 4 班來回，原則上乘車日前一個月的上午 10 點開賣。高速巴士也要訂位，同樣是一個月前開放。假日、櫻花和紅葉季請一開賣就訂，回程也要一起買好。",
+      "en": "The Fuji Excursion is all reserved, with only four round trips a day. Seats normally go on sale at 10:00 one month ahead. Highway buses also need a reservation and open a month ahead. For weekends, cherry blossom and autumn colour, book as soon as sales open, and book the return too."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "周遊巴士怎麼付",
+      "en": "Paying for the loop bus"
+     },
+     "p": {
+      "zh-Hant": "單程依區間計價，180 日圓起。河口湖、西湖、本栖湖巴士一日券 1,500 日圓，照這份行程只搭一趟來回，先算過再買。",
+      "en": "Single fares depend on distance and start at ¥180. The one-day pass for the Kawaguchiko, Saiko and Motosuko buses is ¥1,500. This plan uses just one return trip, so compare before you buy."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "看不到富士山怎麼辦",
+      "en": "If Mt Fuji is hidden"
+     },
+     "p": {
+      "zh-Hant": "行程有彈性的話，把河口湖排在預報最晴的一天。到了才發現雲很厚，可以跳過纜車，改去室內美術館或泡湯。想提高機會就在湖邊住一晚，隔天清晨再看一次。",
+      "en": "If your plans are flexible, keep this trip for the clearest day in the forecast. If it is cloudy when you arrive, skip the ropeway for a museum or hot spring. To improve your chances, stay a night by the lake and look again early the next morning."
+     }
+    }
+   ],
+   "faq": [
+    {
+     "q": {
+      "zh-Hant": "可以同一天去富士急樂園嗎？",
+      "en": "Can I add Fuji-Q Highland?"
+     },
+     "a": {
+      "zh-Hant": "不建議。樂園要花大半天，和這份行程會撞在一起，想玩就另外排一天。",
+      "en": "Not on the same day. The park needs most of a day, so plan it separately."
+     }
+    },
+    {
+     "q": {
+      "zh-Hant": "冬天要注意什麼？",
+      "en": "Anything to know in winter?"
+     },
+     "a": {
+      "zh-Hant": "天黑得早，大約 4 點半日落，新倉山最好 4 點前到。纜車遇到積雪、結冰或強風會停駛，出發前看官網公告。",
+      "en": "It gets dark early, with sunset around 4:30pm, so reach Arakurayama by 4pm. The ropeway stops for snow, ice or strong wind. Check its website before you go."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": {
+      "zh-Hant": "富士急巴士：新宿到河口湖",
+      "en": "Fujikyu Bus: Shinjuku to Kawaguchiko"
+     },
+     "url": "https://bus.fujikyu.co.jp/highway/detail/id/1"
+    },
+    {
+     "name": {
+      "zh-Hant": "駅探：新宿到河口湖",
+      "en": "Ekitan: Shinjuku to Kawaguchiko"
+     },
+     "url": "https://ekitan.com/transit/fare/sf-2334/st-3469"
+    },
+    {
+     "name": {
+      "zh-Hant": "MATCHA：富士回遊時刻與訂票",
+      "en": "MATCHA: Fuji Excursion times and booking"
+     },
+     "url": "https://matcha-jp.com/jp/19798"
+    },
+    {
+     "name": {
+      "zh-Hant": "富士山全景纜車",
+      "en": "Mt. Fuji Panoramic Ropeway"
+     },
+     "url": "https://www.mtfujiropeway.jp/"
+    },
+    {
+     "name": {
+      "zh-Hant": "富士急巴士：周遊巴士",
+      "en": "Fujikyu Bus: sightseeing buses"
+     },
+     "url": "https://bus.fujikyu.co.jp/rosen/shuyuomuni"
+    },
+    {
+     "name": {
+      "zh-Hant": "Trvlogue：到大石公園的巴士",
+      "en": "Trvlogue: bus to Oishi Park"
+     },
+     "url": "https://www.trvlogue.com/ja/kawaguchiko-oishi-park-bus"
+    },
+    {
+     "name": {
+      "zh-Hant": "駅探：河口湖到下吉田",
+      "en": "Ekitan: Kawaguchiko to Shimoyoshida"
+     },
+     "url": "https://ekitan.com/transit/fare/sf-3469/st-3573"
+    },
+    {
+     "name": {
+      "zh-Hant": "山梨縣觀光：新倉山淺間公園",
+      "en": "Yamanashi Tourism: Arakurayama Sengen Park"
+     },
+     "url": "https://www.yamanashi-kankou.jp/kankou/spot/p1_4919.html"
+    }
+   ]
+  },
+  {
+   "id": "day-nara",
+   "cat": "daytrip",
+   "region": "asia",
+   "date": "2026-12-22",
+   "dests": [
+    "nara",
+    "osaka",
+    "kyoto"
+   ],
+   "photo": "a-nara-park-todaiji",
+   "title": {
+    "zh-Hant": "奈良一日遊：大阪、京都出發怎麼搭，東大寺到奈良町的步行路線",
+    "en": "Nara day trip from Osaka or Kyoto: trains and a walking route from Todaiji to Naramachi"
+   },
+   "sum": {
+    "zh-Hant": "奈良的主要景點都能走路串起來。早上從近鐵奈良站出發，依序走興福寺、東大寺、春日大社，最後在奈良町的老街收尾。",
+    "en": "Nara's main sights link up on foot. Start at Kintetsu-Nara Station and walk through Kofukuji, Todaiji and Kasuga Taisha, then finish in the old lanes of Naramachi."
+   },
+   "table": {
+    "title": {
+     "zh-Hant": "從大阪、京都怎麼去",
+     "en": "Getting there from Osaka and Kyoto"
+    },
+    "head": [
+     {
+      "zh-Hant": "搭法",
+      "en": "Option"
+     },
+     {
+      "zh-Hant": "車程",
+      "en": "Time"
+     },
+     {
+      "zh-Hant": "單程票價",
+      "en": "One-way fare"
+     },
+     {
+      "zh-Hant": "適合誰",
+      "en": "Best for"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "zh-Hant": "大阪難波到近鐵奈良，快速急行",
+       "en": "Osaka-Namba to Kintetsu-Nara, rapid express"
+      },
+      {
+       "zh-Hant": "約 40 分",
+       "en": "About 40 min"
+      },
+      {
+       "zh-Hant": "680 日圓",
+       "en": "¥680"
+      },
+      {
+       "zh-Hant": "住難波、心齋橋",
+       "en": "Staying in Namba or Shinsaibashi"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "JR 大阪到 JR 奈良，大和路快速",
+       "en": "JR Osaka to JR Nara, Yamatoji Rapid"
+      },
+      {
+       "zh-Hant": "約 55 分",
+       "en": "About 55 min"
+      },
+      {
+       "zh-Hant": "840 日圓",
+       "en": "¥840"
+      },
+      {
+       "zh-Hant": "住梅田",
+       "en": "Staying in Umeda"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "近鐵京都到近鐵奈良，急行",
+       "en": "Kintetsu Kyoto to Kintetsu-Nara, express"
+      },
+      {
+       "zh-Hant": "約 46 分",
+       "en": "About 46 min"
+      },
+      {
+       "zh-Hant": "約 760 日圓（2025 年資料）",
+       "en": "About ¥760 (2025 figure)"
+      },
+      {
+       "zh-Hant": "想少走路",
+       "en": "Less walking on arrival"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "JR 京都到 JR 奈良，都路快速",
+       "en": "JR Kyoto to JR Nara, Miyakoji Rapid"
+      },
+      {
+       "zh-Hant": "約 45 分",
+       "en": "About 45 min"
+      },
+      {
+       "zh-Hant": "720 日圓（2025 年資料）",
+       "en": "¥720 (2025 figure)"
+      },
+      {
+       "zh-Hant": "有 JR Pass",
+       "en": "JR Pass holders"
+      }
+     ]
+    ]
+   },
+   "time": [
+    {
+     "t": "09:00",
+     "h": {
+      "zh-Hant": "從大阪難波出發",
+      "en": "Leave Osaka-Namba"
+     },
+     "p": {
+      "zh-Hant": "近鐵奈良站離公園比 JR 奈良站近，建議搭近鐵。",
+      "en": "Kintetsu-Nara Station is closer to the park than JR Nara, so take the Kintetsu Line."
+     },
+     "mv": 1
+    },
+    {
+     "t": "09:50",
+     "h": {
+      "zh-Hant": "興福寺",
+      "en": "Kofukuji"
+     },
+     "p": {
+      "zh-Hant": "國寶館看阿修羅像，900 日圓；想連中金堂、東金堂一起看，買 1,600 日圓的共通券。五重塔正在保存修理。",
+      "en": "See the Ashura statue in the National Treasure Hall (¥900). A ¥1,600 joint ticket adds the Central and Eastern Golden Halls. The five-storey pagoda is under conservation repair."
+     },
+     "aid": "nara-kofukuji",
+     "dur": 60
+    },
+    {
+     "t": "11:05",
+     "h": {
+      "zh-Hant": "奈良公園與東大寺",
+      "en": "Nara Park and Todaiji"
+     },
+     "p": {
+      "zh-Hant": "一路看鹿走到大佛殿，門票 800 日圓，只收現金。11 月到 3 月 8:00 到 17:00，4 月到 10 月 7:30 到 17:30。",
+      "en": "Walk among the deer to the Great Buddha Hall. Entry is ¥800, cash only. Open 8:00–17:00 November to March and 7:30–17:30 April to October."
+     },
+     "aid": "nara-park-todaiji",
+     "dur": 120
+    },
+    {
+     "t": "13:10",
+     "h": {
+      "zh-Hant": "午餐",
+      "en": "Lunch"
+     },
+     "p": {
+      "zh-Hant": "在東大寺參道或往春日大社的路上吃，可以試柿葉壽司。",
+      "en": "Eat near the Todaiji approach or on the way to Kasuga Taisha. Try kakinoha sushi, wrapped in persimmon leaf."
+     },
+     "dur": 50,
+     "meal": 1
+    },
+    {
+     "t": "14:20",
+     "h": {
+      "zh-Hant": "春日大社",
+      "en": "Kasuga Taisha"
+     },
+     "p": {
+      "zh-Hant": "沿著石燈籠的參道走進去，參拜所免費。想進本殿前方要參加特別參拜，700 日圓，16:00 結束。",
+      "en": "Follow the path lined with stone lanterns. The outer worship area is free. The special visit closer to the main sanctuary is ¥700 and ends at 16:00."
+     },
+     "aid": "nara-kasuga-taisha",
+     "dur": 70
+    },
+    {
+     "t": "16:00",
+     "h": {
+      "zh-Hant": "奈良町",
+      "en": "Naramachi"
+     },
+     "p": {
+      "zh-Hant": "老町家改成的咖啡店和雜貨店集中在這裡，走累了就坐下來。部分小店傍晚就關門。",
+      "en": "Old townhouses now hold cafés and small shops. It is a good place to rest, though some shops close by early evening."
+     },
+     "aid": "nara-naramachi",
+     "dur": 75
+    },
+    {
+     "t": "17:30",
+     "h": {
+      "zh-Hant": "返回大阪或京都",
+      "en": "Back to Osaka or Kyoto"
+     },
+     "p": {
+      "zh-Hant": "從奈良町走回近鐵奈良站搭車。",
+      "en": "Walk back to Kintetsu-Nara Station."
+     },
+     "mv": 1
+    }
+   ],
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "餵鹿要注意",
+      "en": "Feeding the deer"
+     },
+     "p": {
+      "zh-Hant": "只餵公園裡賣的鹿仙貝，不要餵自己帶的食物。拿出來就快點餵完，不要逗鹿，紙袋和地圖也要收好。秋天公鹿和初夏帶小鹿的母鹿比較容易生氣，保持距離。",
+      "en": "Feed them only the deer crackers sold in the park, never your own food. Hand them over quickly without teasing, and keep paper bags and maps out of reach. Stags in autumn and mothers in early summer can be aggressive, so keep your distance."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "想省門票怎麼走",
+      "en": "A cheaper version"
+     },
+     "p": {
+      "zh-Hant": "奈良公園、春日大社參拜所和奈良町都免費。預算有限就只買東大寺大佛殿，興福寺在外面看就好，一天門票只要 800 日圓。",
+      "en": "Nara Park, the outer area of Kasuga Taisha and Naramachi are free. On a budget, pay only for the Great Buddha Hall and see Kofukuji from outside. That is ¥800 for the day."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "春日大社的日期陷阱",
+      "en": "Dates to watch at Kasuga Taisha"
+     },
+     "p": {
+      "zh-Hant": "本殿特別參拜在 12 月 20 日到 1 月 7 日、成人之日、3 月 8 日前後到 13 日整天不開放，每月 1 日、11 日、21 日等部分日子上午不開放。這些日子仍然可以在參拜所參拜。",
+      "en": "The special visit is closed all day from 20 December to 7 January, on Coming of Age Day, and from about 8 to 13 March. It is also closed on some mornings, such as the 1st, 11th and 21st. You can still pray at the outer area on those days."
+     }
+    }
+   ],
+   "faq": [
+    {
+     "q": {
+      "zh-Hant": "半天夠嗎？",
+      "en": "Is half a day enough?"
+     },
+     "a": {
+      "zh-Hant": "可以，只走興福寺外圍、奈良公園和東大寺，大約 3 到 4 小時。",
+      "en": "Yes. Kofukuji's grounds, Nara Park and Todaiji take about 3 to 4 hours."
+     }
+    },
+    {
+     "q": {
+      "zh-Hant": "可以加法隆寺嗎？",
+      "en": "Can I add Horyuji?"
+     },
+     "a": {
+      "zh-Hant": "法隆寺不在奈良公園這一區，要另外搭車，加進來會很趕。想去的話，建議刪掉春日大社和奈良町，或另排一天。",
+      "en": "Horyuji is not in the Nara Park area and needs a separate train ride, so adding it makes a rushed day. Drop Kasuga Taisha and Naramachi, or give it another day."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": {
+      "zh-Hant": "東大寺：參拜時間與門票",
+      "en": "Todaiji: hours and admission"
+     },
+     "url": "https://www.todaiji.or.jp/information/haikan/"
+    },
+    {
+     "name": {
+      "zh-Hant": "興福寺：參觀資訊",
+      "en": "Kohfukuji: visitor information"
+     },
+     "url": "https://www.kohfukuji.com/info/info-guide/"
+    },
+    {
+     "name": {
+      "zh-Hant": "春日大社：基本資訊",
+      "en": "Kasugataisha: visitor information"
+     },
+     "url": "https://www.kasugataisha.or.jp/about/basic/"
+    },
+    {
+     "name": {
+      "zh-Hant": "GOOD LUCK TRIP：大阪到奈良",
+      "en": "GOOD LUCK TRIP: Osaka to Nara"
+     },
+     "url": "https://www.gltjp.com/ja/article/item/20915/"
+    },
+    {
+     "name": {
+      "zh-Hant": "GOOD LUCK TRIP：京都到奈良",
+      "en": "GOOD LUCK TRIP: Kyoto to Nara"
+     },
+     "url": "https://www.gltjp.com/ja/article/item/20942/"
+    }
+   ]
+  },
+  {
+   "id": "day-dazaifu-yanagawa",
+   "cat": "daytrip",
+   "region": "asia",
+   "date": "2026-12-22",
+   "dests": [
+    "fukuoka"
+   ],
+   "photo": "",
+   "title": {
+    "zh-Hant": "太宰府、柳川一日遊：福岡天神出發，套票、遊船與鰻魚飯怎麼排",
+    "en": "Dazaifu and Yanagawa day trip from Fukuoka: combo ticket, canal boat and steamed eel"
+   },
+   "sum": {
+    "zh-Hant": "上午參拜太宰府天滿宮，中午前到柳川搭船，下船後吃蒸籠鰻魚飯。重點是趕上遊船：平常最後一班是 15:10，夏天的班次完全不同。",
+    "en": "Visit Dazaifu Tenmangu in the morning, reach Yanagawa by midday for the canal boat, then have steamed eel when you step off. The boat sets the pace: the last one normally leaves at 15:10, and summer times are completely different."
+   },
+   "table": {
+    "title": {
+     "zh-Hant": "各段車程與票價",
+     "en": "Each leg: time and fare"
+    },
+    "head": [
+     {
+      "zh-Hant": "路線",
+      "en": "Leg"
+     },
+     {
+      "zh-Hant": "車程",
+      "en": "Time"
+     },
+     {
+      "zh-Hant": "單程票價",
+      "en": "One-way fare"
+     },
+     {
+      "zh-Hant": "提醒",
+      "en": "Note"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "zh-Hant": "西鐵福岡（天神）到太宰府",
+       "en": "Nishitetsu Fukuoka (Tenjin) to Dazaifu"
+      },
+      {
+       "zh-Hant": "約 29 分",
+       "en": "About 29 min"
+      },
+      {
+       "zh-Hant": "480 日圓",
+       "en": "¥480"
+      },
+      {
+       "zh-Hant": "在二日市轉車",
+       "en": "Change at Futsukaichi"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "太宰府到西鐵柳川",
+       "en": "Dazaifu to Nishitetsu Yanagawa"
+      },
+      {
+       "zh-Hant": "約 46 分",
+       "en": "About 46 min"
+      },
+      {
+       "zh-Hant": "780 日圓",
+       "en": "¥780"
+      },
+      {
+       "zh-Hant": "在二日市轉特急",
+       "en": "Change to a limited express at Futsukaichi"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "西鐵柳川到天神",
+       "en": "Nishitetsu Yanagawa to Tenjin"
+      },
+      {
+       "zh-Hant": "約 50 分",
+       "en": "About 50 min"
+      },
+      {
+       "zh-Hant": "960 日圓",
+       "en": "¥960"
+      },
+      {
+       "zh-Hant": "特急不用加價",
+       "en": "No surcharge for the limited express"
+      }
+     ]
+    ]
+   },
+   "time": [
+    {
+     "t": "08:30",
+     "h": {
+      "zh-Hant": "從天神出發",
+      "en": "Leave Tenjin"
+     },
+     "p": {
+      "zh-Hant": "搭西鐵電車，在二日市轉太宰府線。",
+      "en": "Take the Nishitetsu train and change to the Dazaifu Line at Futsukaichi."
+     },
+     "mv": 1
+    },
+    {
+     "t": "09:05",
+     "h": {
+      "zh-Hant": "太宰府天滿宮",
+      "en": "Dazaifu Tenmangu"
+     },
+     "p": {
+      "zh-Hant": "從太宰府站走約 5 分鐘。大修已經結束，2026 年 9 月 19 日起可以在本殿正面參拜。回程在參道吃梅枝餅。",
+      "en": "About 5 minutes' walk from Dazaifu Station. The major restoration is finished, and visitors have been able to pray in front of the main sanctuary again since 19 September 2026. Try umegae-mochi on the way back."
+     },
+     "aid": "fukuoka-dazaifu",
+     "dur": 90
+    },
+    {
+     "t": "10:45",
+     "h": {
+      "zh-Hant": "前往柳川",
+      "en": "On to Yanagawa"
+     },
+     "p": {
+      "zh-Hant": "在二日市轉特急往柳川，約 46 分鐘。",
+      "en": "Change at Futsukaichi for the limited express. It takes about 46 minutes."
+     },
+     "mv": 1
+    },
+    {
+     "t": "12:00",
+     "h": {
+      "zh-Hant": "柳川遊船",
+      "en": "Yanagawa canal boat"
+     },
+     "p": {
+      "zh-Hant": "從西鐵柳川站走 5 到 10 分鐘到乘船處，船程約 60 到 70 分鐘，單程不會回到原地。",
+      "en": "The boarding points are 5–10 minutes' walk from Nishitetsu Yanagawa Station. The ride takes 60–70 minutes and is one way, so it does not return to the start."
+     },
+     "aid": "fukuoka-yanagawa",
+     "dur": 75
+    },
+    {
+     "t": "13:20",
+     "h": {
+      "zh-Hant": "蒸籠鰻魚飯午餐",
+      "en": "Steamed eel lunch"
+     },
+     "p": {
+      "zh-Hant": "遊船終點附近有好幾間鰻魚飯。午餐時間較晚，早上可以先在太宰府吃點心。",
+      "en": "Several eel restaurants cluster near the end of the boat route. Lunch is late, so have a snack in Dazaifu first."
+     },
+     "dur": 70,
+     "meal": 1
+    },
+    {
+     "t": "14:35",
+     "h": {
+      "zh-Hant": "御花與水岸散步",
+      "en": "Ohana and a canal-side walk"
+     },
+     "p": {
+      "zh-Hant": "御花是舊藩主立花家的宅邸與庭園，就在遊船終點一帶。開放時間請看官網。",
+      "en": "Ohana is the former residence and garden of the Tachibana lords, near the end of the boat route. Check its website for opening times."
+     },
+     "dur": 60
+    },
+    {
+     "t": "16:00",
+     "h": {
+      "zh-Hant": "返回天神",
+      "en": "Back to Tenjin"
+     },
+     "p": {
+      "zh-Hant": "搭遊船公司的免費接駁車、路線巴士或計程車回車站，再搭特急。",
+      "en": "Take the boat company's free shuttle, a local bus or a taxi to the station, then the limited express."
+     },
+     "mv": 1
+    }
+   ],
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "套票划算嗎",
+      "en": "Is the combo ticket worth it?"
+     },
+     "p": {
+      "zh-Hant": "西鐵「太宰府・柳川觀光套票」電子票 3,620 日圓、紙本 3,730 日圓，包含三段電車、柳川觀光開發的遊船和店家優惠。分開買電車要 2,220 日圓，遊船 1,800 日圓起，合計約 4,020 日圓，所以兩邊都去就買套票。套票只能在太宰府和柳川下車，也只能搭指定這家公司的船。",
+      "en": "Nishitetsu's Dazaifu-Yanagawa ticket is ¥3,620 as a digital ticket or ¥3,730 on paper. It includes the trains, the Yanagawa Kanko Kaihatsu canal boat and shop discounts. Bought separately, the trains are ¥2,220 and boats start at ¥1,800, about ¥4,020 in total, so get the combo if you do both. You can only get off at Dazaifu and Yanagawa, and it covers only that one boat company."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "遊船的時間陷阱",
+      "en": "Boat times to watch"
+     },
+     "p": {
+      "zh-Hant": "以柳川觀光開發為例，平常 9:40 到 15:10 出發。2026 年夏天（7 月 1 日到 9 月 15 日）只有 8:10 到 10:10 和 15:40 到 19:40，這時要改成先去柳川，或把遊船排在傍晚。12 月 31 日和 1 月 1 日最後一班是 13:10。",
+      "en": "Taking Yanagawa Kanko Kaihatsu as the example, boats normally leave from 9:40 to 15:10. In summer 2026 (1 July to 15 September) they ran only 8:10–10:10 and 15:40–19:40, so visit Yanagawa first or take an evening boat. On 31 December and 1 January the last boat is 13:10."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "什麼季節去",
+      "en": "When to go"
+     },
+     "p": {
+      "zh-Hant": "冬天有放暖桌的遊船，2 月中旬約有 10 天因為水道放水，會改走縮短路線。太宰府則以 2 月前後的梅花最有名。",
+      "en": "In winter the boats are fitted with heated kotatsu tables. For about 10 days in mid-February the canals are drained and boats use a shorter route. Dazaifu is best known for its plum blossom around February."
+     }
+    }
+   ],
+   "faq": [
+    {
+     "q": {
+      "zh-Hant": "可以只去其中一個嗎？",
+      "en": "Can I visit just one of them?"
+     },
+     "a": {
+      "zh-Hant": "可以。只去太宰府半天就夠，來回車資 960 日圓；只去柳川也大約半天多一點。這樣就不用買套票。",
+      "en": "Yes. Dazaifu takes half a day and costs ¥960 return by train. Yanagawa alone takes a little more than half a day. You don't need the combo ticket for just one."
+     }
+    },
+    {
+     "q": {
+      "zh-Hant": "太宰府幾點開門？",
+      "en": "When does Dazaifu Tenmangu open?"
+     },
+     "a": {
+      "zh-Hant": "春分到秋分前 6:00 開門，之後改 6:30。關門時間依月份，12 月到 3 月 18:30，4、5 月和 9 到 11 月 19:00，6 到 8 月 19:30。",
+      "en": "Gates open at 6:00 from the spring equinox and 6:30 from the autumn equinox. They close at 18:30 from December to March, 19:00 in April, May and September to November, and 19:30 from June to August."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": {
+      "zh-Hant": "西鐵：太宰府・柳川觀光套票",
+      "en": "Nishitetsu: Dazaifu-Yanagawa sightseeing ticket"
+     },
+     "url": "https://www.ensen24.jp/kippu/1/"
+    },
+    {
+     "name": {
+      "zh-Hant": "福岡縣觀光：套票介紹",
+      "en": "Fukuoka Tourism: about the ticket"
+     },
+     "url": "https://www.crossroadfukuoka.jp/feature/dazaifu_yanagawa"
+    },
+    {
+     "name": {
+      "zh-Hant": "太宰府天滿宮：開門時間",
+      "en": "Dazaifu Tenmangu: opening hours"
+     },
+     "url": "https://www.dazaifutenmangu.or.jp/"
+    },
+    {
+     "name": {
+      "zh-Hant": "太宰府天滿宮：恢復本殿正面參拜",
+      "en": "Dazaifu Tenmangu: main hall reopened"
+     },
+     "url": "https://www.dazaifutenmangu.or.jp/archives/1980"
+    },
+    {
+     "name": {
+      "zh-Hant": "福岡縣觀光：柳川遊船",
+      "en": "Fukuoka Tourism: Yanagawa boat ride"
+     },
+     "url": "https://www.crossroadfukuoka.jp/spot/12901"
+    },
+    {
+     "name": {
+      "zh-Hant": "福岡縣觀光：柳川遊船路線",
+      "en": "Fukuoka Tourism: Yanagawa boat route"
+     },
+     "url": "https://www.crossroadfukuoka.jp/feature/yanagawa-kawakudari"
+    },
+    {
+     "name": {
+      "zh-Hant": "モノリビ：遊船班次",
+      "en": "Monolivi: boat timetable"
+     },
+     "url": "https://monomoney-living.com/dazaifu-yanagawa-kippu-2026/"
+    },
+    {
+     "name": {
+      "zh-Hant": "駅探：天神到太宰府",
+      "en": "Ekitan: Tenjin to Dazaifu"
+     },
+     "url": "https://ekitan.com/transit/fare/sf-7907/st-7785"
+    },
+    {
+     "name": {
+      "zh-Hant": "駅探：太宰府到柳川",
+      "en": "Ekitan: Dazaifu to Yanagawa"
+     },
+     "url": "https://ekitan.com/transit/fare/sf-7785/st-7910"
+    },
+    {
+     "name": {
+      "zh-Hant": "FUKUOKA INFO：天神到柳川",
+      "en": "FUKUOKA INFO: Tenjin to Yanagawa"
+     },
+     "url": "https://fukuoka-info.com/transportation-to-yanagawa/"
+    }
+   ]
+  },
+  {
+   "id": "day-jiufen",
+   "cat": "daytrip",
+   "region": "asia",
+   "date": "2026-12-22",
+   "dests": [
+    "jiufen",
+    "taipei"
+   ],
+   "photo": "a-jiufen-old-street",
+   "title": {
+    "zh-Hant": "九份、金瓜石一日遊：台北出發的公車和火車比較，傍晚看燈籠",
+    "en": "Jiufen and Jinguashi day trip from Taipei: bus or train, and staying for the lanterns"
+   },
+   "sum": {
+    "zh-Hant": "先到金瓜石的黃金博物館，下午再回九份老街，等天黑看燈籠點亮。這樣可以避開中午最擠的老街，回程也有直達公車。",
+    "en": "Start at the Gold Museum in Jinguashi, move to Jiufen Old Street in the afternoon, and stay until the lanterns light up. You miss the midday crush, and there are direct buses back."
+   },
+   "table": {
+    "title": {
+     "zh-Hant": "從台北怎麼去九份",
+     "en": "Getting to Jiufen from Taipei"
+    },
+    "head": [
+     {
+      "zh-Hant": "搭法",
+      "en": "Option"
+     },
+     {
+      "zh-Hant": "車程",
+      "en": "Time"
+     },
+     {
+      "zh-Hant": "單程票價",
+      "en": "One-way fare"
+     },
+     {
+      "zh-Hant": "適合誰",
+      "en": "Best for"
+     }
+    ],
+    "rows": [
+     [
+      {
+       "zh-Hant": "965 公車，捷運西門站、北門站可上車",
+       "en": "Bus 965 from MRT Ximen or Beimen"
+      },
+      {
+       "zh-Hant": "從板橋約 60 到 80 分",
+       "en": "About 60–80 min from Banqiao"
+      },
+      {
+       "zh-Hant": "約 90 元",
+       "en": "About NT$90"
+      },
+      {
+       "zh-Hant": "住西門、台北車站",
+       "en": "Staying near Ximen or Taipei Main Station"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "1062 公車，捷運忠孝復興站上車",
+       "en": "Bus 1062 from MRT Zhongxiao Fuxing"
+      },
+      {
+       "zh-Hant": "約 90 分",
+       "en": "About 90 min"
+      },
+      {
+       "zh-Hant": "約 101 元",
+       "en": "About NT$101"
+      },
+      {
+       "zh-Hant": "住東區、信義區",
+       "en": "Staying in the east of the city"
+      }
+     ],
+     [
+      {
+       "zh-Hant": "火車到瑞芳，再轉 788 或 827 公車",
+       "en": "Train to Ruifang, then bus 788 or 827"
+      },
+      {
+       "zh-Hant": "火車 1 小時內，另加公車",
+       "en": "Under 1 hour by train, plus the bus"
+      },
+      {
+       "zh-Hant": "火車約 50 元，公車 15 元起",
+       "en": "About NT$50 for the train, bus from NT$15"
+      },
+      {
+       "zh-Hant": "假日怕塞車",
+       "en": "Avoiding weekend traffic"
+      }
+     ]
+    ]
+   },
+   "time": [
+    {
+     "t": "09:00",
+     "h": {
+      "zh-Hant": "從台北出發",
+      "en": "Leave Taipei"
+     },
+     "p": {
+      "zh-Hant": "搭 965 往金瓜石，一路坐到黃金博物館站，不要在九份先下車。",
+      "en": "Take bus 965 towards Jinguashi and stay on past Jiufen to the Gold Museum stop."
+     },
+     "mv": 1
+    },
+    {
+     "t": "10:30",
+     "h": {
+      "zh-Hant": "黃金博物館",
+      "en": "Gold Museum"
+     },
+     "p": {
+      "zh-Hant": "看礦坑與日式宿舍群。門票 80 元，平日 9:30 到 17:00，假日到 18:00。",
+      "en": "See the mine tunnel and Japanese-era dormitories. Entry is NT$80. Open 9:30–17:00 on weekdays and until 18:00 on weekends and holidays."
+     },
+     "aid": "jiufen-gold-museum",
+     "dur": 120
+    },
+    {
+     "t": "12:45",
+     "h": {
+      "zh-Hant": "搭公車到九份",
+      "en": "Bus to Jiufen"
+     },
+     "p": {
+      "zh-Hant": "965 和 1062 都經過九份和金瓜石，往台北方向搭就會到。",
+      "en": "Buses 965 and 1062 both link Jinguashi and Jiufen. Take one heading back towards Taipei."
+     },
+     "mv": 1
+    },
+    {
+     "t": "13:00",
+     "h": {
+      "zh-Hant": "九份老街與午餐",
+      "en": "Jiufen Old Street and lunch"
+     },
+     "p": {
+      "zh-Hant": "從基山街口走進去，吃芋圓、草仔粿和魚丸湯。",
+      "en": "Enter from Jishan Street and try taro balls, herbal rice cakes and fish ball soup."
+     },
+     "aid": "jiufen-old-street",
+     "dur": 105
+    },
+    {
+     "t": "14:50",
+     "h": {
+      "zh-Hant": "昇平戲院",
+      "en": "Shengping Theater"
+     },
+     "p": {
+      "zh-Hant": "在豎崎路旁的老戲院，走累了進去休息。出發前確認當天有沒有開放。",
+      "en": "An old cinema just off Shuqi Road, good for a break. Check that it is open on the day you visit."
+     },
+     "aid": "jiufen-shengping",
+     "dur": 30
+    },
+    {
+     "t": "15:30",
+     "h": {
+      "zh-Hant": "找一間茶館看海",
+      "en": "A tea house with a sea view"
+     },
+     "p": {
+      "zh-Hant": "在豎崎路一帶坐到天黑，燈籠亮起來時人潮會集中在階梯上，先拍好照再下樓。",
+      "en": "Settle in around Shuqi Road until dusk. Crowds gather on the steps when the lanterns come on, so take your photos before you go down."
+     },
+     "dur": 120
+    },
+    {
+     "t": "18:00",
+     "h": {
+      "zh-Hant": "返回台北",
+      "en": "Back to Taipei"
+     },
+     "p": {
+      "zh-Hant": "965 往台北最晚到 21:00，但假日傍晚常排隊，不要等到最後一班。",
+      "en": "Bus 965 runs until 21:00, but queues build up on weekend evenings, so don't count on the last one."
+     },
+     "mv": 1
+    }
+   ],
+   "pts": [
+    {
+     "h": {
+      "zh-Hant": "公車還是火車",
+      "en": "Bus or train"
+     },
+     "p": {
+      "zh-Hant": "平日搭公車最省事，965 平日 6:00 起、假日 7:00 起發車，尖峰 10 到 15 分鐘一班，離峰約 30 分鐘。連假山路容易塞車，搭火車到瑞芳再換公車比較穩。3 到 4 人一起走，瑞芳搭計程車到九份約 200 到 220 元，很划算。",
+      "en": "On weekdays the bus is simplest. Route 965 starts at 6:00 on weekdays and 7:00 on weekends, every 10–15 minutes at peak and about every 30 minutes otherwise. On long weekends the mountain road jams, so take the train to Ruifang and change. For three or four people, a taxi from Ruifang to Jiufen at about NT$200–220 is good value."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "哪一天不要去",
+      "en": "Days to avoid"
+     },
+     "p": {
+      "zh-Hant": "黃金博物館每月第一個星期一休館，遇到國定假日就改隔天休，農曆除夕和初一也休。九份老街平日約 8:00 到 19:00，週五到週日約到 22:00，想看夜景可以選週五。",
+      "en": "The Gold Museum closes on the first Monday of each month (the next day if that Monday is a holiday), Lunar New Year's Eve and New Year's Day. Jiufen Old Street runs roughly 8:00–19:00 Monday to Thursday and until 22:00 Friday to Sunday, so Friday is a good night for the lanterns."
+     }
+    },
+    {
+     "h": {
+      "zh-Hant": "山上的天氣",
+      "en": "Mountain weather"
+     },
+     "p": {
+      "zh-Hant": "九份常下雨，冬天風大又濕冷。帶輕便雨衣比撐傘好走，階梯濕滑，穿防滑的鞋子。",
+      "en": "Jiufen gets a lot of rain, and winter is windy and damp. A light raincoat is easier than an umbrella in the narrow lanes. The steps get slippery, so wear shoes with grip."
+     }
+    }
+   ],
+   "faq": [
+    {
+     "q": {
+      "zh-Hant": "可以同一天去十分放天燈嗎？",
+      "en": "Can I also release a sky lantern in Shifen?"
+     },
+     "a": {
+      "zh-Hant": "可以，但會很趕。建議刪掉黃金博物館，早上先去十分，下午再到九份。兩地之間要經瑞芳轉車。",
+      "en": "You can, but it is tight. Skip the Gold Museum, visit Shifen in the morning and reach Jiufen in the afternoon. You change at Ruifang between the two."
+     }
+    },
+    {
+     "q": {
+      "zh-Hant": "帶長輩適合嗎？",
+      "en": "Is it suitable for older travellers?"
+     },
+     "a": {
+      "zh-Hant": "九份老街主街基山街比較平，豎崎路全是階梯。長輩可以只逛基山街，再找有座位的茶館休息。",
+      "en": "Jishan Street, the main lane, is fairly level, but Shuqi Road is all steps. Older travellers can keep to Jishan Street and rest in a tea house."
+     }
+    }
+   ],
+   "sources": [
+    {
+     "name": {
+      "zh-Hant": "台北市公車：965 路線資訊",
+      "en": "Taipei City Bus: route 965"
+     },
+     "url": "https://pda5284.gov.taipei/MQS/routeinfo.jsp?rid=17937"
+    },
+    {
+     "name": {
+      "zh-Hant": "Klook：九份交通整理",
+      "en": "Klook: getting to Jiufen"
+     },
+     "url": "https://www.klook.com/zh-TW/blog/transportation-jiufen-taipei/"
+    },
+    {
+     "name": {
+      "zh-Hant": "趣放假：九份交通",
+      "en": "GoFun: getting to Jiufen"
+     },
+     "url": "https://gofunit.com/九份交通/"
+    },
+    {
+     "name": {
+      "zh-Hant": "黃金博物館：票價與開放時間",
+      "en": "Gold Museum: tickets and hours"
+     },
+     "url": "https://www.gep.ntpc.gov.tw/xmdoc/cont?xsmsid=0G246368552167800609"
+    },
+    {
+     "name": {
+      "zh-Hant": "新北市觀光：九份老街",
+      "en": "New Taipei Tourism: Jiufen Old Street"
+     },
+     "url": "https://newtaipei.travel/zh-tw/attractions/detail/109990"
+    }
+   ]
+  },
   {
    "id": "sydney-nye-2026",
    "cat": "season",
@@ -1481,6 +2966,10 @@
   }
  ],
  "cats": {
+  "daytrip": {
+   "zh-Hant": "單日攻略",
+   "en": "Day trips"
+  },
   "news": {
    "zh-Hant": "旅遊新聞",
    "en": "Travel news"

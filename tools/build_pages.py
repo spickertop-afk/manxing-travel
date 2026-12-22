@@ -36,7 +36,7 @@ TX = {
    days="天數", season="最佳季節", budget="預算", excl="不含住宿約 US${}–{}／人", incl="含住宿約 US${}–{}／人", noair="（皆不含機票）",
    open_trip="在漫行圖打開（地圖、複製成我的行程）", daily="每日行程", day_h="第 {} 天・{}", transport="交通：", budget_p="預算：",
    explore_h="探索全部城市與推薦行程", trips_n="推薦行程（{} 條）", cities_n="城市（{} 個）", spots_count="{} 個景點",
-   guides_n="旅遊情報（{} 篇）", open_guide="在漫行圖打開", src="資料來源：", guide_note="規定和價格可能隨時調整，出發前請再到官方網站確認。", guides_h="旅遊情報", explore_desc="漫行圖收錄 {} 個城市、{} 個景點與 {} 條自由行推薦行程。", sep="、", semi="；", other="English", dash="…"),
+   guides_n="旅遊情報（{} 篇）", open_guide="在漫行圖打開", src="資料來源：", guide_note="規定和價格可能隨時調整，出發前請再到官方網站確認。", guides_h="旅遊情報", timetable="一日時間表", faq="常見問題", explore_desc="漫行圖收錄 {} 個城市、{} 個景點與 {} 條自由行推薦行程。", sep="、", semi="；", other="English", dash="…"),
  "en": dict(site="Manxing Map · Independent travel", brand="Manxing Map", explore="Explore", all="All", home="Home", allcities="All cities and sights", plan="Plan my trip",
    foot="Opening hours and prices are approximate. For anything marked “not yet verified”, check the official site before you go.", photo="Photo", stay="Time needed", stay_v="About {} min", ticket="Tickets", free="Free", approx=" (approx.)",
    hours="Opening hours", station="Nearest station", walk=", about {} min walk", booking="Booking", booking_v="Book ahead", city="City", official="Official site",
@@ -48,7 +48,7 @@ TX = {
    days="Days", season="Best time", budget="Budget", excl="About US${}–{} per person excluding lodging", incl="about US${}–{} including lodging", noair=" (airfare not included)",
    open_trip="Open in Manxing Map (map, copy to My trips)", daily="Day by day", day_h="Day {} · {}", transport="Getting around: ", budget_p="Budget: ",
    explore_h="Explore all cities and recommended trips", trips_n="Recommended trips ({})", cities_n="Cities ({})", spots_count="{} sights",
-   guides_n="Travel tips ({})", open_guide="Open in Manxing Map", src="Sources: ", guide_note="Rules and prices can change at any time. Check the official sites before you go.", guides_h="Travel tips", explore_desc="Manxing Map covers {} cities, {} sights and {} recommended independent-travel itineraries.", sep=", ", semi="; ", other="中文", dash="…"),
+   guides_n="Travel tips ({})", open_guide="Open in Manxing Map", src="Sources: ", guide_note="Rules and prices can change at any time. Check the official sites before you go.", guides_h="Travel tips", timetable="Timetable", faq="Common questions", explore_desc="Manxing Map covers {} cities, {} sights and {} recommended independent-travel itineraries.", sep=", ", semi="; ", other="中文", dash="…"),
 }
 MONTH_EN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -190,16 +190,25 @@ def build(lang):
                           "url": BASE + ("en/" if lang == "en" else "") + f"trip/{tr['id']}/"}))
     gl = sorted(GD.get("guides", []), key=lambda g: g.get("date", ""), reverse=True)
     for g in gl:
+        gfig, gog = photo(g.get("photo"), "../../" + ("../" if lang == "en" else ""), t, lang) if g.get("photo") else ("", "")
+        day = ""
+        if g.get("table"):
+            tb = g["table"]
+            day += f'<h2>{E(L(tb["title"]))}</h2><div class="tw"><table><thead><tr>{"".join(f"<th>{E(L(c))}</th>" for c in tb["head"])}</tr></thead><tbody>' + "".join("<tr>" + "".join(f"<td>{E(L(c))}</td>" for c in r) + "</tr>" for r in tb["rows"]) + "</tbody></table></div>"
+        if g.get("time"):
+            spot = lambda x: f'<a href="../../spot/{E(x["aid"])}/">{E(L(x["h"]))}</a>' if x.get("aid") else E(L(x["h"]))
+            day += f'<h2>{t["timetable"]}</h2><ol class="tl">' + "".join(f'<li><time>{E(x["t"])}</time><div><strong>{spot(x)}</strong><br>{E(L(x["p"]))}</div></li>' for x in g["time"]) + "</ol>"
+        faq = (f'<h2>{t["faq"]}</h2>' + "".join(f'<h3>{E(L(x["q"]))}</h3><p>{E(L(x["a"]))}</p>' for x in g["faq"])) if g.get("faq") else ""
         cat = L(GD.get("cats", {}).get(g.get("cat"))) or g.get("cat", "")
         app = "../../" + ("../" if lang == "en" else "")
-        src = (t["src"] + t["sep"].join(f'<a href="{E(x["url"])}" rel="nofollow">{E(x["name"])}</a>' for x in g.get("sources") or [])) if g.get("sources") else ""
+        src = (t["src"] + t["sep"].join(f'<a href="{E(x["url"])}" rel="nofollow">{E(L(x["name"]))}</a>' for x in g.get("sources") or [])) if g.get("sources") else ""
         rel = "".join(f'<li><a href="../../city/{E(x)}/">{E(L(DEST[x]["name"]))}</a></li>' for x in g.get("dests", []) if x in DEST)
-        body = f"""<p class="muted">{E(cat)} · {E(g.get("date","").replace("-","/"))}</p><h1>{E(L(g["title"]))}</h1><p>{E(L(g.get("sum")))}</p>
-{''.join(f'<h2>{E(L(x["h"]))}</h2><p>{E(L(x["p"]))}</p>' for x in g.get("pts", []))}
+        body = f"""<p class="muted">{E(cat)} · {E(g.get("date","").replace("-","/"))}</p><h1>{E(L(g["title"]))}</h1><p>{E(L(g.get("sum")))}</p>{gfig}{day}
+{''.join(f'<h2>{E(L(x["h"]))}</h2><p>{E(L(x["p"]))}</p>' for x in g.get("pts", []))}{faq}
 <p class="note">{t["guide_note"]}{"<br>"+src if src else ""}</p>
 <p><a class="cta" href="{app}{q}#guide-{E(g['id'])}">{t['open_guide']}</a></p>
 {('<h2>'+t['city']+'</h2><ul class="cards">'+rel+'</ul>') if rel else ''}"""
-        urls.append(page(lang, f"guide/{g['id']}/", L(g["title"]), f'{L(g["title"])}. {L(g.get("sum"))}', body, [E(t["guides_h"]), E(L(g["title"]))], "",
+        urls.append(page(lang, f"guide/{g['id']}/", L(g["title"]), f'{L(g["title"])}. {L(g.get("sum"))}', body, [E(t["guides_h"]), E(L(g["title"]))], gog,
                          {"@context": "https://schema.org", "@type": "Article", "headline": L(g["title"]), "description": L(g.get("sum")), "datePublished": g.get("date"), "inLanguage": lang,
                           "url": BASE + ("en/" if lang == "en" else "") + f"guide/{g['id']}/"}))
     by_ctry = {}
