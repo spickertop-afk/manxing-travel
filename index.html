@@ -1368,9 +1368,9 @@ function rSchedDay(list,p,no,base){
     if(d>=150&&t<=750&&t+d>=780)lunch=true;cost+=rAmt(a.price);t+=d+(p.easy?20:0);if(isBig(a))lunch=true;prev=a});
   if(prev){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);
     if(!lunch&&list.length&&t<=900){t=Math.max(t,720);items.push(meal("午餐",near));t+=60}
-    const back=baseLeg(home,prev);if(back>=30&&!lunch&&t>=660&&t<=900){items.push(meal("午餐",near));t+=60;lunch=true}const goHome=()=>{items.push(trip(T(`返回${homeN}`,`Back to ${homeN}`),back));t+=back;if(!lunch&&t<=930){t=Math.max(t,690);items.push(meal("午餐",homeN));t+=60;lunch=true}};
+    const back=baseLeg(home,prev);if(back>=30&&!lunch&&t>=660&&t<=900){items.push(meal("午餐",near));t+=60;lunch=true}const goHome=()=>{if(prev.destination!==base||back>=60)items.push(trip(T(`返回${homeN}`,`Back to ${homeN}`),back));t+=back;if(!lunch&&t<=930){t=Math.max(t,690);items.push(meal("午餐",homeN));t+=60;lunch=true}};
     if(back>=30&&!dinner&&t+back<=1110){goHome();idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",homeN))}
-    else{if(!dinner){idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",near));t+=60}if(back>=30)goHome()}}
+    else{if(!dinner){idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",near));t+=60}if(back>=30&&(prev.destination!==base||back>=60))goHome()}}
   if(!list.length)items.push({time:hhmm(t),name:T("自由活動","Free time"),type:"休息",duration:"",desc:T("附近的景點已經都排進去了，這天可以逛街、補買伴手禮，或複製到我的行程自己加景點。","Every sight we have around here is already in your plan. Use this day for shopping or rest, or copy the trip to My trips and add your own."),why:"",cost:0,aid:""});
   const names=list.slice(0,2).map(o=>L(o.a.name));
   const st=list.length&&list[0].a.access&&list[0].a.access.nearest_station?L(list[0].a.access.nearest_station):"";
