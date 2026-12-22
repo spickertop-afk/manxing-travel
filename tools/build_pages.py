@@ -79,6 +79,7 @@ def page(lang, rel, title, desc, body, crumbs, og_img="", ld=None):
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc[:160])}">
 <meta property="og:type" content="article"><meta property="og:url" content="{url}">
 {f'<meta property="og:image" content="{og_img}">' if og_img else ''}
+<link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png">
 <link rel="stylesheet" href="{prefix}assets/page.css">
 {f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ''}
 </head><body>
