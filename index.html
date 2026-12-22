@@ -1340,7 +1340,7 @@ function rWhy(o,p){
   if(!parts.length)parts.push(T(`${L(DEST[o.a.destination].name)}具代表性的${CAT[o.a.category]||"景點"}`,`a signature ${(CAT[o.a.category]||"sight").toLowerCase()} in ${L(DEST[o.a.destination].name)}`));
   const s=parts.join(T("，","; "));return EN()?s.charAt(0).toUpperCase()+s.slice(1)+".":s+"。";
 }
-function rSchedDay(list,p,no,base){
+function rSchedDay(list,p,no,base,end){
   if(list.some(o=>isBig(o.a))&&list.length>1)list=[list.find(o=>isBig(o.a))];
   const night=list.filter(o=>isNight(o.a)&&!isBig(o.a));if(night.length&&night.length<list.length)list=[...list.filter(o=>!night.includes(o)),...night];
   {const early=list.filter(o=>isDaytime(o.a)),mid=list.filter(o=>!isDaytime(o.a)&&!night.includes(o));let est=(R_START[p.rise]||540)+60,late=false;list.forEach(o=>{if(night.includes(o))return;if(isDaytime(o.a)&&est>=15*60)late=true;est+=(+o.a.duration_min||90)+20});if(late&&early.length&&mid.length)list=[...early,...mid,...list.filter(o=>night.includes(o))]}
@@ -1348,7 +1348,9 @@ function rSchedDay(list,p,no,base){
   const home=base&&DEST[base]&&DEST[base].location,homeN=base&&DEST[base]?L(DEST[base].name):"";
   const trip=(nm,m)=>({time:hhmm(t),name:nm,type:"交通",duration:rDur(m),desc:"",why:"",cost:0,aid:""});
   const go=list.length?baseLeg(home,list[0].a):0;
-  const freeR=()=>{if(1080-t>=120)items.push({time:hhmm(t),name:T("自由時間（逛街或回住宿休息）","Free time (shop around or rest at your stay)"),type:"休息",duration:rDur(1080-t),desc:"",why:"",cost:0,aid:""})};
+  /* arrival day: land, check in, then a light afternoon */
+  if(end==="first"&&list.length){t=Math.max(t,660);items.push({time:hhmm(t),name:T("抵達、入住（依班機時間調整）","Arrive and check in (adjust to your flight)"),type:"休息",duration:rDur(90),desc:"",why:"",cost:0,aid:""});t+=90}
+  const freeR=()=>{if(1080-t>=120)items.push({time:hhmm(t),name:end==="first"?T("抵達、入住（依班機時間調整）","Arrive and check in (adjust to your flight)"):end==="last"?T("買伴手禮、前往機場（依班機時間調整）","Last shopping, head to the airport (adjust to your flight)"):T("自由時間（逛街或回住宿休息）","Free time (shop around or rest at your stay)"),type:"休息",duration:rDur(1080-t),desc:"",why:"",cost:0,aid:""})};
   const dawn=list.length&&/日出|sunrise/i.test(L(list[0].a.name)+" "+(list[0].a.name.en||""));if(dawn)t=Math.max(210,Math.floor((330-go)/15)*15);
   if(go>=30){if(dawn){}else if(isBig(list[0].a)){const oh0=(openHours(list[0].a)||[540])[0];t=Math.max(390,Math.min(t,Math.floor((oh0-go)/15)*15))}else if(go>=75)t=Math.max(420,t-Math.min(60,go-45));
     if(list[0].a.destination!==base||go>=60){const to=list[0].a.destination!==base?L((DEST[list[0].a.destination]||{name:list[0].a.name}).name):L(list[0].a.name);items.push(trip(list[0].a.destination!==base?T(`從${homeN}出發前往${to}`,`Leave ${homeN} for ${to}`):T(`從住宿出發前往${to}`,`Leave your stay for ${to}`),go))}legs.push(T(`${homeN} → ${L(list[0].a.name)}：約 ${rDur(go)}`,`${homeN} → ${L(list[0].a.name)}: about ${rDur(go)}`));t+=go}
@@ -1357,8 +1359,9 @@ function rSchedDay(list,p,no,base){
     if(prev){const km=rKm(prev,a);t+=rLeg(km);legs.push(`${L(prev.name)} → ${L(a.name)}${T("：",": ")}${legText(km)}`)}
     const near=a.access&&a.access.nearest_station?L(a.access.nearest_station):L(a.name);
     if(!lunch&&t>=705){items.push(meal("午餐",near));t+=60;lunch=true}
-    if(isNight(a)&&!isBig(a)&&!dinner&&items.some(i=>i.aid)){if(!lunch){t=Math.max(t,720);items.push(meal("午餐",near));t+=60;lunch=true}idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",near));t=Math.max(t+60,1140);dinner=true}
+    if(isNight(a)&&!isBig(a)&&!dinner&&(items.some(i=>i.aid)||list.every(o=>isNight(o.a)))){if(!lunch){t=Math.max(t,720);items.push(meal("午餐",near));t+=60;lunch=true}idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",near));t=Math.max(t+60,1140);dinner=true}
     const oh=openHours(a);if(oh&&t<oh[0])t=oh[0];if(isNight(a)&&!isBig(a)&&prev&&t>21*60+30)return;
+    if(end==="first"&&!isNight(a)&&t+(+a.duration_min||90)>(oh?oh[1]:isDaytime(a)?17*60+30:20*60))return;
     let d=Math.round((a.duration_min||90)*(p.easy?1.2:1));if(isBig(a)&&!prev&&go>=120&&d>=480)d=Math.max(180,d-2*go);if(isBig(a)&&oh)d=Math.max(60,Math.min(d,oh[1]-t));
     /* evenings end by about 23:00, including the trip back from a day trip */
     if(isNight(a)&&!isBig(a)&&prev){const lim=23*60-baseLeg(home,a);if(lim-t<60)return;d=Math.min(d,lim-t)}if(oh&&t+Math.min(d,oh[1]-oh[0])>oh[1]+10){return}
@@ -1366,8 +1369,10 @@ function rSchedDay(list,p,no,base){
     const cd=(a.opening&&a.opening.closed_days||[]).map(x=>DAYN[x]).join(JN());
     items.push({time:hhmm(t),name:L(a.name),type:R_TYPE[a.category]||"景點",duration:rDur(d),desc:[isBig(a)?T("需要大半天到一整天，建議一早開門就到，午餐在園區或景點內解決。","Needs most of the day. Arrive when it opens and have lunch there."):"",a.tip?L(a.tip):"",cd?T(`${cd}休館。`,`Closed ${cd}.`):"",a.booking_required?T("需要事先預約。","Book ahead."):""].filter(Boolean).join(" "),why:rWhy(o,p),cost:rAmt(a.price),aid:a.id});
     if(d>=150&&t<=750&&t+d>=780)lunch=true;cost+=rAmt(a.price);t+=d+(p.easy?20:0);if(isBig(a))lunch=true;prev=a});
-  if(prev){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);
-    if(!lunch&&list.length&&t<=900){t=Math.max(t,720);items.push(meal("午餐",near));t+=60}
+  if(prev&&end==="last"){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);if(!lunch&&t<=900){t=Math.max(t,690);items.push(meal("午餐",near));t+=60}
+    items.push({time:hhmm(t),name:T("買伴手禮、前往機場（依班機時間調整）","Last shopping, head to the airport (adjust to your flight)"),type:"休息",duration:"",desc:"",why:"",cost:0,aid:""})}
+  else if(prev){const near=prev.access&&prev.access.nearest_station?L(prev.access.nearest_station):L(prev.name);
+    if(!lunch&&list.length&&t<=900){t=Math.max(t,720);items.push(meal("午餐",near));t+=60;lunch=true}
     const back=baseLeg(home,prev);if(back>=30&&!lunch&&t>=660&&t<=900){items.push(meal("午餐",near));t+=60;lunch=true}const goHome=()=>{if(prev.destination!==base||back>=60)items.push(trip(T(`返回${homeN}`,`Back to ${homeN}`),back));t+=back;if(!lunch&&t<=930){t=Math.max(t,690);items.push(meal("午餐",homeN));t+=60;lunch=true}};
     if(back>=30&&!dinner&&t+back<=1110){goHome();idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",homeN))}
     else{if(!dinner){idle=Math.max(idle,1080-t);freeR();t=Math.max(t,1080);items.push(meal("晚餐",near));t+=60}if(back>=30&&(prev.destination!==base||back>=60))goHome()}}
@@ -1397,14 +1402,25 @@ function ruleIt(p){
   while(spare>0){let b=ids[0];ids.forEach(id=>{if(byD[id].length/alloc[id]>byD[b].length/alloc[b])b=id});alloc[b]++;spare--}
   const blocks=ids.map(id=>({id,days:alloc[id]}));
   const days=[];let n=0;
-  blocks.forEach(bk=>{const pl=byD[bk.id];const m=Math.min(pl.length,bk.days*per);n+=m;
+  blocks.forEach((bk,bi)=>{const pl=byD[bk.id];const m=Math.min(pl.length,bk.days*per);n+=m;
     /* fill each day with several sights close to each other; only when the list runs out does a day stay free */
     const sel=pl.slice(0,m);const mustW=rWords(p.must);const isM=o=>mustW.some(w=>rHit(o.a,w));let bigs=[...sel.filter(o=>isBig(o.a)&&isM(o)),...sel.filter(o=>isBig(o.a)&&!isM(o)).slice(0,Math.floor(bk.days/3))].slice(0,Math.max(0,bk.days-(sel.some(o=>!isBig(o.a))?1:0)));if(!bigs.length&&sel.every(o=>isBig(o.a)))bigs=sel.slice(0,bk.days);
     const rest=pl.filter(o=>!isBig(o.a));const left=bk.days-bigs.length;
-    const groups=[...rGroup2(rest,left,R_CAP[p.pace]||420,per,p.easy||p.who==="帶長輩"),...bigs.map(o=>[o])];groups.sort((x,y)=>(y.length?1:0)-(x.length?1:0));n+=groups.reduce((a,g)=>a+g.length,0)-m;
+    const gs=rGroup2(rest,left,R_CAP[p.pace]||420,per,p.easy||p.who==="帶長輩");
+    /* real itineraries keep the first and last day light and put full-day parks in the middle */
+    const groups=new Array(bk.days).fill(null);const home=DEST[bk.id]&&DEST[bk.id].location;const light=g=>g.reduce((m,o)=>m+(+o.a.duration_min||90)+(isDaytime(o.a)?30:0),0)+3*Math.max(0,...g.map(o=>baseLeg(home,o.a)))+(g.some(o=>o.a.destination!==bk.id)?300:0);
+    const small=gs.filter(g=>g.length).sort((x,y)=>light(x)-light(y));
+    if(bk.days>=3){if(bi===0&&small.length)groups[0]=small.shift();if(bi===blocks.length-1&&small.length)groups[bk.days-1]=small.shift()}
+    const free=()=>[...groups.keys()].filter(i=>!groups[i]);
+    bigs.forEach(o=>{const f=free().sort((x,y)=>Math.abs(x-(bk.days-1)/2)-Math.abs(y-(bk.days-1)/2)||x-y)[0];if(f!=null)groups[f]=[o]});
+    const restG=gs.filter(g=>g.length&&!groups.includes(g));free().forEach(i=>groups[i]=restG.shift()||[]);
+    /* arrival and departure days: about half a day of sights (their extra sights stay available for other days) */
+    if(bk.days>=3){const lim=Math.max(2,per-2);[[bi===0,0],[bi===blocks.length-1,bk.days-1]].forEach(([on,i])=>{const g=groups[i];if(on&&g&&g.length>lim&&!g.some(o=>isBig(o.a))){const keep=new Set(g.slice().sort((x,y)=>y.s-x.s).slice(0,lim));groups[i]=g.filter(o=>keep.has(o));n-=g.length-lim}})}
+    if(groups.some(g=>!g.length)&&groups.some(g=>g.length)){const full=groups.filter(g=>g.length),emp=groups.filter(g=>!g.length);groups.splice(0,groups.length,...full,...emp)}n+=groups.reduce((a,g)=>a+g.length,0)-m;
     const usedIds=new Set(groups.flat().map(o=>o.a.id));
     for(let d=0;d<bk.days;d++){let g=groups[d]||[];let day=rSchedDay(g,p,days.length+1,bk.id);
-      for(let k=0;k<3&&g.length&&day.idle>=120&&!g.some(o=>isBig(o.a));k++){const dayA=g.filter(o=>!isNight(o.a)).map(o=>o.a);if(!dayA.length)break;
+      const endDay=bk.days>=3&&((bi===0&&d===0)||(bi===blocks.length-1&&d===bk.days-1));const endTag=endDay?(bi===0&&d===0?"first":"last"):"";if(endTag)day=rSchedDay(g,p,days.length+1,bk.id,endTag);
+      for(let k=0;k<3&&!endDay&&g.length&&day.idle>=120&&!g.some(o=>isBig(o.a));k++){const dayA=g.filter(o=>!isNight(o.a)).map(o=>o.a);if(!dayA.length)break;
         const lastA=dayA[dayA.length-1],nightA=(g.find(o=>isNight(o.a))||{}).a;const extra=a=>rKm(lastA,a)+(nightA?rKm(a,nightA)-rKm(lastA,nightA):0);
         const c=pl.filter(o=>!usedIds.has(o.a.id)&&!isBig(o.a)&&!isNight(o.a)&&(+o.a.duration_min||90)+25<=day.idle&&extra(o.a)<=(day.idle>=180?15:8)).sort((x,y)=>extra(x.a)-extra(y.a))[0];
         if(!c)break;usedIds.add(c.a.id);n++;const ni=g.findIndex(o=>isNight(o.a));g=ni<0?[...g,c]:[...g.slice(0,ni),c,...g.slice(ni)];day=rSchedDay(g,p,days.length+1,bk.id)}
@@ -1665,6 +1681,7 @@ function schedule(t,i){const d=t.days[i];let cur=toMin(d.start)??540;const notes
     if(oh&&fixed==null&&cur<oh[0])cur=oh[0];const st=cur;cur+=+s.dur||60;if(oh&&cur>oh[1]+10&&!shut)shut=T(`${s.name}營業到 ${hhmm(oh[1])}，排的時間會超過，建議往前移。`,`${s.name} closes at ${hhmm(oh[1])}; this plan runs past that. Move it earlier.`);return {s,st,en:cur,leg:legAt(d.stops,j)}});
   let warn="";if(i===t.days.length-1&&t.back.dep){const dep=new Date(t.back.dep);if(!isNaN(dep)){const m=dep.getHours()*60+dep.getMinutes();const lim=m-180;notes.push(`${hhmm(lim)} 前出發去機場（${t.back.no||"回程班機"} ${hhmm(m)} 起飛，建議提早 3 小時）`);if(cur>lim&&d.stops.length)warn=`這天行程會排到 ${hhmm(cur)}，晚於去機場的時間，建議刪減或移到前一天。`}}
   if(cur>23*60)warn=warn||`這天行程排到 ${hhmm(cur)}，有點太滿了。`;
+  {const mv=rows.reduce((m,r)=>m+(r.leg||0),0);const far=rows.some(r=>r.leg>=60);if(mv>200&&!far)warn=warn||T(`這天光移動就要約 ${Math.round(mv/6)/10} 小時，可以把距離近的景點排在一起。`,`This day spends about ${Math.round(mv/6)/10} h just getting around. Try grouping nearby sights together.`)}
   if(shut&&!warn)warn=shut;
   const late=rows.find(r=>!openHours(r.s.aid&&ATTR[r.s.aid])&&isDaytime(r.s.aid&&ATTR[r.s.aid])&&r.st>=17*60);if(late&&!warn)warn=T(`${late.s.name}排在 ${hhmm(late.st)}，這類景點通常傍晚就關門，建議往前移。`,`${late.s.name} starts at ${hhmm(late.st)}; places like this usually close by early evening. Move it earlier.`);
   const bg=rows.find(r=>isBig(r.s.aid&&ATTR[r.s.aid])&&r.st>660);if(bg&&!warn)warn=T(`${bg.s.name}需要大半天以上，${hhmm(bg.st)} 才到會玩不完。建議改成當天第一站，或用「這天輕鬆一點」把其他地點移走。`,`${bg.s.name} needs most of the day; arriving at ${hhmm(bg.st)} is too late. Make it the first stop, or use “Make this day lighter” to move the others.`);
