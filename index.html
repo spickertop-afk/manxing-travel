@@ -381,7 +381,7 @@ details.gs summary{cursor:pointer;color:var(--accent);width:max-content}
  .titlein{border:0!important;font-size:1.6rem}
  body{background:#fff;color:#000}
 }
-@media (max-width:860px){.ed-grid{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.ed-grid{grid-template-columns:1fr}.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.row3 label{min-width:0}.qp .row3 label:has(input[type=datetime-local]){grid-column:1/-1}}
 .acred{font-size:.7rem;color:var(--muted);text-decoration:none}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 details.dayattr{margin-top:8px}
@@ -2209,9 +2209,9 @@ function quickPage(){if(!QP.start)QP.start=addDays(isoDay(Date.now()),30);const 
     <label>${T("城市／地區（選填，讓地點找得更準）","City or area (optional, makes matching better)")}<input name="dest" value="${esc(QP.dest)}" placeholder="${T("例如 沖繩、東京、巴黎","e.g. Okinawa, Tokyo")}" list="qp-dl"></label>
     <label>${T("出發日期","Start date")}<input type="date" name="start" value="${QP.start}"></label>
     <label>${T("天數（空白＝自動）","Days (blank = auto)")}<input type="number" name="days" min="1" max="14" value="${esc(QP.days)}" placeholder="${T("自動","auto")}"></label>
+    <label>${T("步調","Pace")}<select name="pace">${[["悠閒","Relaxed"],["適中","Balanced"],["緊湊","Packed"]].map(([z,e])=>`<option value="${z}" ${QP.pace===z?"selected":""}>${T(z,e)}</option>`).join("")}</select></label>
     <label>${T("抵達時間（選填）","Arrival (optional)")}<input type="datetime-local" name="arr" value="${esc(QP.arr)}"></label>
     <label>${T("回程起飛（選填）","Flight home departs (optional)")}<input type="datetime-local" name="dep" value="${esc(QP.dep)}"></label>
-    <label>${T("步調","Pace")}<select name="pace">${[["悠閒","Relaxed"],["適中","Balanced"],["緊湊","Packed"]].map(([z,e])=>`<option value="${z}" ${QP.pace===z?"selected":""}>${T(z,e)}</option>`).join("")}</select></label>
    </div>
    <datalist id="qp-dl">${DB.destinations.map(d=>`<option value="${esc(L(d.name))}">`).join("")}</datalist>
    <div class="acts"><button class="btn cta" type="submit" ${QP.busy?"disabled":""}>${QP.busy?T("排行程中…","Planning…"):T("幫我排","Plan it")}</button><span class="sub" id="qp-prog" style="align-self:center">${esc(QP.prog||"")}</span></div>
