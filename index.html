@@ -249,8 +249,6 @@ textarea{width:100%;font:inherit;font-size:.85rem;border:1px solid var(--line);b
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .form .l,.form span.l{display:block;font-size:.85rem;color:var(--muted)}
 .status{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .9s linear infinite;flex:none}
-@keyframes sp{to{transform:rotate(360deg)}}
 .err{background:color-mix(in srgb,#d0693a 15%,var(--surface));color:var(--ink);border-radius:8px;padding:10px 14px;font-size:.92rem}
 .busy{opacity:.5;pointer-events:none}
 .ai-hero{display:flex;flex-direction:column;gap:8px}
@@ -279,7 +277,6 @@ details.panel summary{cursor:pointer;font-weight:700}
 .aiitems .why b{color:var(--ink);font-weight:500}
 .tag.food{background:color-mix(in srgb,var(--sun) 25%,var(--surface))}
 .aiday .tr{padding:10px 16px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted);background:var(--bg)}
-@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 
 .art img,.hero-art img,.d-hero img,.mini img,.rank .th img{width:100%;height:100%;object-fit:cover;display:block}
 .hero-art img{position:absolute;inset:0}
@@ -599,6 +596,33 @@ nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-wei
   .routebox .sec-head .btn{display:none}
   .ttiles{grid-template-columns:repeat(2,1fr)}
 }
+/* 載入動畫：蝸牛沿路線往前爬，殼像輪子一樣滾（.snail 也用在 AI 排行程的等待列） */
+.ld{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-block:24px;animation:ld-in .35s .12s both}
+.ld-scene{position:relative;width:min(440px,100%);height:172px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.ld-far{position:absolute;left:0;bottom:21px;width:960px;height:120px;color:color-mix(in srgb,var(--accent) 24%,var(--bg));animation:ld-far 20s linear infinite}
+.ld-road{position:absolute;left:0;right:-18px;bottom:17px;height:4px;background:radial-gradient(circle,var(--muted) 1.7px,transparent 2.2px) 0 0/18px 4px repeat-x;animation:ld-road .24s linear infinite}
+.ld-trail{position:absolute;left:0;width:calc(50% - 62px);bottom:17px;height:4px;border-radius:2px;background:#e8704a}
+.snail{display:block;overflow:visible;flex:none}
+.ld .snail{position:absolute;left:50%;bottom:18px;width:156px;height:108px;margin-left:-78px}
+.snail *{transform-box:fill-box}
+.sn-body{transform-origin:0 100%;animation:sn-crawl 1.2s ease-in-out infinite alternate}
+.sn-shell{animation:sn-bob 1.2s ease-in-out infinite alternate}
+.sn-roll{transform-origin:center;animation:sn-roll 3.8s linear infinite}
+.sn-a1,.sn-a2{transform-origin:50% 100%;animation:sn-ant 1.2s ease-in-out infinite alternate}
+.sn-a2{animation-duration:.95s}
+.sn-eye{transform-origin:center;animation:sn-blink 3.4s infinite}
+.ld-t{font-family:var(--f-display);font-weight:900;font-size:1.3rem;margin:14px 0 2px}
+.ld-s{color:var(--muted);font-size:.95rem;margin:0}
+.status .snail{width:58px;height:40px}
+@keyframes ld-in{from{opacity:0}}
+@keyframes ld-far{to{transform:translateX(-480px)}}
+@keyframes ld-road{to{transform:translateX(-18px)}}
+@keyframes sn-crawl{to{transform:scaleX(1.05)}}
+@keyframes sn-bob{to{transform:translate(9px,-3px)}}
+@keyframes sn-roll{to{transform:rotate(360deg)}}
+@keyframes sn-ant{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes sn-blink{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.ld,.ld *,.snail *{animation:none!important}}
 </style>
 
 <header class="top">
@@ -612,7 +636,11 @@ nav.main a[aria-current="page"]{background:transparent;color:var(--ink);font-wei
   </div>
 </header>
 
-<main id="app"></main>
+<main id="app"><div class="wrap ld" role="status">
+  <div class="ld-scene" aria-hidden="true"><svg class="ld-far" viewBox="0 0 960 120"><g id="ld-sights" fill="currentColor"><path d="M6 120 58 46 84 82 100 62 140 120Z"/><path d="M168 58q36 9 72 0v9q-9 2-13 2l4 51h-8l-2-33h-34l-2 33h-8l4-51q-4 0-13-2zm20 12-1 9h34l-1-9z"/><path d="M296 26h4l3 34 7 26 14 34h-12q-14-22-28 0h-12l14-34 7-26z"/><path d="M372 120V84h8V70h8V58l8-16 8 16v12h8v14h8v36h-17V104q-7-10-14 0v16z"/><path d="M446 120q6-34 0-62-14-6-22 8 0-16 16-16-8-10-20-4 10-14 26 0 8-16 24-6-12 0-18 8 16-2 18 14-8-10-18-6 8 30 4 64z"/></g><use href="#ld-sights" x="480"/></svg><i class="ld-road"></i><i class="ld-trail"></i><svg class="snail" viewBox="95 138 480 332" aria-hidden="true"><g class="sn-body"><path d="M112 452C170 452 190 400 250 396H400C446 396 450 350 450 300C450 254 476 230 506 230C540 230 556 258 552 296C544 390 500 452 420 452Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="18" stroke-linejoin="round"/><g class="sn-a1"><path d="M492 240L474 174" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"/><circle cx="473" cy="170" r="18" fill="var(--accent)"/></g><g class="sn-a2"><path d="M526 240L550 178" stroke="var(--accent)" stroke-width="20" stroke-linecap="round"/><circle cx="551" cy="174" r="18" fill="var(--accent)"/></g><circle class="sn-eye" cx="516" cy="284" r="14" fill="var(--bg)"/></g><g class="sn-shell"><g class="sn-roll"><circle cx="292" cy="278" r="146" fill="#e8704a" stroke="var(--bg)" stroke-width="16"/><path d="M292 386L274 383L256 377L241 368L227 357L216 343L207 328L201 312L198 296L198 279L200 263L205 248L213 235L223 223L234 213L247 205L261 200L275 197L289 197L303 199L316 204L328 210L338 219L346 229L353 239L357 251L359 263L359 275L357 286L354 297L348 307L341 315L333 322L324 327L315 330L305 332L295 332L286 330L278 327L270 322L264 317L259 310L255 303L252 296L251 288L252 281L253 274L256 268L259 263L264 258L269 255L274 252L279 251L284 251L289 251L294 253L298 255L301 257L304 261L306 264L307 267" fill="none" stroke="var(--bg)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg></div>
+  <p class="ld-t" id="ld-t">正在載入行程資料…</p><p class="ld-s" id="ld-s">慢慢走，沿路都是風景</p>
+  <noscript><style>.ld-scene,.ld-t,.ld-s{display:none}</style><a href="explore/">瀏覽全部城市、景點與推薦行程</a></noscript>
+</div></main>
 <nav class="tabbar" id="tabbar" aria-label="主要功能">
   <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>首頁</a>
   <a href="#regions" data-tab="regions"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>找行程</a>
@@ -1166,7 +1194,8 @@ function normDay(d,no){d=d&&typeof d==="object"?d:{};return {day:num(d.day)||no,
 function normIt(o){o=o&&typeof o==="object"?o:{};const days=(Array.isArray(o.days)?o.days:[]).map((d,i)=>normDay(d,i+1));if(!days.length)throw {code:"invalid_json"};return {title:str(o.title),summary:str(o.summary),currency:str(o.currency).slice(0,6),assumptions:(Array.isArray(o.assumptions)?o.assumptions:[]).map(str),tips:(Array.isArray(o.tips)?o.tips:[]).map(str),days}}
 const cm=(n,c)=>n?`${c?c+" ":""}${n.toLocaleString("en-US")}`:"免費";
 async function ask(prompt,onP){const s=sampleFn!==undefined?sampleFn:await samplePromise;if(!s)throw {code:"not_declared"};aiCtl=new AbortController();return s.json(prompt,{signal:aiCtl.signal,cache:false,onText:({text})=>onP&&onP(text)})}
-function statusBox(label){const box=el("div","status");box.append(el("div","spin"));const t=el("div",null,label);t.style.flex="1";const stop=el("button","btn ghost","停止");stop.type="button";stop.onclick=()=>aiCtl&&aiCtl.abort();box.append(t,stop);return {box,set:s=>t.textContent=s}}
+const SNAIL=$("#app .snail").outerHTML.replaceAll("var(--bg)","var(--surface)");
+function statusBox(label){const box=el("div","status");box.insertAdjacentHTML("beforeend",SNAIL);const t=el("div",null,label);t.style.flex="1";const stop=el("button","btn ghost","停止");stop.type="button";stop.onclick=()=>aiCtl&&aiCtl.abort();box.append(t,stop);return {box,set:s=>t.textContent=s}}
 const dayCount=t=>(t.match(/"day"\s*:/g)||[]).length;
 async function aiGenerate(){
   const p=readPF();if(!p.dest){$("#p-dest").focus();$("#p-dest").placeholder="請先填目的地";return}
@@ -2346,6 +2375,8 @@ function paintNav(cur){if(cur!==undefined)navCur=cur;const n=saved().length+plan
   $("#nav").innerHTML=(NAV[LANG]||NAV["zh-Hant"]).map(([k,v])=>`<a href="#${k}" ${k===navCur?'aria-current="page"':""}>${v}${k==="saved"&&n?` (${n})`:""}</a>`).join("")+`<button type="button" class="langbtn" data-lang="${LANG==="en"?"zh-Hant":"en"}" title="${LANG==="en"?"切換成中文":"Switch to English (beta)"}">${LANG==="en"?"中文":"EN"}</button>`}
 function creditsPage(){const ps=(DB.photos||[]);return `<div class="wrap" style="padding-bottom:48px"><div class="page-head"><h1>照片來源</h1><p>本站照片來自 Wikimedia Commons，依各自授權使用。</p></div>
   ${ps.length?`<table class="sos"><tr><th>主題</th><th>作者</th><th>授權</th></tr>${ps.map(p=>`<tr><td><a href="${p.page_url}" target="_blank" rel="noopener" style="color:var(--accent)">${esc(L(p.alt)||p.subject_id)}</a></td><td>${esc(p.author)}</td><td><a href="${p.license_url}" target="_blank" rel="noopener">${esc(p.license)}</a></td></tr>`).join("")}</table>`:`<p class="empty">照片整理中。</p>`}</div>`}
-$("#app").innerHTML=`<div class="wrap"><div class="page-head"><p class="eyebrow">Loading</p><h1>正在載入行程資料…</h1></div></div>`;
+/* 載入畫面寫在 <main> 裡，資料到了由 route() 換掉；太久才提示網路慢 */
+if(LANG==="en"){$("#ld-t").textContent="Loading your trips…";$("#ld-s").textContent="Take it slow and enjoy the view"}
+setTimeout(()=>{const s=$("#ld-s");if(s)s.textContent=T("網路有點慢，蝸牛還在路上…","Slow connection. The snail is still on its way…")},8000);
 loadDB().then(()=>{AI_INTERESTS=DB.taxonomy.interests.map(i=>L(i.name));pf.interests=pf.interests.map(n=>{const i=DB.taxonomy.interests.find(x=>x.name["zh-Hant"]===n||(x.synonyms||[]).includes(n));return i?L(i.name):n});route();trStart()}).catch(err=>{$("#app").innerHTML=`<div class="wrap"><div class="page-head"><h1>行程資料載入失敗</h1><p>請重新整理頁面再試一次。</p></div></div>`;console.error(err)});
 </script>
