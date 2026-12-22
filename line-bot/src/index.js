@@ -3,12 +3,14 @@
 import { newEngine, understander, planByDest, planByPlaces, shareCode, destLabel, taipeiToday } from "./planner.js";
 import * as M from "./messages.js";
 import richMenuImage from "../assets/richmenu.jpg";
+import helpImage from "../assets/help.jpg";
 
 const API = "https://api.line.me/v2/bot"; // 本機測試可用 LINE_API 換成假的伺服器
 const TTL_TRIP = 60 * 60 * 24 * 180, TTL_PASTE = 60 * 60 * 24 * 30, TTL_GEO = 60 * 60 * 24 * 30, TTL_LAST = 60 * 60 * 24;
 const GEO_BUDGET_MS = 18000, GEO_MAX = 12; // 回覆權杖約 1 分鐘有效、Worker 回應後最多再跑 30 秒
 const enc = new TextEncoder();
 const site = (env) => (env.SITE_URL || "").replace(/\/+$/, "");
+const helpUrl = (origin) => (origin ? origin + "/help.jpg?v=1" : ""); // 換圖時把 v 加 1，LINE 才會抓新圖
 const rid = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12)))).replace(/\+/g, "-").replace(/\//g, "_");
 
 export default {
@@ -17,6 +19,7 @@ export default {
     if (request.method === "POST" && url.pathname === "/webhook") return webhook(request, env, ctx, url.origin);
     if (request.method === "GET" && url.pathname.startsWith("/t/")) return openTrip(url, env);
     if (url.pathname === "/setup") return setup(request, env, url.origin);
+    if (url.pathname === "/help.jpg") return new Response(helpImage, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" } });
     if (url.pathname === "/") return new Response("manxing-line ok");
     return new Response("not found", { status: 404 });
   },
@@ -52,7 +55,7 @@ async function onEvent(e, env, origin) {
   if (!e.replyToken || e.mode === "standby") return;
   const src = e.source || {}, solo = src.type === "user";
   let input = null;
-  if (e.type === "follow" || e.type === "join") return void (await reply(env, e.replyToken, M.welcome()));
+  if (e.type === "follow" || e.type === "join") return void (await reply(env, e.replyToken, M.welcome(helpUrl(origin))));
   if (e.type === "postback") {
     const st = M.decodeState(e.postback.data);
     if (e.postback.params && e.postback.params.date) st.q.start = e.postback.params.date;
@@ -130,7 +133,7 @@ export async function respond(input, env, { origin = "", who = "", now = Date.no
   }
 
   const text = (input.text || "").slice(0, 5000);
-  if (!text || /^(說明|幫助|選單|help|menu|hi|hello|嗨|你好|哈囉|開始)[!！。~～]*$/i.test(text)) return only(M.welcome());
+  if (!text || /^(說明|幫助|選單|help|menu|hi|hello|嗨|你好|哈囉|開始)[!！。~～]*$/i.test(text)) return only(M.welcome(helpUrl(origin)));
   if (/^(想去哪裡|排行程|幫我排行程|熱門城市)$/.test(text)) return only(M.askDest(E.DB.destinations.length));
   if (/^(貼上地點|貼地點)$/.test(text)) return only(M.askPlaces());
 

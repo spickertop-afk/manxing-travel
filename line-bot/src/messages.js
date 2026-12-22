@@ -28,8 +28,11 @@ export const plain = (t) => ({ type: "text", text: cut(t, 4900) });
 export const HOT = [["東京", "tokyo"], ["大阪", "osaka"], ["京都", "kyoto"], ["沖繩", "okinawa"], ["首爾", "seoul"], ["曼谷", "bangkok"], ["香港", "hong-kong"], ["新加坡", "singapore"], ["台北", "taipei"], ["阿里山", "alishan"], ["巴黎", "paris"], ["倫敦", "london"]];
 const hotButtons = () => HOT.map(([n, id]) => pb(n, "days", { dests: [id] }));
 
-export function welcome() {
-  return [withQuick(plain("嗨，我是漫行圖的排行程小幫手 👋\n\n告訴我想去哪裡、玩幾天，我就幫你排好每天的路線。例如：\n・東京 5 天 美食 輕鬆一點\n・3/20 出發 沖繩 4 天 帶小孩\n\n已經有想去的地方？把景點名稱或 Google 地圖連結整串貼上來（一行一個），我會依營業時間和距離排好。"), hotButtons())];
+// 剛加好友或傳「說明」：使用說明圖＋一句話＋城市按鈕
+export function welcome(image) {
+  return [
+    ...(okUri(image) ? [{ type: "image", originalContentUrl: image, previewImageUrl: image }] : []),
+    withQuick(plain("嗨，我會幫你排旅遊行程 👋\n\n跟我說城市和天數，例如「東京 5 天 美食」，或把想去的地點一行一個貼上來。\n\n也可以直接點下面的城市開始。"), hotButtons())];
 }
 export function askPlaces() {
   return [plain("把想去的地方貼上來，一行一個，景點名稱或 Google 地圖連結都可以。例如：\n\n東京 3 天\n淺草寺\n晴空塔\nhttps://maps.app.goo.gl/…\n\n第一行寫城市和天數會更準；也可以用「第一天」「第二天」分好天，我會照你的分天排時間。")];
