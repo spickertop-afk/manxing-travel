@@ -1,6 +1,8 @@
 name = "manxing-line"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+# 部署時保留在 Cloudflare 後台加的變數（沒有這行，存成 Text 的金鑰會在每次更新時被清掉）
+keep_vars = true
 
 # 部署前先從網站取出最新的排程函式與景點資料
 [build]
@@ -23,5 +25,5 @@ fallthrough = true
 [observability]
 enabled = true
 
-# 祕密（在 Cloudflare 後台新增，不要寫在這裡）：
+# 祕密（在 Cloudflare 後台新增，類型選 Secret，不要寫在這裡）：
 #   LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN
