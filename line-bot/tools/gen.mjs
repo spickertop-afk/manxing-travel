@@ -71,10 +71,7 @@ const qpFetchJSON = fetchJSON;
 // 機器人先認好目的地，再用「@id,id」傳進來，避免「墨西哥城」被當成整個墨西哥
 const matchDests = (q) => (String(q || "")[0] === "@" ? q.slice(1).split(",").map((id) => DEST[id]).filter(Boolean) : []);
 ${parts.join("\n")}
-const ruleTrip = (p) => { const it = ruleIt(p); if (!it) return null; aiCur = { it, p }; const t = tripFromAI();
-  // 晚餐與夜間景點保留原本排好的時間，才不會被往前擠到下午
-  t.days.forEach((d, i) => d.stops.forEach((s, j) => { const x = it.days[i].items[j]; if (x && /^\\d{2}:\\d{2}$/.test(x.time) && (/^晚餐/.test(s.name) || (s.aid && isNight(ATTR[s.aid])))) s.time = x.time; }));
-  return t; };
+const ruleTrip = (p) => { const it = ruleIt(p); if (!it) return null; aiCur = { it, p }; return tripFromAI(); };
 return { DB, ATTR, DEST, CTRY, ruleTrip, ${ROOTS.filter((r) => r !== "ruleIt" && r !== "tripFromAI").join(", ")} };
 }
 `);
