@@ -12,8 +12,8 @@
 4. 這兩組是密碼，只貼到下一步的 Cloudflare，不要貼到聊天或 GitHub。
 
 ## 2. 部署到 Cloudflare
-1. Cloudflare 後台 → Workers & Pages → Create → Import a repository，選 `spickertop-afk/manxing-travel`。
-2. 專案名稱填 `manxing-line`，**Root directory 填 `line-bot`**，部署指令保持 `npx wrangler deploy`，按部署。儲存空間（KV）應會自動建立；第 3 步的設定頁會檢查，沒建立的話到 Storage & Databases → KV 手動建一個，再到 Worker 的 Settings → Bindings 以 `STORE` 綁定。
+1. Cloudflare 後台 → 運算 → Workers 和 Pages → 建立應用程式 → GitHub，選 `spickertop-afk/manxing-travel`。
+2. 專案名稱填 `manxing-line`（要和 `wrangler.toml` 的 name 一致），**根目錄填 `line-bot`**（在進階設定裡），組建命令留空，部署命令保持 `npx wrangler deploy`，按部署。已經建好但填錯的，到這個 Worker 的「設定」改名稱和「組建」裡的根目錄即可。儲存空間（KV）應會自動建立；第 3 步的設定頁會檢查，沒建立的話到 Storage & Databases → KV 手動建一個，再到 Worker 的 Settings → Bindings 以 `STORE` 綁定。
 3. 部署好後到這個 Worker 的 Settings → Variables and Secrets，新增兩個 **Secret**：
    `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`。
 
