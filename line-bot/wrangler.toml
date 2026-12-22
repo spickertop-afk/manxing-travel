@@ -1,0 +1,27 @@
+name = "manxing-line"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# 部署前先從網站取出最新的排程函式與景點資料
+[build]
+command = "npm run gen"
+
+[vars]
+SITE_URL = "https://spickertop-afk.github.io/manxing-travel"
+# 查 OpenStreetMap 時的識別名稱（使用規範要求能認出是哪個服務，建議保留網站網址）
+NOMINATIM_UA = "manxing-line/1.0 (+https://spickertop-afk.github.io/manxing-travel/)"
+
+# 儲存空間：第一次部署時 Cloudflare 會自動建立，不用填 id
+[[kv_namespaces]]
+binding = "STORE"
+
+[[rules]]
+type = "Data"
+globs = ["**/*.jpg"]
+fallthrough = true
+
+[observability]
+enabled = true
+
+# 祕密（在 Cloudflare 後台新增，不要寫在這裡）：
+#   LINE_CHANNEL_SECRET、LINE_CHANNEL_ACCESS_TOKEN
