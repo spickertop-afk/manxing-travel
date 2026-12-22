@@ -64,6 +64,19 @@ export function planByDest(E, q, now) {
   return { trip: t, dated: !!q.start, left: [], missing: mustMissing };
 }
 
+// Google 地圖短網址展開後常是「名稱, 106台灣臺北市大安區…」，把名稱和地址分開
+export function splitPlace(s) {
+  s = (s || "").trim();
+  const m = /^(.+?)\s*(?:[,，]\s*|\s+)((?:〒|\d{3,6}\s*(?=\D)|(?:台灣|臺灣|日本)).{4,})$/.exec(s);
+  return m ? { name: m[1].trim(), addr: m[2].trim() } : { name: s, addr: "" };
+}
+// 地址由細到粗：門牌 → 路段 → 行政區
+export function addressForms(a) {
+  const x = a.replace(/^〒?\s*[\d-]{3,8}\s*/, "").replace(/^(台灣|臺灣)\s*/, "").replace(/(區|鄉|鎮|市)[^區鄉鎮市路街道大]{1,3}里/, "$1").replace(/(號).*$/, "$1");
+  const road = x.replace(/\d+(?:之\d+)?號$/, ""), dist = (/^.*?[縣市].*?[區鄉鎮市]/.exec(x) || [""])[0];
+  return [...new Set([x, road, dist])].filter((v) => v.length >= 3);
+}
+const LODGING = /公司|大樓|辦公|住家|宿舍|飯店|酒店|旅館|旅店|民宿|hotel|hostel|車站|機場/i;
 const GEO_PAD = 1.2;
 // 貼上地點：比對資料庫，沒有的用 OpenStreetMap 找，再依營業時間與距離排
 export async function planByPlaces(E, q, now, expand) {
@@ -72,7 +85,7 @@ export async function planByPlaces(E, q, now, expand) {
   // 只有短網址、沒有名稱的，先展開才知道是哪裡
   if (expand) await Promise.all(items.filter((o) => o.short && !o.name).slice(0, 12).map(async (o) => {
     const full = await expand(o.url).catch(() => "");
-    if (full) { const g = E.gmParse(full); Object.assign(o, { name: g.name || "", gname: g.name || "", lat: g.lat, lng: g.lng, short: false }); }
+    if (full) { const g = E.gmParse(full); Object.assign(o, splitPlace(g.name), { lat: g.lat, lng: g.lng, short: false, linkOnly: true }); o.gname = o.name; }
   }));
   let hint = destIds(E, q.dests || []);
   if (!hint.length) {
@@ -82,6 +95,18 @@ export async function planByPlaces(E, q, now, expand) {
   const c = hint.length && E.DEST[hint[0]] && E.DEST[hint[0]].location;
   const box = c ? [c.lng - GEO_PAD, c.lat + GEO_PAD, c.lng + GEO_PAD, c.lat - GEO_PAD] : null;
   const res = await E.qpResolve(items, hint, box);
+  // 公司、住處這類不是景點的地方，當成每天的出發點（住宿）
+  for (const x of res) {
+    if (x.src === "db" || x.src === "hotel") continue;
+    const unknown = x.src === "none" || /^未知類型/.test(((x.a || {}).duration_basis || {})["zh-Hant"] || "");
+    if (!unknown || !(LODGING.test(x.o.name || "") || (x.o.linkOnly && x.o.name))) continue;
+    let loc = x.a ? x.a.location : x.o.lat != null ? { lat: x.o.lat, lng: x.o.lng } : null;
+    for (const f of loc || !x.o.addr ? [] : addressForms(x.o.addr)) {
+      const g = await E.qpGeocode(f, box, null);
+      if (g) { loc = { lat: +g.lat, lng: +g.lon }; break; }
+    }
+    if (loc || x.o.linkOnly) Object.assign(x, { src: "hotel", a: null, name: x.o.name, loc });
+  }
   const mid = (l, k) => l.map((x) => x[k]).sort((a, b) => a - b)[l.length >> 1];
   let locs = res.filter((x) => x.a && x.a.location).map((x) => x.a.location);
   if (locs.length >= 3) {
@@ -91,11 +116,17 @@ export async function planByPlaces(E, q, now, expand) {
     locs = res.filter((x) => x.a && x.a.location).map((x) => x.a.location);
   }
   const missing = res.filter((x) => x.src === "none").map((x) => x.o.name || x.o.gname || "Google 地圖連結");
+  const stay = res.find((x) => x.src === "hotel");
+  // 只給了少數地點（或只有出發點）卻有城市和天數：其他時間用資料庫的景點補滿
+  if (q.fill && hint.length) {
+    const r = planByDest(E, { ...q, dests: q.dests }, now);
+    if (r) return withPlaces(E, r, res, stay, missing, q);
+  }
   if (!locs.length) return { trip: null, missing, left: [] };
   const keepDays = items.some((o) => o.day != null);
   const known = res.find((x) => x.a && E.DEST[x.a.destination]);
   const dest = known ? known.a.destination : "";
-  const hotel = res.find((x) => x.src === "hotel");
+  const hotel = stay && stay.loc ? stay : null;
   const base = hotel ? hotel.loc : dest ? E.DEST[dest].location : { lat: mid(locs, "lat"), lng: mid(locs, "lng") };
   const start = q.start || defaultStart(E, now);
   const o = { base, start, pace: q.pace || "適中", keepDays, arrMin: null, depMin: null, days: 0 };
@@ -107,7 +138,39 @@ export async function planByPlaces(E, q, now, expand) {
   if (!q.days && !keepDays) while (plan.days.length > 1 && !plan.days[plan.days.length - 1].stops.length) plan.days.pop();
   const label = dest ? E.L(E.DEST[dest].name) : "我的行程";
   const trip = E.newTrip({ name: `${label} ${plan.days.length} 天`, dest, destName: dest ? label : "", start, hotel: hotel ? hotel.name : "", base: base ? { lat: base.lat, lng: base.lng } : null, daysArr: plan.days });
-  return { trip, dated: !!q.start, left: plan.left.map((a) => E.L(a.name)), missing };
+  return { trip, dated: !!q.start, left: plan.left.map((a) => E.L(a.name)), missing, from: hotel ? hotel.name : "" };
+}
+// 把旅客指定的地點放進資料庫排出的行程；排不下時先拿掉補上的景點
+function withPlaces(E, r, res, stay, missing, q) {
+  const t = r.trip, base = (stay && stay.loc) || (E.DEST[t.dest] || {}).location;
+  const mine = res.filter((x) => x.a), ids = new Set(mine.map((x) => x.a.id));
+  const single = destIds(E, q.dests).length === 1;
+  let left = [], added = 0;
+  const has = (d, id) => d.stops.some((s) => s.aid === id);
+  const own = (d) => d.stops.filter((s) => ids.has(s.aid)).length;
+  // 已經在行程裡的不動；缺的放進最近的那一天，只重排那一天
+  for (const { a } of mine) {
+    if (t.days.some((d) => has(d, a.id))) continue;
+    const km = (d) => Math.min(...d.stops.map((s) => (s.aid && E.ATTR[s.aid].location ? E.hav(E.ATTR[s.aid].location, a.location) : 999)), 1000);
+    const big = (d) => d.stops.some((s) => s.aid && E.isBig(E.ATTR[s.aid]));
+    const order = t.days.map((d, i) => ({ d, i })).sort((x, y) => (E.isBig(a) ? own(x.d) - own(y.d) || y.i - x.i : big(x.d) - big(y.d) || km(x.d) - km(y.d)));
+    const done = order.some(({ d, i }) => {
+      if (E.isBig(a) && own(d)) return false;
+      const others = d.stops.filter((s) => s.aid).map((s) => E.ATTR[s.aid]);
+      const must = [a, ...others.filter((x) => ids.has(x.id))], fill = others.filter((x) => !ids.has(x.id));
+      const o = { base, start: E.addDays(t.start, i), pace: q.pace || "適中", keepDays: false, arrMin: null, depMin: null, days: 1 };
+      for (let k = fill.length; k >= 0; k--) {
+        const plan = E.qpPlan([...must, ...fill.slice(0, k)].map((x) => ({ a: x, o: {} })), o);
+        if (!plan.left.some((x) => must.includes(x))) { t.days[i] = { ...d, ...plan.days[0] }; return true; }
+      }
+      return false;
+    });
+    if (!done) left.push(a);
+  }
+  mine.forEach((x) => { if (x.o.time) t.days.forEach((d) => d.stops.forEach((s) => { if (s.aid === x.a.id) s.time = x.o.time; })); });
+  t.days.forEach((d) => d.stops.forEach((s) => { if (s.aid && !ids.has(s.aid)) added++; }));
+  if (stay) { t.hotel = stay.name; if (stay.loc && single) t.base = { lat: stay.loc.lat, lng: stay.loc.lng }; }
+  return { ...r, left: left.map((a) => E.L(a.name)), missing, from: stay ? stay.name : "", fromUnknown: !!stay && !stay.loc, added: mine.length ? added : 0 };
 }
 
 export async function shareCode(E, trip) { return E.zipStr(JSON.stringify(E.packTrip(trip))); }
