@@ -1,0 +1,15 @@
+{
+  "name": "manxing-line-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node tools/gen.mjs",
+    "test": "node tools/gen.mjs && node --import ./test/jpg-hook.mjs --test test/*.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "wrangler": "^4.176.2"
+  }
+}
