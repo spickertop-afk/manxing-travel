@@ -112,7 +112,7 @@ export async function respond(input, env, { origin = "", who = "", now = Date.no
     }
     const saved = JSON.parse((await get(env, "p:" + q.rid)) || "null");
     if (!saved) return only([M.plain("這份行程放太久了，請把地點再貼一次。")]);
-    const r = await planByPlaces(E, { ...q, dests: saved.dests, text: saved.text }, now, expandShort);
+    const r = await planByPlaces(E, { ...q, ...saved }, now, expandShort);
     return r ? finish(r, q) : only(M.askPlaces());
   };
   const runOrAsk = (q, intro) => (q.days ? run(q) : only(M.askDays(destLabel(E, q.dests), q, intro)));
@@ -150,11 +150,14 @@ export async function respond(input, env, { origin = "", who = "", now = Date.no
   const hasUrl = items.some((it) => it.url);
   const list = items.length && (hasUrl || (items.length >= 2 && (spots.length >= 1 || (lines >= 3 && found.dests.length))) || (marked && spots.length));
   if (list && !(items.length === 1 && !hasUrl && !marked)) {
-    const q = { dests: found.dests, days: marked ? 0 : o.days, pace: o.pace, start: marked ? "" : o.start, text: body };
+    // 有城市和天數、但地點不多（每天不到 2 個）：剩下的時間用資料庫補滿
+    const fill = !!(found.dests.length && o.days && !marked && items.length < o.days * 2);
+    const keep = { text: body, dests: found.dests, fill, interests: o.interests, who: o.who };
+    const q = { ...keep, days: marked ? 0 : o.days, pace: o.pace, start: marked ? "" : o.start };
     const r = await planByPlaces(E, q, now, expandShort);
     if (!r) return only(M.askPlaces());
     const id = rid();
-    const kept = r.trip && (await put(env, "p:" + id, JSON.stringify({ text: body, dests: found.dests }), TTL_PASTE));
+    const kept = r.trip && (await put(env, "p:" + id, JSON.stringify(keep), TTL_PASTE));
     return finish(r, { rid: kept ? id : "", dests: [], pace: q.pace, start: q.start });
   }
   if (found.dests.length) return runOrAsk({ ...o, dests: found.dests });

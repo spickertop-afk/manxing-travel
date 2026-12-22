@@ -74,6 +74,8 @@ function dayBubble(E, r, i, site) {
 function coverBubble(r, link) {
   const t = r.trip, notes = [];
   if (!r.dated) notes.push("還沒選日期，所以沒有檢查公休日。點下面「選出發日期」我會避開公休重排。");
+  if (r.from) notes.push(r.fromUnknown ? `「${r.from}」不是景點，我當成你的出發點，但地圖上找不到確切位置，先從市中心估算交通。` : `「${r.from}」當成每天的出發點。`);
+  if (r.added) notes.push(`你指定的地點之外，另外補了 ${r.added} 個景點把天數排滿。`);
   if (r.left.length) notes.push(`這幾天排不進去：${r.left.join("、")}。可以加一天再試。`);
   if (r.missing.length) notes.push(`找不到或資料庫沒有：${r.missing.join("、")}。可以換個寫法或加上城市名。`);
   if (r.timedOut) notes.push("有些地點還沒查完，過一分鐘把同一串再傳一次就會接著查。");

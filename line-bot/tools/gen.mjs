@@ -12,7 +12,7 @@ const src = join(here, "../src");
 /* ---------- 排程函式 ---------- */
 // 機器人直接用到的函式；它們用到的其他函式會自動一起帶出來
 const ROOTS = ["qpParse", "qpMatch", "qpNorm", "qpResolve", "qpPlan", "qpAutoDays", "ruleIt", "tripFromAI", "newTrip",
-  "schedule", "packTrip", "zipStr", "gmParse", "addDays", "hhmm", "hav", "L", "isBig", "isNight", "baseLeg", "dirURL", "qURL", "rHit", "QP_DAY"];
+  "schedule", "packTrip", "zipStr", "gmParse", "addDays", "hhmm", "hav", "L", "isBig", "isNight", "baseLeg", "dirURL", "qURL", "rHit", "QP_DAY", "qpGeocode"];
 // 由 engine-prelude 提供，不從網站拿
 const PROVIDED = new Set(["DB", "ATTR", "DEST", "CTRY", "INTEREST", "LANG", "sget", "sset", "qpFetchJSON", "AI_API", "aiCur", "matchDests"]);
 

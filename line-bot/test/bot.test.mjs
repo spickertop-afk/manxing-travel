@@ -130,6 +130,36 @@ test("按鈕狀態可還原且不超過 300 字", () => {
   assert.deepEqual(decodeState(encodeState("plan", q)).q, { ...q, must: "a b c" });
   assert.ok(encodeState("plan", { ...q, must: "很".repeat(400) }).length <= 300);
 });
+test("台北五天＋公司的地圖短網址：排滿五天，公司當出發點", async () => {
+  const old = globalThis.fetch, text = "台北五天\n\nhttps://maps.app.goo.gl/uH2rS4qkowukg65L7?g_st=ic";
+  const place = "達欣工程股份有限公司, 106台灣臺北市大安區龍雲里敦化南路二段92號9樓";
+  const net = (geo, link = true) => async (u) => {
+    u = String(u);
+    if (u.startsWith("https://maps.app.goo.gl/")) { if (!link) throw new Error("down"); return new Response(null, { status: 302, headers: { Location: "https://maps.google.com/?q=" + encodeURIComponent(place) + "&ftid=0x1:0x2" } }); }
+    const q = new URL(u).searchParams.get("q");
+    return Response.json(geo && q === "臺北市大安區敦化南路二段" ? [{ osm_type: "way", osm_id: 5, lat: "25.0290", lon: "121.5490", name: "敦化南路二段", category: "highway", type: "primary" }] : []);
+  };
+  const full = (r) => { check(r.messages); assert.equal(r.result.trip.days.length, 5); assert.equal(r.result.trip.dest, "taipei"); assert.ok(r.result.trip.days.filter((d) => d.stops.some((s) => s.aid)).length >= 4); };
+  try {
+    globalThis.fetch = net(true);
+    const env = mkEnv(), r = await say(text, env);
+    full(r); assert.equal(r.result.trip.hotel, "達欣工程股份有限公司"); assert.equal(r.result.trip.base.lat, 25.029); assert.deepEqual(r.result.missing, []);
+    const more = await tap(quick(r, "加一天"), env);
+    assert.equal(more.result.trip.days.length, 6); assert.equal(more.result.from, "達欣工程股份有限公司");
+    globalThis.fetch = net(false);
+    const r2 = await say(text); full(r2); assert.equal(r2.result.fromUnknown, true);
+    globalThis.fetch = net(false, false);
+    full(await say(text));
+  } finally { globalThis.fetch = old; }
+});
+test("指定少數景點時會排進去並補滿其他天", async () => {
+  const r = await say("東京 4天\n淺草寺\n明治神宮");
+  const all = stops(r).flat().join();
+  assert.match(all, /淺草寺/); assert.match(all, /明治神宮/);
+  const zoo = await say("東京 4天\n鎌倉大佛\n東京迪士尼度假區"); // 較遠的和整天型的也要排得進去
+  assert.match(stops(zoo).flat().join(), /大佛/); assert.match(stops(zoo).flat().join(), /迪士尼/); assert.deepEqual(zoo.result.left, []);
+  assert.ok(r.result.added >= 4); assert.ok(r.result.trip.days.every((d) => d.stops.some((s) => s.aid)));
+});
 test("短網址只跟隨 Google", async () => {
   const old = globalThis.fetch;
   try {
